@@ -581,7 +581,7 @@ LAYERS = {
     'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked() if b else parmesan_coat()),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
-    'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
+    'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 22, 27, 138), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
     'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 5, 30, 132, 1.15), 'porcini': pieces(porcini, 9, 31, 155),
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),

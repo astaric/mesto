@@ -252,13 +252,20 @@ def artichoke(b):
 
 
 def basil(b):
-    """A broad, cupped leaf with a short stalk and curved veins, from x=-48 (stalk) to 48 (tip)."""
-    d = 'M-36 0 C-34 -26 -8 -38 14 -31 C30 -26 36 -10 48 2 C34 8 30 24 12 31 C-10 38 -34 24 -36 0Z'
-    vein = c(b, '#a5e58f', '#8db368')
-    return (path('M-48 0 L-34 0', w=8, stroke=c(b, '#3f9a3a', '#35682c')) + path(d, c(b, '#3cab42', '#3b7030'), 5)
-            + path('M2 -22 C14 -22 24 -14 28 -4 C16 -10 6 -14 2 -22Z', c(b, '#6fcb5c', '#55883f'), 0, 'none')
-            + path('M-34 0 C-10 -5 16 -3 40 2', w=3.5, stroke=vein)
-            + path('M-20 -3 C-10 -8 -6 -16 -6 -23 M2 -3 C12 -7 16 -13 18 -20 M-22 -2 C-12 4 -8 13 -8 23 M0 -1 C10 4 15 12 16 21', w=2.5, stroke=vein))
+    """A long, cupped leaf, from x=-56 (stalk) to 60 (drooping tip): domed top half, shaded fold, curled lower edge."""
+    edge = 'M-44 3 C-36 -22 -6 -33 20 -27 C40 -22 46 -6 60 12 C44 11 38 23 18 27 C-8 32 -36 22 -44 3Z'
+    vein = c(b, '#b4ea9c', '#93b874')
+    return (path('M-56 7 Q-50 3 -42 3', w=8, stroke=c(b, '#3f9a3a', '#35682c'))
+            + path(edge, c(b, '#2f9136', '#33602a'), 0, 'none')
+            # top half, catching the light
+            + path('M-44 3 C-36 -22 -6 -33 20 -27 C40 -22 46 -6 60 12 C36 -6 -8 -10 -44 3Z', c(b, '#55bd4a', '#4f803a'), 0, 'none')
+            + path('M-24 -13 C-12 -26 14 -27 28 -18 C12 -21 -6 -19 -24 -13Z', c(b, '#96dd7c', '#739f50'), 0, 'none')
+            # the fold, and the lower edge curling up
+            + path('M-44 3 C-10 -10 32 -8 60 12 C30 3 -10 2 -44 3Z', c(b, '#1f6e2b', '#274a20'), 0, 'none')
+            + path('M-30 16 C-8 27 20 26 41 15 C22 19 -6 20 -30 16Z', c(b, '#77cc60', '#628f45'), 0, 'none')
+            + path('M-42 3 C-12 -10 28 -9 56 10', w=3.5, stroke=vein)
+            + path('M-22 -4 C-14 -9 -10 -15 -10 -20 M2 -7 C11 -10 16 -15 17 -20 M-20 -1 C-10 4 -6 10 -6 16 M6 -3 C16 2 20 7 21 13', w=2.5, stroke=vein)
+            + path(edge, 'none', 5))
 
 
 def porcini(b):
@@ -481,9 +488,9 @@ ICONS = {
                      + path('M100 24 C150 50 172 108 152 140 C132 166 68 166 48 140 C28 108 50 50 100 24Z', '#a9be58', 7)
                      + ''.join(path(f'M{x - 26} {y} Q{x} {y - 6} {x + 26} {y} Q{x + 20} {y + 30} {x} {y + 40} Q{x - 20} {y + 30} {x - 26} {y}Z', '#bdd06f', 5) for x, y in [(100, 54), (76, 84), (124, 84), (100, 108)])),
     # a sprig: two leaves out to the sides and one on top, the stalk showing below
-    'basil': svg(200, path('M100 188 C106 160 98 130 100 92', w=10, stroke='#3f9a3a')
-                 + at(58, 112, basil(False), -166, 1.25) + at(142, 112, basil(False), -14, 1.25)
-                 + at(100, 62, basil(False), -90, 1.3)),
+    'basil': svg(200, path('M100 188 C106 160 98 130 100 96', w=10, stroke='#3f9a3a')
+                 + at(62, 112, basil(False), -164, 1.08) + at(138, 112, basil(False), -16, 1.08)
+                 + at(100, 68, basil(False), -90, 1.08)),
     'porcini': big(porcini, 1.9, 0, 0, 6),
     'capers': big(caper, 3.0, 0, 0, 6),
     'asparagus': pile(asparagus, [(92, 68, -38), (100, 100, -40), (110, 134, -42)], 1.45),
@@ -528,7 +535,7 @@ LAYERS = {
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
-    'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 5, 30, 135, 1.25), 'porcini': pieces(porcini, 9, 31, 155),
+    'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 5, 30, 132, 1.15), 'porcini': pieces(porcini, 9, 31, 155),
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),

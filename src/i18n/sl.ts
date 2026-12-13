@@ -77,9 +77,7 @@ export const sl: Record<Key, string> = {
   'boat.netSmall': 'Mala mreža',
   'boat.netBig': 'Velika mreža',
 
-  'pizza.make': 'Naredi pico!',
-  'pizza.bake': 'Peci!',
-  'pizza.serve': 'Postrezi!',
+  'pizza.afterOven': 'po peki',
   'pizza.margherita': 'Margerita',
   'pizza.romana': 'Romana',
   'pizza.mushroom': 'Gobova',

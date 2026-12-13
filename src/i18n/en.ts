@@ -83,9 +83,7 @@ export const en = {
   'boat.netBig': 'Big net',
 
   // Pizza
-  'pizza.make': 'Make a pizza!',
-  'pizza.bake': 'Bake!',
-  'pizza.serve': 'Serve!',
+  'pizza.afterOven': 'after the oven',
   'pizza.margherita': 'Margherita',
   'pizza.romana': 'Romana',
   'pizza.mushroom': 'Mushroom',

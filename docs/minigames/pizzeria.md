@@ -1,6 +1,16 @@
 # Pizzeria (`PizzaMaker`)
 
-`src/scenes/minigames/PizzaMaker.ts`, data in `pizzaData.ts`. `PizzaMaker` serves 3 customers. The pizzas are real ones from the Harlekin inn menu (harlekin.si); the ones not added yet, and what ingredient each still needs, are in `TODO-pizzas.md`.
+`src/scenes/minigames/PizzaMaker.ts`, data in `pizzaData.ts`, places and drop targets in `pizzaLayout.ts`. `PizzaMaker` serves 3 customers. The pizzas are real ones from the Harlekin inn menu (harlekin.si); the ones not added yet, and what ingredient each still needs, are in `TODO-pizzas.md`.
+
+## The screen
+
+First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, the marble board with the pizza, the shelf of after-baking tins bottom right and the bin bottom left. Everything is drag and drop, one thing at a time:
+
+- an ingredient from its tin onto the pizza (let go elsewhere and it flies back);
+- the pizza into the oven, then the baked pizza to the window, which serves it;
+- the bin is a tap.
+
+A glow marks where the pizza can go next. Every ingredient has one tin, always in the same place, so it can be learned; a tin that is not offered, or whose turn it is not, has its lid on and only goes *boing*.
 
 ## Ingredients and pizzas
 
@@ -10,9 +20,10 @@ Each pizza has a `base` (sauce and mozzarella, or sauce only for Feta and Rocket
 
 ## Rules (`pizzaData.ts`)
 
-- Nine buttons per customer: sauce, mozzarella, what the order needs, filled up with random others, always in the order of `INGREDIENTS`.
-- Sour cream, ajvar, rocket, tabasco and prosciutto go on after baking; before it their buttons only go *boing*, and after it the oven ingredients do. An order with any of them waits on the board with a Serve! button and is judged when it is tapped; other pizzas are judged out of the oven.
-- Each tap on the hot peppers adds one, at most 3.
-- A pizza takes at most 10 taps (`MAX_LAYERS`). The bin starts it over.
-- The olive is drawn above the other oven toppings whatever the tap order.
+- Nine tins are open per customer: sauce, mozzarella, what the order needs, filled up with random others (`buttonsFor()`).
+- Sour cream, ajvar, rocket, tabasco and prosciutto go on after baking: their tins (the shelf) open only once the pizza is baked, and the others close then.
+- Every pizza is judged when it reaches the window. An unbaked one cannot be served, a baked one cannot be baked again.
+- Each hot pepper dropped adds one, at most 3.
+- A pizza takes at most 10 pieces (`MAX_LAYERS`). The bin starts it over.
+- The olive is drawn above the other oven toppings whatever the order they were added in.
 - Prosciutto lands pink, then darkens over a second.

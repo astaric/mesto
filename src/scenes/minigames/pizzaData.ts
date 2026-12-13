@@ -1,6 +1,6 @@
-/** Pizza ingredients, orders and rules. The pizzas are real ones from the Harlekin inn menu (see TODO-pizzas.md for those not added yet). Every ingredient has a 500x500 layer texture (`layerTexture`) that stacks on `pizza-dough`, and a button icon `pizza-ico-${k}`. */
+/** Pizza ingredients, orders and rules. The pizzas are real ones from the Harlekin inn menu (see TODO-pizzas.md for those not added yet). Every ingredient has a 500x500 layer texture (`layerTexture`) that stacks on `pizza-dough`, and an icon `pizza-ico-${k}`. */
 
-/** In the order the buttons are shown in. */
+/** In the order the tins stand in. */
 export const INGREDIENTS = [
   'sauce', 'cheese', 'ham', 'mushrooms', 'olives', 'frankfurter', 'prosciutto', 'onion', 'tuna',
   'salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'feferoni', 'rocket', 'tomato',
@@ -22,7 +22,7 @@ const BAKED_LOOK: ReadonlySet<Ingredient> = new Set<Ingredient>([
 /** Ingredients where every tap adds one more piece, up to this many (a drawing for each count). */
 const PIECES: Partial<Record<Ingredient, number>> = { feferoni: 3 };
 
-/** The most taps one pizza takes, and the number of buttons a customer gets. */
+/** The most taps one pizza takes, and the number of tins open for a customer. */
 export const MAX_LAYERS = 10;
 export const BUTTONS = 9;
 
@@ -68,10 +68,7 @@ export const TIERS: Pizza[][] = [
 /** The ingredients the customer's picture shows, bottom to top. A repeated one is listed once per tap. */
 export const layersOf = (p: Pizza): Ingredient[] => [...p.base, ...p.toppings].sort((a, b) => stackRank(a) - stackRank(b));
 
-/** Whether the pizza waits on the board after baking, for what goes on then. */
-export const needsServing = (p: Pizza): boolean => p.toppings.some(isAfterBake);
-
-/** The buttons for one order: sauce, cheese and what it needs, filled up with random others, in `INGREDIENTS` order. */
+/** The tins open for one order: sauce, cheese and what it needs, filled up with random others, in `INGREDIENTS` order. */
 export function buttonsFor(p: Pizza, random: () => number = Math.random): Ingredient[] {
   const chosen = new Set<Ingredient>(['sauce', 'cheese', ...p.base, ...p.toppings]);
   const others = INGREDIENTS.filter((k) => !chosen.has(k));

@@ -3,7 +3,7 @@ import { artKeys } from '../../test/art';
 import { en } from '../../i18n/en';
 import {
   BUTTONS, INGREDIENTS, MAX_LAYERS, TIERS, buttonsFor, canAdd, check, hasBakedLook, isAfterBake, layerTexture, layersOf,
-  maxPieces, needsServing, stackRank, type Ingredient, type Pizza,
+  maxPieces, stackRank, type Ingredient, type Pizza,
 } from './pizzaData';
 
 const all = TIERS.flat();
@@ -112,13 +112,6 @@ describe('rules', () => {
   it('keeps the olive above the oven toppings, under what comes later', () => {
     expect(layersOf(test)).toEqual(['sauce', 'feferoni', 'feferoni', 'garlic', 'olives', 'rocket']);
     expect(stackRank('olives')).toBeGreaterThan(stackRank('tuna'));
-  });
-
-  it('waits for serving only when something goes on after baking', () => {
-    expect(needsServing(test)).toBe(true);
-    for (const p of all) expect(needsServing(p), p.id).toBe(p.toppings.some(isAfterBake));
-    expect(needsServing(all.find((p) => p.id === 'karst')!)).toBe(true);
-    expect(needsServing(all.find((p) => p.id === 'harlekin')!)).toBe(false);
   });
 
   it('offers nine buttons, in a fixed relative order, with everything the order needs', () => {

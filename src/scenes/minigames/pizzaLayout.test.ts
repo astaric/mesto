@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { H, W } from '../../core/layout';
+import { INGREDIENTS, isAfterBake } from './pizzaData';
+import { BIN, BOARD, HATCH, OVEN, SHELF, TINS, isTinOpen, onBoard, onPizza, pizzaTarget, tinAt, type Box } from './pizzaLayout';
+
+const overlap = (a: Box, b: Box): boolean => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
+
+describe('pizzeria layout', () => {
+  it('has one tin for every ingredient, on the screen and apart from the others', () => {
+    expect(TINS.map((t) => t.k).sort()).toEqual([...INGREDIENTS].sort());
+    for (const a of TINS) {
+      expect(a.x - a.w / 2, a.k).toBeGreaterThanOrEqual(0);
+      expect(a.x + a.w / 2, a.k).toBeLessThanOrEqual(W);
+      expect(a.y + a.h / 2, a.k).toBeLessThanOrEqual(H);
+      for (const b of TINS) if (a !== b) expect(overlap(a, b), `${a.k} / ${b.k}`).toBe(false);
+    }
+  });
+
+  it('keeps the after-baking tins, and only them, on the shelf', () => {
+    for (const t of TINS) expect(overlap(t, SHELF), t.k).toBe(isAfterBake(t.k));
+  });
+
+  it('keeps every tin and the bin clear of where the pizza is picked up', () => {
+    for (const t of TINS) expect(onPizza(t.x, t.y), t.k).toBe(false);
+    expect(onBoard(BIN.x, BIN.y)).toBe(false);
+  });
+
+  it('knows what is under the finger', () => {
+    for (const t of TINS) expect(tinAt(t.x, t.y)?.k).toBe(t.k);
+    expect(tinAt(BOARD.x, BOARD.y)).toBeUndefined();
+    expect(pizzaTarget(OVEN.x, OVEN.y)).toBe('oven');
+    expect(pizzaTarget(HATCH.x, HATCH.y)).toBe('guest');
+    expect(pizzaTarget(BOARD.x, BOARD.y)).toBeNull();
+  });
+
+  it('opens a tin only when offered and in its turn', () => {
+    expect(isTinOpen('ham', ['ham'], false)).toBe(true);
+    expect(isTinOpen('ham', ['ham'], true)).toBe(false);
+    expect(isTinOpen('rocket', ['rocket'], false)).toBe(false);
+    expect(isTinOpen('rocket', ['rocket'], true)).toBe(true);
+    expect(isTinOpen('ham', [], false)).toBe(false);
+  });
+});

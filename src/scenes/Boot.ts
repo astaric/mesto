@@ -1,19 +1,28 @@
 import Phaser from 'phaser';
 
-// Every SVG in src/art becomes a texture keyed by its filename.
-const svgs = import.meta.glob('../art/*.svg', { query: '?no-inline', import: 'default', eager: true }) as Record<string, string>;
+// Every SVG in src/art becomes a texture keyed by its filename. The sources are packed into the code, so a cold
+// start makes one request instead of one per picture.
+const svgs = import.meta.glob('../art/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
 
   preload(): void {
-    for (const [path, url] of Object.entries(svgs)) {
+    const bar = document.getElementById('loading-fill');
+    this.load.on('progress', (done: number) => { if (bar) bar.style.width = `${Math.round(done * 100)}%`; });
+    const urls: string[] = [];
+    for (const [path, source] of Object.entries(svgs)) {
       const key = path.split('/').pop()!.replace('.svg', '');
+      // A blob URL: Phaser's loader takes data: URLs only as base64.
+      const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }));
+      urls.push(url);
       this.load.svg(key, url, { scale: 1.5 });
     }
+    this.load.once('complete', () => urls.forEach((u) => URL.revokeObjectURL(u)));
   }
 
   create(): void {
+    document.getElementById('loading')?.remove();
     if (new URLSearchParams(location.search).has('debug')) {
       const el = document.createElement('div');
       el.style.cssText = 'position:fixed;top:4px;left:8px;font:bold 16px monospace;color:#000;z-index:9';

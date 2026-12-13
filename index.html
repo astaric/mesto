@@ -25,6 +25,14 @@
       }
       #game { position: fixed; inset: 0; overflow: hidden; }
       canvas { display: block; touch-action: none; }
+      /* Shown from the first paint until the art is ready (Boot fills it and removes it). */
+      #loading {
+        position: fixed; left: 20%; right: 20%; top: calc(50% - 14px); height: 28px;
+        border: 4px solid #5a3a22; border-radius: 20px; background: #fff; overflow: hidden;
+        z-index: 5; animation: loading-pulse 1.2s ease-in-out infinite alternate;
+      }
+      #loading-fill { width: 8%; height: 100%; background: #5a3a22; transition: width 0.15s; }
+      @keyframes loading-pulse { to { transform: scale(1.04); } }
       #reload {
         position: fixed; z-index: 10;
         top: calc(env(safe-area-inset-top, 0px) + 10px);
@@ -42,6 +50,7 @@
   </head>
   <body>
     <div id="game"></div>
+    <div id="loading"><div id="loading-fill"></div></div>
     <button id="reload" type="button" aria-label="Reset the game">&#x21bb;</button>
     <script>
       // Press and hold for HOLD_MS to reset the game (the saved coins etc. are erased by src/core/reset.ts) and reload,

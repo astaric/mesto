@@ -102,22 +102,29 @@ def pancetta(b):
 
 
 def pork_neck(b):
-    d = 'M-38 -12 C-32 -34 10 -36 30 -24 C46 -12 40 20 18 30 C-8 40 -42 22 -38 -12Z'
-    marble = 'M-24 -8 q12 -14 22 -4 q10 8 24 -6 M-20 14 q14 -10 22 2 q6 8 20 -2 M-2 -22 q4 8 16 6'
-    return path(d, c(b, '#d9606a', '#a94236'), 5) + path(marble, w=6, stroke=c(b, '#ffe3df', '#efc08a'))
+    """A wide, ragged slice, much bigger than a salami round, with thick seams of fat."""
+    d = 'M-52 -10 C-54 -36 -22 -40 -6 -30 C10 -44 50 -34 50 -8 C64 14 36 36 14 28 C-4 44 -46 32 -40 12 C-52 8 -54 0 -52 -10Z'
+    fat = c(b, '#fff0ea', '#f2cd9c')
+    return (path(d, c(b, '#e8808a', '#b5523c'), 5)
+            + path('M-40 -12 C-24 -30 -14 2 4 -10 C18 -20 26 -8 42 -16', w=10, stroke=fat)
+            + path('M-28 16 C-14 4 -4 26 14 12 C22 6 30 12 38 8', w=8, stroke=fat)
+            + oval(-12, 4, 8, 5, fat, 0, 'none', 20) + oval(24, -24, 7, 4, fat, 0, 'none', -15))
 
 
 def chicken(b):
-    d = 'M-30 -14 C-14 -30 20 -26 30 -8 C38 10 16 26 -6 22 C-28 22 -42 4 -30 -14Z'
-    lines = path('M-18 -8 q16 -6 32 0 M-20 6 q18 -4 34 4', w=4, stroke=c(b, '#e6cfa8', '#b5702e'))
-    grill = path('M-14 -18 l18 36 M4 -21 l18 36', w=6, stroke='#9a561f') if b else ''
-    return path(d, c(b, '#fbe8cf', '#e9ab5c'), 5) + lines + grill
+    """A torn chunk of meat: pink-tan raw, deep golden roasted, never as white as the mozzarella."""
+    d = 'M-30 -8 L-22 -24 L-4 -20 L12 -28 L30 -14 L26 2 L34 16 L14 26 L-4 20 L-22 26 L-32 10Z'
+    fibres = path('M-18 -10 q14 -4 26 4 M-20 6 q18 -6 36 6', w=4, stroke=c(b, '#fbd3bd', '#f0b765'))
+    grill = path('M-14 -17 l16 34 M6 -19 l16 34', w=7, stroke='#8a4a17') if b else ''
+    return path(d, c(b, '#eea184', '#d68a35'), 6) + fibres + grill
 
 
 def anchovy(b):
-    d = 'M-48 4 C-30 -18 6 -16 28 -4 C36 -12 46 -16 50 -16 C46 -6 46 8 52 16 C40 14 32 10 26 6 C4 18 -28 20 -48 4Z'
-    return (path(d, c(b, '#8d98a8', '#7a6658'), 5) + path('M-38 2 C-18 -6 6 -4 26 1', w=4, stroke=c(b, '#dfe6ee', '#cda983'))
-            + circ(-34, 0, 3.5, INK, 0, 'none'))
+    """A long thin salted fillet, without head or tail: silver skin along one side of the dark pink flesh."""
+    d = 'M-58 6 C-42 -14 -14 -16 8 -8 C28 -2 44 -10 58 -8 C46 10 26 14 6 8 C-16 2 -36 18 -58 6Z'
+    return (path(d, c(b, '#b0656a', '#8f4a42'), 5)
+            + path('M-48 3 C-34 -9 -12 -10 8 -3 C26 3 40 -3 50 -6', w=6, stroke=c(b, '#dbe6f0', '#c3ccd6'))
+            + path('M-34 7 l8 -4 M-12 2 l9 1 M14 8 l8 -4', w=3, stroke=c(b, '#f2c4c0', '#dca58e')))
 
 
 def prawn(b):
@@ -492,11 +499,11 @@ ICONS = {
     'salami': salami_icon(),
     'sausage': sausage_icon(),
     'pancetta': big(pancetta, 1.75, -20),
-    'pork-neck': big(pork_neck, 2.0),
+    'pork-neck': big(pork_neck, 1.6),
     'chicken': svg(200, path('M70 40 C118 12 184 62 168 112 C154 150 112 132 92 140 C50 156 22 118 32 90 C40 66 52 50 70 40Z', '#e9ab5c', 7)
                    + path('M92 138 L62 162', w=30, stroke=INK) + path('M92 138 L62 162', w=16, stroke='#fff6e6')
                    + circ(50, 160, 15, '#fff6e6') + circ(64, 176, 15, '#fff6e6') + path('M74 62 q30 -16 60 6', w=9, stroke='#fbd193')),
-    'anchovies': pile(anchovy, [(100, 62, -8), (98, 104, 6), (102, 146, -4)], 1.55),
+    'anchovies': pile(anchovy, [(100, 62, -14), (100, 104, -8), (100, 146, -12)], 1.4),
     'prawns': big(prawn, 2.4, 0, -4, 0),
     'seafood': svg(200, at(70, 74, prawn(False), -10, 1.6) + at(138, 92, mussel(False), 30, 1.5) + at(84, 140, ring(False), 0, 1.7)),
     'egg': svg(200, path('M100 22 C142 22 168 86 168 120 C168 160 138 180 100 180 C62 180 32 160 32 120 C32 86 58 22 100 22Z', '#f3d2a8', 7)
@@ -564,8 +571,8 @@ def pieces(fn, n, seed_, radius=165, scale=1.0):
 
 LAYERS = {
     'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 7, 13, 150),
-    'pork-neck': pieces(pork_neck, 9, 14, 155), 'chicken': pieces(chicken, 11, 15, 160),
-    'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
+    'pork-neck': pieces(pork_neck, 7, 14, 145), 'chicken': pieces(chicken, 11, 15, 160),
+    'anchovies': pieces(anchovy, 8, 16, 135, 1.25), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
     'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked() if b else parmesan_coat()),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
@@ -617,7 +624,7 @@ GROUPS = [
         ('pork-neck', 'Pork neck', 'Vratovina', 'Pivska, Ribn\'čan, Gozdarska, Žerjavica', 'browned'),
         ('chicken', 'Chicken', 'Piščanec', 'Sv. Ana', 'golden with grill marks'),
         ('egg', 'Egg', 'Jajce', 'Gozdarska, Žerjavica', 'bright white and yolk, crisp edge. Icon is a whole egg'),
-        ('anchovies', 'Anchovies', 'Slani fileti', 'Mornarska', 'browned'),
+        ('anchovies', 'Anchovies', 'Slani fileti', 'Mornarska', 'darker'),
         ('prawns', 'Prawns', 'Gamberi', 'Gamberi', 'grey turns pink'),
         ('seafood', 'Seafood mix', 'Morski sadeži', 'Morski sadeži', 'prawn turns pink, rings golden'),
     ]),

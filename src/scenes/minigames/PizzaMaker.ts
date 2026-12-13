@@ -74,7 +74,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private makeButtons(): void {
-    INGREDIENTS.forEach((k, i) => {
+    INGREDIENTS.slice(0, 9).forEach((k, i) => {
       const btn = this.add.container(W / 2 + (i - 4) * 210, 1390).setDepth(5);
       const bg = this.add.circle(0, 0, 98, 0xffffff).setStrokeStyle(10, INK);
       const icon = this.add.image(0, 0, `pizza-ico-${k}`).setScale(0.52);

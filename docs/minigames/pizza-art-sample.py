@@ -471,7 +471,7 @@ LAYERS = {
     'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
     'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': pieces(parmesan, 17, 19, 170),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 11, 22, 160),
-    'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: layer(at(190, 190, feferoni(b), -35, 1.4) + at(312, 310, feferoni(b), 145, 1.4)),
+    'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 11, 27, 155), 'tomato': pieces(tomato, 9, 28, 155),
     'artichoke': pieces(artichoke, 9, 29, 155), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
@@ -481,6 +481,14 @@ LAYERS = {
     'ajvar': lambda b: layer(at(340, 250, ajvar(b), 0, 0.7)), 'garlic-sauce': pieces(garlic_sauce_piece, 8, 43, 145),
     'tartar-sauce': pieces(tartar, 8, 44, 145), 'tabasco': pieces(tabasco, 11, 45, 165),
 }
+
+# One tap puts two peppers on. Spicy pizzas take more taps, each on new places.
+PEPPER_TAPS = [[(190, 190, -35), (312, 310, 145)], [(320, 170, 40), (178, 322, 220)], [(132, 278, 80), (368, 222, 260)]]
+
+
+def hot_peppers(b, taps):
+    return layer(''.join(at(x, y, feferoni(b), rot, 1.4) for places in PEPPER_TAPS[:taps] for x, y, rot in places))
+
 
 # --- what goes on the page -----------------------------------------------------------------
 
@@ -612,8 +620,8 @@ MENU = [
         ('Morski sade\u017ei', ['seafood', 'olives', 'garlic-sauce'], SC),
     ]),
     ('Pikantne', [
-        ('Pikantna', ['salami', 'tabasco', 'mushrooms', 'feferoni', 'garlic'], SC),
-        ('\u017derjavica', ['chilli', 'pork-neck', 'feferoni', 'egg', 'ajvar'], SC),
+        ('Pikantna', ['salami', 'tabasco', 'mushrooms', 'feferoni-3', 'garlic'], SC),
+        ('\u017derjavica', ['chilli', 'pork-neck', 'feferoni-3', 'egg', 'ajvar'], SC),
         ('Kuri\u0161\u010de', ['chilli', 'salami', 'mushrooms', 'onion', 'nacho-cheese'], SC),
     ]),
     ('Vegetarijanske', [
@@ -627,10 +635,12 @@ MENU = [
     ]),
 ]
 
-NAMES = {**{k: en for k, en, _ in EXISTING}, **{row[0]: row[1] for _, _, rows in GROUPS for row in rows}}
+NAMES = {'feferoni-3': 'Hot peppers \u00d73', **{k: en for k, en, _ in EXISTING}, **{row[0]: row[1] for _, _, rows in GROUPS for row in rows}}
 
 
 def layer_src(k, baked):
+    if k == 'feferoni-3':
+        return uri(hot_peppers(baked, 3))
     if k in LAYERS:
         return uri(LAYERS[k](baked))
     return art('pizza-cheese-baked' if k == 'cheese' and baked else f'pizza-{k}')
@@ -685,6 +695,10 @@ def one(k):
             f'<h1>{row[1]} / {row[2]}</h1><div class="row"><figure><div class="btn"><img src="{uri(ICONS[k])}" alt="button"></div><figcaption>button</figcaption></figure>'
             f'<figure>{stack(before)}<figcaption>{labels[0]}</figcaption></figure>'
             f'<figure>{stack(BASE_BAKED + [uri(LAYERS[k](True))])}<figcaption>{labels[1]}</figcaption></figure></div>')
+    if k == 'feferoni':
+        page += ('<h2>Spicy pizza: added three times</h2><div class="row"><span></span>'
+                 f'<figure>{stack(BASE_RAW + [uri(hot_peppers(False, 3))])}<figcaption>assembling</figcaption></figure>'
+                 f'<figure>{stack(BASE_BAKED + [uri(hot_peppers(True, 3))])}<figcaption>baked</figcaption></figure></div>')
     target = HERE / 'pizza-art-one.html'
     target.write_text(page)
     print(target)

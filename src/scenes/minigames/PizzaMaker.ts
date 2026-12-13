@@ -53,6 +53,7 @@ export class PizzaMaker extends StageScene {
   private want!: Pizza;
   private busy = true;
   private baked = false;
+  private inOven = 0;                   // pieces that were on the pizza when it was baked
   private drag?: Drag;
   private pizza!: Phaser.GameObjects.Container;
   private customer?: Phaser.GameObjects.Image;
@@ -351,6 +352,7 @@ export class PizzaMaker extends StageScene {
           this.pizza.setAlpha(1);
           // Out of the oven the mozzarella has melted and the rest is browned.
           this.baked = true;
+          this.inOven = this.order.length;
           for (const img of this.layers()) {
             const k = img.getData('k') as Ingredient;
             img.setTexture(layerTexture(k, true, taps(this.order, k))).setData('baked', true);
@@ -375,7 +377,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private verdict(): void {
-    const ok = check(this.order, this.want);
+    const ok = check(this.order, this.want, this.inOven);
     const mark = this.add.image(HATCH.x, HATCH.y, ok ? 'pizza-check' : 'pizza-cross').setDepth(20).setScale(0);
     this.tweens.add({ targets: mark, scale: 0.6, duration: 350, ease: 'Back.out' });
     if (ok) {

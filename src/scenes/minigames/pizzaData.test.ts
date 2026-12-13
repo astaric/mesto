@@ -111,6 +111,13 @@ describe('rules', () => {
     ]);
   });
 
+  it('fails an oven ingredient added after baking', () => {
+    const order: Ingredient[] = ['sauce', 'garlic', 'feferoni', 'olives', 'feferoni', 'rocket'];
+    expect(check(order, test, 5)).toBe(true);
+    expect(check(order, test, 4)).toBe(false); // the second pepper stayed raw
+    expect(check(order, test, 6)).toBe(true); // an after-baking one may also go in the oven
+  });
+
   it('counts repeats, and mozzarella on a pizza without it is wrong', () => {
     const order: Ingredient[] = ['sauce', 'garlic', 'feferoni', 'olives', 'feferoni', 'rocket'];
     expect(check(order, test)).toBe(true);

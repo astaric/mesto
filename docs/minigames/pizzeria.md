@@ -20,8 +20,7 @@ Each pizza has a `base` (sauce and mozzarella, or sauce only for Feta and Rocket
 
 ## Rules (`pizzaData.ts`)
 
-- Every ingredient can go on at any time, before or after baking. The shelf only shows what normally goes on after; the verdict looks at what is on the pizza, not when it was added.
-- What is added to a baked pizza stays raw-looking, except prosciutto.
+- Every ingredient can go on at any time. An oven ingredient added to a baked pizza stays raw and makes it wrong; the shelf ingredients may go on before or after baking.
 - Every pizza is judged when it reaches the window. An unbaked one cannot be served, a baked one cannot be baked again.
 - Each hot pepper dropped adds one, at most 3.
 - A pizza takes at most 10 pieces (`MAX_LAYERS`). The bin starts it over, baked or not.

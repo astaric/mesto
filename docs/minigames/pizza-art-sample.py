@@ -234,12 +234,13 @@ def tomato(b):
 
 
 def artichoke(b):
-    """A quarter of an artichoke, cut side up: straight cut edge, round outer side, leaf layers nested around the heart."""
-    shell = ('M-18 -48 C-4 -42 8 -32 13 -20 L22 -24 C28 -14 31 -4 30 6 L38 4 C40 28 24 44 2 45 L2 54 L-14 54 L-16 44 '
-             'C-20 30 -20 -20 -18 -48Z')
-    nested = lambda k, fill: f'<g transform="translate(-13 36) scale({k}) translate(13 -36)">{path(shell, fill, 4 / k)}</g>'
-    return (path(shell, c(b, '#8fa84a', '#9a7a28'), 5) + nested(0.76, c(b, '#c9d77e', '#c9a543')) + nested(0.52, c(b, '#f4eeb4', '#ecca6c'))
-            + path('M-12 12 C-4 8 2 16 0 24 C-4 30 -10 30 -12 28', c(b, '#b79ac4', '#a8704e'), 3))
+    """A quartered artichoke heart, as from a jar: one pale colour, straight cut edge, faint leaf layers."""
+    shell = ('M-18 -46 C-4 -40 8 -30 14 -18 C24 -8 32 6 30 20 C28 38 14 46 2 45 L0 52 L-14 52 L-16 44 '
+             'C-20 30 -20 -20 -18 -46Z')
+    line = c(b, '#c4c27a', '#c99a45')
+    layers = path('M-15 -24 C2 -18 18 0 20 20 M-14 -2 C-2 2 8 14 9 30', w=4, stroke=line)
+    return (path(shell, c(b, '#e6e6a8', '#eccb74'), 0, 'none') + layers
+            + path('M-15 26 C-6 20 2 28 -2 36 C-6 40 -12 40 -14 38Z', c(b, '#f6f3cc', '#f8e09a'), 0, 'none') + path(shell, w=5))
 
 
 def basil(b):

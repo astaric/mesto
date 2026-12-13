@@ -355,9 +355,29 @@ def tartar(b):
     return blob(d, c(b, '#f7eeb4', '#eacb68'), c(b, '#fffbe0', '#f6e29a')) + bits
 
 
+def splash(p0, p1, p2, p3, widths):
+    """A slosh of sauce along a curve, pooling where `widths` is large. Ink circles first, then fill, so they merge."""
+    steps = 60
+    dots = []
+    for i in range(steps + 1):
+        t = i / steps
+        x, y = (sum(k * q[n] for k, q in zip(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3), (p0, p1, p2, p3))) for n in (0, 1))
+        k = t * (len(widths) - 1)
+        j = min(int(k), len(widths) - 2)
+        ease = (1 - math.cos((k - j) * math.pi)) / 2
+        dots.append((round(x, 1), round(y, 1), widths[j] + (widths[j + 1] - widths[j]) * ease))
+    return ''.join(circ(x, y, w + 4, INK, 0, 'none') for x, y, w in dots) + ''.join(circ(x, y, w, '#e8360f', 0, 'none') for x, y, w in dots)
+
+
 def tabasco(b):
-    drop = lambda x, y, s: at(x, y, path('M0 -18 C8 -4 14 2 14 9 C14 18 7 23 0 23 C-7 23 -14 18 -14 9 C-14 2 -8 -4 0 -18Z', c(b, '#f0621f', '#a8330c'), 4) + circ(-5, 8, 4, '#ffd0a0', 0, 'none'), 0, s)
-    return drop(-14, -6, 1) + drop(16, 12, 0.7) + drop(12, -18, 0.55)
+    """Splashes across the whole pizza, added after baking."""
+    sloshes = (splash((118, 190), (175, 90), (235, 215), (352, 135), (11, 4, 14, 5, 3, 9))
+               + splash((108, 292), (200, 200), (270, 350), (392, 232), (4, 15, 5, 4, 13, 3))
+               + splash((160, 370), (215, 310), (275, 405), (345, 340), (8, 3, 11, 3)))
+    drops = ''.join(circ(x, y, r, '#e8360f', 4) for x, y, r in
+                    [(150, 118, 7), (262, 112, 5), (385, 170, 8), (232, 225, 6), (125, 245, 5), (345, 318, 7), (262, 300, 4), (128, 340, 6), (300, 392, 5)])
+    shine = ''.join(oval(x, y, 7, 3.5, '#ffb08a', 0, 'none', r) for x, y, r in [(117, 185, -40), (222, 154, 20), (147, 252, -30), (335, 289, -20), (239, 365, 25)])
+    return sloshes + drops + shine
 
 
 # --- button icons: 200x200 -----------------------------------------------------------------
@@ -507,7 +527,7 @@ LAYERS = {
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),
     'rosemary': pieces(rosemary, 10, 39, 155), 'seeds': pieces(seed, 13, 40, 170), 'horseradish': pieces(horseradish, 10, 41, 165),
     'ajvar': lambda b: layer(at(340, 250, ajvar(b), 0, 0.7)), 'garlic-sauce': pieces(garlic_sauce_piece, 8, 43, 145),
-    'tartar-sauce': pieces(tartar, 8, 44, 145), 'tabasco': pieces(tabasco, 11, 45, 165),
+    'tartar-sauce': pieces(tartar, 8, 44, 145), 'tabasco': lambda b: layer(tabasco(b)),
 }
 
 # One tap puts one pepper on. Spicy pizzas take more taps, each on a new place.
@@ -527,7 +547,7 @@ EXISTING = [
 ]
 
 # Added to the baked pizza, not before the oven.
-AFTER = {'sour-cream', 'ajvar', 'rocket'}
+AFTER = {'sour-cream', 'ajvar', 'rocket', 'prosciutto', 'tabasco'}
 
 # (id, English, Slovene, menu pizzas that need it, what changes in the oven)
 GROUPS = [
@@ -576,7 +596,7 @@ GROUPS = [
         ('garlic-sauce', 'Trieste sauce (garlic and parsley)', 'Tržaška omaka', 'Špica, Morski sadeži', 'golden'),
         ('tartar-sauce', 'Tartar sauce', 'Tatarska omaka', 'Dr\'gačna', 'warmer yellow'),
         ('horseradish', 'Horseradish', 'Hren', 'Gozdarska', 'lightly golden'),
-        ('tabasco', 'Tabasco', 'Tabasco', 'Pikantna', 'drops darken'),
+        ('tabasco', 'Tabasco', 'Tabasco', 'Pikantna', 'not baked: splashed over after the oven'),
     ]),
 ]
 

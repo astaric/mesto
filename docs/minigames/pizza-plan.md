@@ -33,6 +33,7 @@ In the script, per ingredient id: the button is `ICONS[id]`, the pizza layer is 
 | `tomato` | 5 larger slices |
 | `artichoke` | 5 quartered hearts, light and mostly one colour |
 | `feta` | 7 bigger crumbles, button stays three cubes (crumbles were the last change asked for, not confirmed afterwards) |
+| `tabasco` | bottle button; long splashes across the whole pizza, after baking (drawn, awaiting confirmation) |
 | `sauce` (existing) | new button: bowl with a ladle, `sauce_icon()`, replaces `pizza-ico-sauce.svg` |
 
 The other ingredients in the script (including tabasco, basil, parmesan and rosemary) are unreviewed first drafts. The user reviews one ingredient at a time, shown large, and says what to change.
@@ -52,7 +53,7 @@ Review those four first, then ship 15 ingredients and 6 new pizzas. Calzone (fol
 
 ## Gameplay changes
 
-1. **Added after baking** (sour cream, ajvar, rocket, prosciutto; so Kraška has a second step).
+1. **Added after baking** (sour cream, ajvar, rocket, prosciutto, tabasco; so Kraška has a second step).
    - Before baking, their buttons only go *boing*. After baking, the oven ingredients do.
    - A pizza with none of them is judged right out of the oven, as today.
    - A pizza with some waits on the board with a **Serve!** button; the child adds them and taps it. It is judged then.

@@ -5,20 +5,22 @@ import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
 import { puff, tiledWall } from './kitchen';
 import {
-  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, stackRank,
+  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, priceOf, stackRank,
   type Ingredient, type Mistake, type Pizza,
 } from './pizzaData';
 import { mistakeBubble } from './pizzaBubble';
 import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, onBoard, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
+import { earn } from '../../core/profile';
+import { bankStars } from '../../core/stages';
+import { coinCounter, outlined, type CoinCounter } from '../../core/ui';
 
 const PS = 0.64;                        // layer textures are 750px (500 @1.5x): 0.64 => 480px pizza
 const COUNTER_Y = 590;
 const MOUTH = { x: 1765, y: 385 };      // middle of the oven mouth
 const GUEST_Y = 600;                    // bottom of the guest standing in the window
 const GUEST_HIDDEN_Y = 1050;            // ducked below the counter
-const CUSTOMERS = TIERS.length;
 const ICON = 124;                       // the longer side of an ingredient in its tin
 const GHOST = 200;                      // ... and while it is dragged
 const LIFT = 70;                        // what is dragged rides above the finger, so it can be seen
@@ -43,14 +45,15 @@ type Drag =
   | { id: number; tin?: undefined; fromX: number; fromY: number };
 
 /**
- * Pizzeria, seen from behind the counter: three customers come to the window one after another, and their order
- * hangs on a ticket. Drag ingredients from the tins onto the pizza (sauce, cheese, then toppings), drag the pizza
+ * Pizzeria, seen from behind the counter: customers come to the window one after another for as long as the player
+ * stays (◀ leaves), each pays for a correct pizza, and their order hangs on a ticket. Drag ingredients from the tins onto the pizza (sauce, cheese, then toppings), drag the pizza
  * into the oven, then to the window. Every tin is always open, and a tap on the ticket lists what the order needs.
  * A wrong pizza means the same customer orders again; dragging it to the bin starts it over.
  */
 export class PizzaMaker extends StageScene {
-  private idx = 0;
-  private stars = 0;
+  private served = 0;                   // customers who got their pizza
+  private clean = 0;                    // ... at the first try; these are the stage's stars
+  private wallet!: CoinCounter;
   private wrongOnce = false;
   private order: Ingredient[] = [];
   private want!: Pizza;
@@ -69,11 +72,12 @@ export class PizzaMaker extends StageScene {
   constructor() { super('PizzaMaker'); }
 
   create(): void {
-    this.idx = 0; this.stars = 0; this.wrongOnce = false; this.order = [];
+    this.served = 0; this.clean = 0; this.wrongOnce = false; this.order = [];
     this.busy = true; this.baked = false; this.drag = undefined;
     this.customer = undefined; this.ticket = undefined; this.bubble = undefined;
     this.backdrop(0xfff1c9);
     this.buildKitchen();
+    this.wallet = coinCounter(this);
     this.pizza = buildPizza(this, BOARD.x, BOARD.y, PS, []).setDepth(4);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.grab(p));
@@ -278,10 +282,10 @@ export class PizzaMaker extends StageScene {
   }
 
   private nextCustomer(): void {
-    this.want = Phaser.Utils.Array.GetRandom(TIERS[this.idx]);
+    this.want = Phaser.Utils.Array.GetRandom(TIERS[this.served % TIERS.length]);
     this.wrongOnce = false;
     this.busy = true;
-    this.customer = this.add.image(HATCH.x, GUEST_HIDDEN_Y, `pizza-guest-${this.idx + 1}`).setOrigin(0.5, 1).setDepth(1);
+    this.customer = this.add.image(HATCH.x, GUEST_HIDDEN_Y, `pizza-guest-${(this.served % TIERS.length) + 1}`).setOrigin(0.5, 1).setDepth(1);
     this.customer.setScale(360 / this.customer.height);
     this.tweens.add({
       targets: this.customer, y: GUEST_Y, duration: 600, ease: 'Back.out',
@@ -388,8 +392,7 @@ export class PizzaMaker extends StageScene {
     const mark = this.add.image(HATCH.x, HATCH.y, ok ? 'pizza-check' : 'pizza-cross').setDepth(20).setScale(0);
     this.tweens.add({ targets: mark, scale: 0.6, duration: 350, ease: 'Back.out' });
     if (ok) {
-      sfx.coin();
-      if (!this.wrongOnce) this.stars++;
+      this.pay();
       this.tweens.add({ targets: this.customer, y: GUEST_Y - 40, duration: 200, yoyo: true, repeat: 3 });
       this.time.delayedCall(1500, () => { mark.destroy(); this.leave(); });
     } else {
@@ -401,6 +404,22 @@ export class PizzaMaker extends StageScene {
         this.complain(wrong);
       });
     }
+  }
+
+  /** Coins go into the wallet at once, so leaving right after loses nothing. Stars have no screen of their own:
+   *  they are recorded as they come, one for each pizza right at the first try. */
+  private pay(): void {
+    const coins = priceOf(this.want);
+    earn(coins);
+    this.wallet.refresh();
+    if (!this.wrongOnce) bankStars(++this.clean);
+    sfx.coin();
+    const paid = this.add.container(HATCH.x, 560, [
+      this.add.image(-60, 0, 'coin').setScale(0.7),
+      outlined(text(this, 50, 0, `+${coins}`, 100)),
+    ]).setDepth(21).setScale(0);
+    this.tweens.add({ targets: paid, scale: 1, duration: 300, ease: 'Back.out' });
+    this.tweens.add({ targets: paid, y: 440, alpha: 0, delay: 900, duration: 500, onComplete: () => paid.destroy() });
   }
 
   /** The guest says what was wrong. The pizza waits on the board until a tap, then the same order starts over. */
@@ -439,7 +458,7 @@ export class PizzaMaker extends StageScene {
     }
   }
 
-  /** Customer takes the pizza and leaves; next customer or the end of the stage. */
+  /** Customer takes the pizza and leaves; the next one comes. */
   private leave(): void {
     const customer = this.customer!;
     const ticket = this.ticket!;
@@ -453,9 +472,8 @@ export class PizzaMaker extends StageScene {
       onComplete: () => {
         customer.destroy();
         this.resetPizza();
-        this.idx++;
-        if (this.idx >= CUSTOMERS) this.win(Math.max(1, this.stars), { pay: true });
-        else this.nextCustomer();
+        this.served++;
+        this.nextCustomer();
       },
     });
   }

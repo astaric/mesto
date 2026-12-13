@@ -3,7 +3,7 @@ import { artKeys } from '../../test/art';
 import { en } from '../../i18n/en';
 import {
   INGREDIENTS, MAX_LAYERS, TIERS, canAdd, check, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf,
-  maxPieces, mistakes, stackRank, type Ingredient, type Pizza,
+  maxPieces, mistakes, priceOf, stackRank, type Ingredient, type Pizza,
 } from './pizzaData';
 
 const all = TIERS.flat();
@@ -42,6 +42,13 @@ describe('pizza data', () => {
     const most = TIERS.map((t) => Math.max(...t.map((p) => p.toppings.length)));
     expect(most[0]).toBeLessThanOrEqual(most[1]);
     expect(most[1]).toBeLessThanOrEqual(most[2]);
+  });
+
+  it('charges more for a pizza with more on it', () => {
+    const price = (id: string) => priceOf(all.find((p) => p.id === id)!);
+    expect(price('margherita')).toBe(1);
+    expect(price('harlekin')).toBe(3);
+    expect(price('spicy')).toBe(5);
   });
 
   it('layersOf shows the base, then the toppings', () => {

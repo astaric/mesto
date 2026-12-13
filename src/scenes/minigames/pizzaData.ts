@@ -52,7 +52,7 @@ const pizza = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: BA
 /** Without mozzarella: adding it makes the pizza wrong. */
 const sauceOnly = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: ['sauce'], toppings });
 
-/** Easy -> hard: customer 1 gets a pizza from tier 0, customer 2 from tier 1, customer 3 from tier 2. */
+/** Easy -> hard: the customers take turns through the tiers, the first from tier 0, the fourth from tier 0 again. */
 export const TIERS: Pizza[][] = [
   [pizza('margherita'), pizza('romana', 'ham'), pizza('mushroom', 'mushrooms')],
   [pizza('fourSeasons', 'ham', 'mushrooms'), pizza('tuna', 'tuna', 'onion'), pizza('frankfurter', 'frankfurter', 'mushrooms', 'olives'),
@@ -66,6 +66,9 @@ export const TIERS: Pizza[][] = [
 
 /** The ingredients the customer's picture shows, bottom to top. A repeated one is listed once per tap. */
 export const layersOf = (p: Pizza): Ingredient[] => [...p.base, ...p.toppings].sort((a, b) => stackRank(a) - stackRank(b));
+
+/** Coins the guest pays for the pizza: the more goes on it, the more (a coin for every two pieces). */
+export const priceOf = (p: Pizza): number => Math.ceil((p.base.length + p.toppings.length) / 2);
 
 /** The translation key of an ingredient's name (keys cannot have hyphens). */
 export const ingredientName = (k: Ingredient): `ingredient.${Exclude<Ingredient, 'sour-cream'> | 'sourCream'}` =>

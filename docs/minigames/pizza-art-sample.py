@@ -459,7 +459,7 @@ def pieces(fn, n, seed_, radius=165, scale=1.0):
 
 
 LAYERS = {
-    'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 9, 13, 150),
+    'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 7, 13, 150),
     'pork-neck': pieces(pork_neck, 9, 14, 155), 'chicken': pieces(chicken, 11, 15, 160),
     'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
     'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': pieces(parmesan, 17, 19, 170),

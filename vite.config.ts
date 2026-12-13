@@ -23,7 +23,7 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
     // Node 25+ has its own `localStorage` global, which hides the jsdom one.
-    poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
+    execArgv: ['--no-experimental-webstorage'],
   },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 },
 });

@@ -164,10 +164,23 @@ def sour_cream(b):
 
 
 def parmesan(b):
-    """A thin shaving, curled over at one end."""
-    d = 'M-34 6 C-26 -14 -4 -20 12 -16 C16 -8 24 -12 34 -6 C30 8 16 4 8 12 C-6 8 -20 18 -34 6Z'
-    curl = 'M12 -16 C30 -24 44 -8 34 -6 C26 -5 16 -8 12 -16Z'
-    return path(d, '#fdf0b8', 3.5) + path(curl, '#e9cd74', 3.5) + path('M-24 4 C-12 -6 0 -8 10 -7', w=2.5, stroke='#fffbe4')
+    """One small, thin shaving."""
+    d = 'M-12 2 C-9 -6 -1 -8 5 -6 C7 -3 9 -5 13 -2 C11 4 5 1 2 5 C-4 4 -8 7 -12 2Z'
+    return path(d, '#fdf0b8', 2.5) + path('M-7 0 C-3 -3 1 -3 5 -2', w=1.5, stroke='#fffbe4')
+
+
+def parmesan_coat():
+    """An even coat of small shavings: a jittered grid over the whole pizza."""
+    rnd = random.Random(19)
+    body = []
+    for row in range(-9, 10):
+        for col in range(-9, 10):
+            x = 250 + col * 27 + (row % 2) * 13 + rnd.uniform(-6, 6)
+            y = 250 + row * 24 + rnd.uniform(-6, 6)
+            if math.hypot(x - 250, y - 250) < 168:
+                body.append(at(round(x, 1), round(y, 1), parmesan(False), rnd.randrange(360), round(rnd.uniform(0.8, 1.05), 2)))
+    rnd.shuffle(body)
+    return ''.join(body)
 
 
 def parmesan_baked():
@@ -544,7 +557,7 @@ LAYERS = {
     'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 7, 13, 150),
     'pork-neck': pieces(pork_neck, 9, 14, 155), 'chicken': pieces(chicken, 11, 15, 160),
     'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
-    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked()) if b else pieces(parmesan, 14, 19, 160)(b),
+    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked() if b else parmesan_coat()),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),

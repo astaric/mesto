@@ -488,12 +488,12 @@ LAYERS = {
     'tartar-sauce': pieces(tartar, 8, 44, 145), 'tabasco': pieces(tabasco, 11, 45, 165),
 }
 
-# One tap puts two peppers on. Spicy pizzas take more taps, each on new places.
-PEPPER_TAPS = [[(190, 190, -35), (312, 310, 145)], [(320, 170, 40), (178, 322, 220)], [(132, 278, 80), (368, 222, 260)]]
+# One tap puts one pepper on. Spicy pizzas take more taps, each on a new place.
+PEPPER_PLACES = [(190, 190, -35), (318, 250, 100), (205, 328, 195)]
 
 
 def hot_peppers(b, taps):
-    return layer(''.join(at(x, y, feferoni(b), rot, 1.4) for places in PEPPER_TAPS[:taps] for x, y, rot in places))
+    return layer(''.join(at(x, y, feferoni(b), rot, 1.5) for x, y, rot in PEPPER_PLACES[:taps]))
 
 
 # --- what goes on the page -----------------------------------------------------------------

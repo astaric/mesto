@@ -8,6 +8,7 @@ import {
   TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, priceOf, stackRank,
   type Ingredient, type Mistake, type Pizza,
 } from './pizzaData';
+import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
 import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, onBoard, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
 import { t } from '../../i18n';
@@ -31,11 +32,20 @@ const HOT: ReadonlySet<Ingredient> = new Set<Ingredient>(['feferoni', 'tabasco']
 const taps = (order: Ingredient[], k: Ingredient): number => order.filter((o) => o === k).length;
 const fit = (img: Phaser.GameObjects.Image, size: number): Phaser.GameObjects.Image => img.setScale(size / Math.max(img.width, img.height));
 
-/** A pizza made of stacked layer textures: dough first, then the given ingredients in order. `baked` shows the finished (melted cheese) look. */
+/** The images of the pieces that `order[i]`, a scattered ingredient, puts on a pizza whose layers have scale `s`. */
+function addPieces(scene: Phaser.Scene, order: Ingredient[], i: number, s: number, baked: boolean): Phaser.GameObjects.Image[] {
+  return placed(order, i, baked).map((p, j) =>
+    scene.add.image(toScreen(p.x, s), toScreen(p.y, s), p.key).setScale(s).setData({ k: order[i], i, j }));
+}
+
+/** A pizza made of stacked layers and pieces: dough first, then the given ingredients in order. `baked` shows the finished (melted cheese) look. */
 function buildPizza(scene: Phaser.Scene, x: number, y: number, s: number, keys: Ingredient[], baked = false): Phaser.GameObjects.Container {
   const c = scene.add.container(x, y);
   c.add(scene.add.image(0, 0, 'pizza-dough').setScale(s));
-  for (const k of new Set(keys)) c.add(scene.add.image(0, 0, layerTexture(k, baked, taps(keys, k))).setScale(s));
+  keys.forEach((k, i) => {
+    if (PER_DROP[k]) c.add(addPieces(scene, keys, i, s, baked));
+    else if (keys.indexOf(k) === i) c.add(scene.add.image(0, 0, layerTexture(k, baked, taps(keys, k))).setScale(s));
+  });
   return c;
 }
 
@@ -238,21 +248,33 @@ export class PizzaMaker extends StageScene {
   private dropLayer(k: Ingredient): void {
     // Everything lands as it comes from the tin; on a baked pizza the heat then darkens the prosciutto.
     const warms = this.baked && isAfterBake(k) && hasBakedLook(k);
-    const img = this.add.image(0, -150, layerTexture(k, false)).setScale(PS * 1.2).setAlpha(0).setData('k', k);
-    this.addToPizza(img);
-    this.tweens.add({
-      targets: img, y: 0, scale: PS, alpha: 1, duration: 420, ease: 'Bounce.out',
-      onComplete: () => {
-        if (k !== 'sauce') sfx.coin();
-        if (warms) this.darken(img, k);
-      },
+    const images = PER_DROP[k]
+      ? addPieces(this, this.order, this.order.length - 1, PS, false)
+      : [this.add.image(0, 0, layerTexture(k, false)).setData('k', k)];
+    images.forEach((img, n) => {
+      const { y } = img;
+      img.setPosition(img.x, y - 150).setScale(PS * 1.2).setAlpha(0);
+      this.addToPizza(img);
+      this.tweens.add({
+        targets: img, y, scale: PS, alpha: 1, duration: 420, delay: n * 30, ease: 'Bounce.out',
+        onComplete: () => {
+          if (n === 0 && k !== 'sauce') sfx.coin();
+          if (warms) this.darken(img);
+        },
+      });
     });
   }
 
-  private darken(fresh: Phaser.GameObjects.Image, k: Ingredient): void {
-    const dark = this.add.image(0, 0, layerTexture(k, true)).setScale(PS).setAlpha(0).setData('k', k).setData('baked', true);
+  private darken(fresh: Phaser.GameObjects.Image): void {
+    const dark = this.add.image(fresh.x, fresh.y, this.textureOf(fresh, true)).setScale(PS).setAlpha(0).setData(fresh.data.getAll()).setData('baked', true);
     this.addToPizza(dark);
     this.tweens.add({ targets: dark, alpha: 1, duration: DARKEN_MS, onComplete: () => fresh.destroy() });
+  }
+
+  /** The texture of an image already on the pizza, in the given look. */
+  private textureOf(img: Phaser.GameObjects.Image, baked: boolean): string {
+    const { k, i, j } = img.data.getAll() as { k: Ingredient; i?: number; j?: number };
+    return i === undefined ? layerTexture(k, baked, taps(this.order, k)) : placed(this.order, i, baked)[j!].key;
   }
 
   private addToPizza(img: Phaser.GameObjects.Image): void {
@@ -261,7 +283,7 @@ export class PizzaMaker extends StageScene {
     this.pizza.list.sort((a, b) => rank(a as Phaser.GameObjects.Image) - rank(b as Phaser.GameObjects.Image));
   }
 
-  /** The ingredient images on the pizza, without the dough. */
+  /** The ingredient images (layers and pieces) on the pizza, without the dough. */
   private layers(): Phaser.GameObjects.Image[] {
     return (this.pizza.list as Phaser.GameObjects.Image[]).filter((img) => img.getData('k'));
   }
@@ -363,10 +385,7 @@ export class PizzaMaker extends StageScene {
           // Out of the oven the mozzarella has melted and the rest is browned.
           this.baked = true;
           this.inOven = this.order.length;
-          for (const img of this.layers()) {
-            const k = img.getData('k') as Ingredient;
-            img.setTexture(layerTexture(k, true, taps(this.order, k))).setData('baked', true);
-          }
+          for (const img of this.layers()) img.setTexture(this.textureOf(img, true)).setData('baked', true);
           this.tweens.add({
             targets: this.pizza, x: BOARD.x, y: BOARD.y, scale: 1, duration: 500, ease: 'Back.out',
             onComplete: () => {

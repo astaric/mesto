@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { SCATTERED_LAYERS, splitPieces } from './minigames/pizzaScatter';
 
 // Every SVG in src/art becomes a texture keyed by its filename. The sources are packed into the code, so a cold
 // start makes one request instead of one per picture.
@@ -13,10 +14,14 @@ export class Boot extends Phaser.Scene {
     const urls: string[] = [];
     for (const [path, source] of Object.entries(svgs)) {
       const key = path.split('/').pop()!.replace('.svg', '');
-      // A blob URL: Phaser's loader takes data: URLs only as base64.
-      const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }));
-      urls.push(url);
-      this.load.svg(key, url, { scale: 1.5 });
+      // Scattered pizza toppings are loaded as single pieces instead of the whole layer.
+      const count = SCATTERED_LAYERS.get(key);
+      for (const art of count ? splitPieces(key, source, count) : [{ key, svg: source }]) {
+        // A blob URL: Phaser's loader takes data: URLs only as base64.
+        const url = URL.createObjectURL(new Blob([art.svg], { type: 'image/svg+xml' }));
+        urls.push(url);
+        this.load.svg(art.key, url, { scale: 1.5 });
+      }
     }
     this.load.once('complete', () => urls.forEach((u) => URL.revokeObjectURL(u)));
   }

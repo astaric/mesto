@@ -11,7 +11,7 @@ numbers that matter are Phaser-free in `stadium/sportsLogic.ts`, `stadium/hoopsL
 
 | Sport (scene) | Controls | Ends at | A miss is |
 |---|---|---|---|
-| Football (`Football`): six a side from above, see below | PASS / SHOOT buttons; tap a teammate, the goal or the grass | 3 goals | a goal conceded |
+| Football (`Football`): six a side from above, see below; 3 stars for a win, 2 for a draw, 1 otherwise | PASS / SHOOT buttons; tap a teammate, the goal or the grass | one minute on the clock (stopped while a goal is celebrated) | a goal conceded |
 | Table tennis (`TableTennis`): from above; where the ball hits the paddle sets its angle | drag the paddle | 5 points | the opponent's point |
 | Martial arts (`Karate`): a free fight with health bars (`act`/`stepFight`): punch, chop or kick at any time (stronger = longer recovery), block when the opponent winds up; their raised guard stops a strike; out of health you get up again; both bow at the end | 👊 🦶 ✋ 🛡️ | opponent out of health | a blow not blocked |
 | Hockey (`Hockey`): from above, the stick stays in your half; the rink lies on its side (child on the left), the rules work in rink coordinates | drag the stick | 3 goals | a goal conceded |

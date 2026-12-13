@@ -2,35 +2,35 @@ import Phaser from 'phaser';
 import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
-import { starsFor } from '../../../core/stars';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
-import { counter, hudTitle, outlined, type Counter } from '../../../core/ui';
+import { hudTitle, outlined } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { shout } from './sport';
 import { BALL_R, MID, MOUTH, PITCH, PLAYER_R, active, kickOff, order, pass, shoot, step, type Match, type MatchEvent, type Team } from './footballLogic';
 
-const GOALS = 3;
+const SECONDS = 60;
 const COLORS = [0xe8453c, 0x3fa7ff];
 
 /** Football from above: tap a teammate to pass, the goal to shoot, the grass to run there. */
 export class Football extends StageScene {
   private match!: Match;
-  private goal!: Counter;
-  private lost!: Phaser.GameObjects.Text;
+  private score!: Phaser.GameObjects.Text;
+  private clock!: Phaser.GameObjects.Text;
+  private goals: [number, number] = [0, 0];
+  private left = SECONDS;
   private discs: Phaser.GameObjects.Arc[] = [];
   private ring!: Phaser.GameObjects.Arc;
   private buttons: Phaser.GameObjects.Container[] = [];
   private ball!: Phaser.GameObjects.Image;
   private live = false;
   private done = false;
-  private misses = 0;
 
   constructor() { super('Football'); }
 
   create(): void {
     this.match = kickOff(0);
-    this.live = true; this.done = false; this.misses = 0;
+    this.live = true; this.done = false; this.goals = [0, 0]; this.left = SECONDS;
     this.backdrop(0x3f9a56);
     this.drawPitch();
     this.ring = this.add.circle(0, 0, PLAYER_R + 16).setStrokeStyle(10, 0xffd23f).setDepth(4);
@@ -46,8 +46,8 @@ export class Football extends StageScene {
       this.addButton(W / 2 - 360, 0x3fa7ff, t('football.pass'), () => pass(this.match)),
       this.addButton(W / 2 + 360, 0xe8453c, t('football.shoot'), () => shoot(this.match)),
     ];
-    this.goal = counter(this, GOALS);
-    this.lost = outlined(text(this, W - 200, 240, '🤖 0', 80), '#3fa7ff');
+    this.score = outlined(text(this, W / 2, 240, '0 : 0', 100));
+    this.clock = outlined(text(this, W - 220, 240, `⏱ ${SECONDS}`, 90));
     hudTitle(this, t('football.title'), { fade: true });
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       // taps on the grass and the goals only: not the ◀ button, not the two buttons below
@@ -59,6 +59,10 @@ export class Football extends StageScene {
 
   update(_time: number, delta: number): void {
     if (!this.live || this.done) return;
+    // the minute stands still while a goal is celebrated
+    this.left -= Math.min(delta, 33) / 1000;
+    this.clock.setText(`⏱ ${Math.max(0, Math.ceil(this.left))}`);
+    if (this.left <= 0) { this.finishMatch(); return; }
     this.react(step(this.match, Math.min(delta, 33) / 1000, Math.random));
     this.show();
   }
@@ -107,33 +111,31 @@ export class Football extends StageScene {
       else if (e === 'shot') sfx.bang();
       else if (e === 'catch') sfx.click();
       else if (e === 'steal') sfx.boing();
-      else this.score(e === 'goal0');
+      else this.scored(e === 'goal0' ? 0 : 1);
     }
   }
 
-  private score(won: boolean): void {
+  private scored(team: Team): void {
     this.live = false;
-    if (won) {
-      this.goal.add();
-      sfx.whistle();
-      shout(this, t('football.goal'), '#ffd23f', 800);
-    } else {
-      this.misses++;
-      this.lost.setText(`🤖 ${this.misses}`);
-      sfx.burp();
-    }
-    if (this.goal.reached) {
-      this.done = true;
-      this.time.delayedCall(900, () => this.win(starsFor(this.misses), { pay: true }));
-      return;
-    }
+    this.goals[team]++;
+    this.score.setText(`${this.goals[0]} : ${this.goals[1]}`);
+    if (team === 0) sfx.whistle(); else sfx.burp();
+    shout(this, t('football.goal'), team === 0 ? '#ffd23f' : '#3fa7ff', 800);
     // whoever let it in kicks off
-    const to: Team = won ? 1 : 0;
     this.time.delayedCall(1200, () => {
-      this.match = kickOff(to);
+      this.match = kickOff(team === 0 ? 1 : 0);
       this.show();
       sfx.whistle();
       this.live = true;
     });
+  }
+
+  /** Time is up: three stars for winning, two for a draw, one otherwise. */
+  private finishMatch(): void {
+    this.done = true;
+    sfx.whistle();
+    const [mine, theirs] = this.goals;
+    const stars = mine > theirs ? 3 : mine === theirs ? 2 : 1;
+    this.time.delayedCall(900, () => this.win(stars, { pay: true }));
   }
 }

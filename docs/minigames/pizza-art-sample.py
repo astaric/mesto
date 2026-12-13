@@ -252,9 +252,13 @@ def artichoke(b):
 
 
 def basil(b):
-    d = 'M-40 6 C-24 -28 18 -30 42 -4 C20 26 -18 28 -40 6Z'
-    return (path(d, c(b, '#2e9e4a', '#35682c'), 5) + path('M-34 5 Q0 -4 34 -4', w=4, stroke=c(b, '#9fe39a', '#86a862'))
-            + path('M-12 1 l8 -12 M8 -3 l10 -11 M-10 3 l10 11 M10 -1 l10 9', w=3, stroke=c(b, '#9fe39a', '#86a862')))
+    """A broad, cupped leaf with a short stalk and curved veins, from x=-48 (stalk) to 48 (tip)."""
+    d = 'M-36 0 C-34 -26 -8 -38 14 -31 C30 -26 36 -10 48 2 C34 8 30 24 12 31 C-10 38 -34 24 -36 0Z'
+    vein = c(b, '#a5e58f', '#8db368')
+    return (path('M-48 0 L-34 0', w=8, stroke=c(b, '#3f9a3a', '#35682c')) + path(d, c(b, '#3cab42', '#3b7030'), 5)
+            + path('M2 -22 C14 -22 24 -14 28 -4 C16 -10 6 -14 2 -22Z', c(b, '#6fcb5c', '#55883f'), 0, 'none')
+            + path('M-34 0 C-10 -5 16 -3 40 2', w=3.5, stroke=vein)
+            + path('M-20 -3 C-10 -8 -6 -16 -6 -23 M2 -3 C12 -7 16 -13 18 -20 M-22 -2 C-12 4 -8 13 -8 23 M0 -1 C10 4 15 12 16 21', w=2.5, stroke=vein))
 
 
 def porcini(b):
@@ -476,11 +480,10 @@ ICONS = {
     'artichoke': svg(200, path('M90 152 L88 182 L112 182 L110 152Z', '#8da944', 6)
                      + path('M100 24 C150 50 172 108 152 140 C132 166 68 166 48 140 C28 108 50 50 100 24Z', '#a9be58', 7)
                      + ''.join(path(f'M{x - 26} {y} Q{x} {y - 6} {x + 26} {y} Q{x + 20} {y + 30} {x} {y + 40} Q{x - 20} {y + 30} {x - 26} {y}Z', '#bdd06f', 5) for x, y in [(100, 54), (76, 84), (124, 84), (100, 108)])),
-    # a potted basil plant
-    'basil': svg(200, path('M100 130 L100 70', w=8, stroke='#2e7d38')
-                 + ''.join(at(x, y, basil(False), rot, k) for x, y, rot, k in
-                           [(66, 104, 18, 1.15), (134, 104, 162, 1.15), (70, 68, 40, 1.05), (130, 68, 140, 1.05), (100, 48, -90, 1.1)])
-                 + path('M58 128 L142 128 L130 182 L70 182Z', '#d9693a', 7) + rect(50, 116, 100, 22, 8, '#e87f4c', 7)),
+    # a sprig: two leaves out to the sides and one on top, the stalk showing below
+    'basil': svg(200, path('M100 188 C106 160 98 130 100 92', w=10, stroke='#3f9a3a')
+                 + at(58, 112, basil(False), -166, 1.25) + at(142, 112, basil(False), -14, 1.25)
+                 + at(100, 62, basil(False), -90, 1.3)),
     'porcini': big(porcini, 1.9, 0, 0, 6),
     'capers': big(caper, 3.0, 0, 0, 6),
     'asparagus': pile(asparagus, [(92, 68, -38), (100, 100, -40), (110, 134, -42)], 1.45),

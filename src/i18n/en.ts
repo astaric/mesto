@@ -94,6 +94,12 @@ export const en = {
   'pizza.frankfurter': 'Frankfurter',
   'pizza.karst': 'Karst',
   'pizza.harlekin': 'Harlekin',
+  'pizza.hungarian': 'Hungarian',
+  'pizza.farmer': 'Farmer',
+  'pizza.spicy': 'Spicy',
+  'pizza.feta': 'Feta',
+  'pizza.rocket': 'Rocket',
+  'pizza.mediterranean': 'Mediterranean',
 
   // Forest run
   'forest.hint': '👆 Tap an enemy to shoot\n◀ ▶ bottom left: move',

@@ -88,6 +88,12 @@ export const sl: Record<Key, string> = {
   'pizza.frankfurter': 'Hrenovka',
   'pizza.karst': 'Kraška',
   'pizza.harlekin': 'Harlekin',
+  'pizza.hungarian': 'Ogrska',
+  'pizza.farmer': 'Kmečka',
+  'pizza.spicy': 'Pikantna',
+  'pizza.feta': 'Feta',
+  'pizza.rocket': 'Rukola',
+  'pizza.mediterranean': 'Mediteranska',
 
   'forest.hint': '👆 Tapni sovražnika za strel\n◀ ▶ spodaj levo: premikaj se',
   'forest.hintMore': '🐰 Zajčkov ne streljaj!\n🔥 Ognjenim kroglam se izogni!',

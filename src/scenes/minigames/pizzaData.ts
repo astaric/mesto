@@ -7,7 +7,8 @@ export const INGREDIENTS = [
   'artichoke', 'feta', 'tabasco', 'basil', 'parmesan', 'rosemary',
 ] as const;
 export type Ingredient = typeof INGREDIENTS[number];
-export type PizzaId = 'margherita' | 'romana' | 'mushroom' | 'fourSeasons' | 'tuna' | 'frankfurter' | 'karst' | 'harlekin';
+export type PizzaId = 'margherita' | 'romana' | 'mushroom' | 'fourSeasons' | 'tuna' | 'frankfurter' | 'karst' | 'harlekin'
+  | 'hungarian' | 'farmer' | 'spicy' | 'feta' | 'rocket' | 'mediterranean';
 
 export interface Pizza { id: PizzaId; base: Ingredient[]; toppings: Ingredient[] }
 
@@ -49,12 +50,19 @@ export function canAdd(k: Ingredient, order: Ingredient[], baked: boolean): bool
 const BASE: Ingredient[] = ['sauce', 'cheese'];
 /** The display name is the translation `pizza.${id}`. */
 const pizza = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: BASE, toppings });
+/** Without mozzarella: adding it makes the pizza wrong. */
+const sauceOnly = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: ['sauce'], toppings });
 
 /** Easy -> hard: customer 1 gets a pizza from tier 0, customer 2 from tier 1, customer 3 from tier 2. */
 export const TIERS: Pizza[][] = [
   [pizza('margherita'), pizza('romana', 'ham'), pizza('mushroom', 'mushrooms')],
-  [pizza('fourSeasons', 'ham', 'mushrooms'), pizza('tuna', 'tuna', 'onion'), pizza('frankfurter', 'frankfurter', 'mushrooms', 'olives')],
-  [pizza('karst', 'mushrooms', 'olives', 'prosciutto'), pizza('harlekin', 'ham', 'mushrooms', 'frankfurter', 'olives')],
+  [pizza('fourSeasons', 'ham', 'mushrooms'), pizza('tuna', 'tuna', 'onion'), pizza('frankfurter', 'frankfurter', 'mushrooms', 'olives'),
+    pizza('farmer', 'pancetta', 'onion', 'mushrooms', 'sausage'), sauceOnly('rocket', 'tomato', 'mushrooms', 'rocket', 'parmesan'),
+    pizza('mediterranean', 'tomato', 'artichoke', 'feta', 'rosemary')],
+  [pizza('karst', 'mushrooms', 'olives', 'prosciutto'), pizza('harlekin', 'ham', 'mushrooms', 'frankfurter', 'olives'),
+    pizza('hungarian', 'ham', 'salami', 'mushrooms', 'sour-cream', 'ajvar'),
+    pizza('spicy', 'salami', 'tabasco', 'mushrooms', 'feferoni', 'feferoni', 'feferoni', 'garlic'),
+    sauceOnly('feta', 'basil', 'olives', 'garlic', 'artichoke', 'feta')],
 ];
 
 /** The ingredients the customer's picture shows, bottom to top. A repeated one is listed once per tap. */

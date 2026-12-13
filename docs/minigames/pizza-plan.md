@@ -5,7 +5,7 @@ Status (2026-12-13): art agreed for the 11 ingredients, nothing in the game has 
 Still open, before implementing:
 
 1. ~~Tabasco, basil, parmesan and rosemary~~ reviewed and agreed.
-2. The six baked looks for existing toppings (`OVEN_LOOKS` in the script): drawn, being reviewed one at a time.
+2. Existing toppings. Agreed: the baked looks of ham, mushrooms, frankfurter and tuna (`OVEN_LOOKS` in the script), and mozzarella as it is. Being reviewed: one whole olive in the centre and loose onion rings (`REDRAWN`, both replace today's drawings), and prosciutto darkening from the pizza's heat after it is added.
 
 ## Where the agreed designs are
 

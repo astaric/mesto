@@ -351,6 +351,15 @@ def rosemary(b):
     return path('M-42 0 L40 0', w=5, stroke='#7a5a30') + leaves
 
 
+def needles(b):
+    """Single rosemary needles strewn over the whole pizza (the button keeps the sprigs)."""
+    body = ''
+    for x, y, r in spots(55, 39, 168):
+        body += at(x, y, path('M-15 1 C-9 -5 6 -6 15 -1 C7 4 -7 5 -15 1Z', c(b, '#3f8a4a', '#5c6128'), 2.5)
+                   + path('M-9 0 L8 -1', w=1.5, stroke=c(b, '#9ccf8a', '#98994f')), r)
+    return body
+
+
 def seed(b):
     pumpkin = lambda x, y, a: at(x, y, oval(0, 0, 14, 8, c(b, '#6f9b3a', '#5d6b24'), 3.5) + path('M-7 0 L7 0', w=2.5, stroke=c(b, '#c2dc8a', '#a9ae62')), a)
     sun = lambda x, y, a: at(x, y, path('M-11 0 C-4 -9 8 -8 12 0 C8 8 -4 9 -11 0Z', c(b, '#e9e0c6', '#c79a55'), 3.5), a)
@@ -565,7 +574,7 @@ LAYERS = {
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),
-    'rosemary': pieces(rosemary, 10, 39, 155), 'seeds': pieces(seed, 13, 40, 170), 'horseradish': pieces(horseradish, 10, 41, 165),
+    'rosemary': lambda b: layer(needles(b)), 'seeds': pieces(seed, 13, 40, 170), 'horseradish': pieces(horseradish, 10, 41, 165),
     'ajvar': lambda b: layer(at(340, 250, ajvar(b), 0, 0.7)), 'garlic-sauce': pieces(garlic_sauce_piece, 8, 43, 145),
     'tartar-sauce': pieces(tartar, 8, 44, 145), 'tabasco': lambda b: layer(tabasco(b)),
 }

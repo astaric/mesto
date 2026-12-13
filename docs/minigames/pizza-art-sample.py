@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Draft art for the missing pizza ingredients, and the review page that shows it.
+"""Art for the pizza ingredients: the review page, and the export of the agreed ones to src/art.
 
     python3 docs/minigames/pizza-art-sample.py
 
 Writes pizza-art-sample.html next to this file; with an ingredient id as argument,
-pizza-art-one.html with only that one, large. Nothing goes to src/art yet: once the
-art is agreed, the same drawing functions produce the SVGs there.
+pizza-art-one.html with only that one, large. With `export`, writes the agreed
+ingredients (pizza-plan.md) to src/art; the other drawings stay drafts.
 """
 import base64
 import math
@@ -887,7 +887,37 @@ def one(k):
     print(target)
 
 
+# --- export: the agreed art, written to src/art --------------------------------------------
+
+NEW_IDS = ['salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'feferoni', 'rocket', 'tomato', 'artichoke',
+           'feta', 'tabasco', 'basil', 'parmesan', 'rosemary']
+
+
+def export():
+    """Write the SVGs of the ids in pizza-plan.md (the other drawings here stay drafts)."""
+    files = {'pizza-ico-sauce': sauce_icon()}
+    for k in NEW_IDS:
+        files[f'pizza-ico-{k}'] = ICONS[k]
+        if k == 'feferoni':
+            for taps in (1, 2, 3):
+                name = 'pizza-feferoni' if taps == 1 else f'pizza-feferoni-{taps}'
+                files[name], files[f'{name}-baked'] = hot_peppers(False, taps), hot_peppers(True, taps)
+        elif k in AFTER:
+            files[f'pizza-{k}'] = LAYERS[k](True)  # never seen before the oven
+        else:
+            files[f'pizza-{k}'], files[f'pizza-{k}-baked'] = LAYERS[k](False), LAYERS[k](True)
+    for k, draw in REDRAWN.items():
+        files[f'pizza-{k}'], files[f'pizza-{k}-baked'] = layer(draw(False)), layer(draw(True))
+    for k in OVEN_LOOKS:  # recoloured from the fresh drawing, which stays as it is
+        files[f'pizza-{k}-baked'] = baked_art(k)
+    for name, body in files.items():
+        (ART / f'{name}.svg').write_text(body.rstrip('\n') + '\n')
+    print(len(files), 'files ->', ART)
+
+
 def main():
+    if sys.argv[1:] == ['export']:
+        return export()
     if len(sys.argv) > 1:
         return one(sys.argv[1])
     ids = [row[0] for _, _, rows in GROUPS for row in rows]

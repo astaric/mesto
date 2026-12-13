@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
-  <g stroke="#5a3a22" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-    <g transform="translate(172 317) rotate(175)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(395 278) rotate(264)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(208 225) rotate(320)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(345 151) rotate(160)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(215 292) rotate(75)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(262 376) rotate(240)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(338 201) rotate(25)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(135 202) rotate(188)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(298 238) rotate(207)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-    <g transform="translate(221 122) rotate(147)"><circle r="20" fill="#4a4a5a"/><circle r="7" fill="#ffd23f" stroke-width="4"/></g>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500"><g stroke="#5a3a22" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="250" cy="250" rx="36" ry="29" fill="#4a4a5a" stroke-width="6" transform="rotate(-20 250 250)"/><ellipse cx="237" cy="239" rx="11" ry="6" fill="#8a8aa0" stroke-width="0" stroke="none" transform="rotate(-30 237 239)"/><ellipse cx="276" cy="242" rx="5" ry="7" fill="#2a2430" stroke-width="0" stroke="none" transform="rotate(-20 276 242)"/></g></svg>

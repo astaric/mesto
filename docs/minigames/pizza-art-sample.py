@@ -201,9 +201,15 @@ def garlic(b):
 
 
 def feferoni(b):
-    d = 'M-46 -6 C-26 -20 14 -16 32 -2 C40 4 48 14 50 24 C32 20 22 16 8 14 C-16 14 -36 10 -46 -6Z'
-    return (path(d, c(b, '#8cc63f', '#a69a26'), 5) + path('M-46 -6 q-12 -2 -14 -14', w=7, stroke='#4f7d24')
-            + path('M-30 -8 q22 -8 44 4', w=4, stroke=c(b, '#cdea8c', '#d6c55a')) + char(b, (-8, 4), (22, 10)))
+    """A thin wrinkled pepper: wide cap at the stem, wavy body, curled point."""
+    d = ('M-42 -13 C-32 -18 -22 -8 -10 -10 C4 -13 12 -2 24 -1 C36 1 40 14 48 18 C54 21 58 16 60 10 C64 26 50 34 38 26 '
+         'C30 20 26 14 14 13 C0 12 -6 4 -18 7 C-28 10 -36 8 -42 11 C-48 6 -48 -8 -42 -13Z')
+    cap = path('M-42 -15 C-32 -12 -34 -6 -28 -1 C-35 2 -32 9 -42 13 C-52 8 -52 -10 -42 -15Z', '#4f7d24', 4)
+    stem = path('M-49 -1 C-58 0 -62 -6 -61 -15', w=12, stroke=INK) + path('M-49 -1 C-58 0 -62 -6 -61 -15', w=5, stroke='#4f7d24')
+    creases = path('M-20 -5 q5 6 2 9 M-2 -6 q-1 6 6 10 M17 3 q-3 4 1 8 M35 11 q-2 5 4 10', w=3, stroke=c(b, '#6f9a2a', '#7d6f14'))
+    shine = path('M-24 -9 q6 -1 10 0 M2 -6 q7 1 11 4', w=4, stroke=c(b, '#e4f4ae', '#e8d96a'))
+    blisters = (path('M-13 1 q4 -3 9 1 q-3 5 -9 -1Z M22 8 q6 -1 8 5 q-6 3 -8 -5Z', '#8a5a18', 0, 'none') if b else '')
+    return path(d, c(b, '#a9cc3a', '#bfa526'), 5) + creases + shine + blisters + stem + cap
 
 
 def chilli(b):
@@ -418,7 +424,7 @@ ICONS = {
     'nacho-cheese': svg(200, path('M24 164 L100 30 L178 164Z', '#f6bd45', 7) + path('M62 98 C80 70 100 108 118 88 C130 76 146 110 140 118 C130 122 130 100 120 112 C116 124 130 148 114 150 C100 148 112 120 98 116 C84 112 90 140 76 136 C66 130 76 112 62 98Z', '#ff8c14', 6)
                         + ''.join(circ(x, y, 4, '#b9781c', 0, 'none') for x, y in [(56, 148), (148, 150), (96, 58)])),
     'garlic': (ART / 'garlic.svg').read_text(),
-    'feferoni': svg(200, at(96, 76, feferoni(False), 24, 1.55) + at(106, 134, feferoni(False), 14, 1.55)),
+    'feferoni': svg(200, at(100, 74, feferoni(False), 28, 1.45) + at(100, 130, feferoni(False), -18, 1.45)),
     'chilli': svg(200, path('M56 62 C88 36 122 60 130 98 C138 134 158 150 180 148 C158 188 104 180 84 140 C72 114 46 96 56 62Z', '#e02b20', 7)
                   + path('M58 64 C40 56 36 40 40 24', w=12, stroke=INK) + path('M58 64 C40 56 36 40 40 24', w=5, stroke='#4f9a2c')
                   + path('M46 68 C54 48 74 46 90 56 C78 64 62 62 46 68Z', '#4f9a2c', 5) + path('M88 82 q18 18 22 50', w=9, stroke='#ff7a66')),

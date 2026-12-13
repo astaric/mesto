@@ -4,8 +4,8 @@ Status (2026-12-13): art agreed for the 11 ingredients, nothing in the game has 
 
 Still open, before implementing:
 
-1. Tabasco, basil, parmesan and rosemary: review one at a time.
-2. The six baked looks for existing toppings: draw, then review one at a time.
+1. ~~Tabasco, basil, parmesan and rosemary~~ reviewed and agreed.
+2. The six baked looks for existing toppings (`OVEN_LOOKS` in the script): drawn, being reviewed one at a time.
 
 ## Where the agreed designs are
 
@@ -36,6 +36,7 @@ In the script, per ingredient id: the button is `ICONS[id]`, the pizza layer is 
 | `tabasco` | bottle button; long splashes across the whole pizza, after baking (confirmed) |
 | `basil` | sprig button of three long, cupped leaves; 5 of the same leaf on the pizza, before baking |
 | `parmesan` | wedge button; an even coat of small shavings, baked into extra brown spots on the cheese |
+| `rosemary` | bunch-of-sprigs button; single needles strewn over the pizza |
 | `sauce` (existing) | new button: bowl with a ladle, `sauce_icon()`, replaces `pizza-ico-sauce.svg` |
 
 The other ingredients in the script (including tabasco, basil, parmesan and rosemary) are unreviewed first drafts. The user reviews one ingredient at a time, shown large, and says what to change.

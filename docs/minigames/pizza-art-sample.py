@@ -658,6 +658,53 @@ def art(name):
     return uri((ART / f'{name}.svg').read_text())
 
 
+# --- baked looks for toppings already in the game -------------------------------------------
+# Each is the game's own drawing, recoloured, with oven marks added to every piece.
+
+def _marks(colour, *dots):
+    return ''.join(circ(x, y, r, colour, 0, 'none') for x, y, r in dots)
+
+
+def _line(d, colour, w=4):
+    return path(d, 'none', w, colour)
+
+
+OVEN_LOOKS = {
+    # browned edge, deeper pink, crisp spots
+    'ham': ({'#ffd9de': '#dc9168', '#ff9eb0': '#f08390', '#ff7f98': '#c96a55', '#ff6f8a': '#c04a5c'},
+            _marks('#a85a36', (-20, 18, 5), (18, -20, 4), (26, 12, 3))),
+    # golden brown, toasted rim
+    'mushrooms': ({'#f3e3c8': '#dcb176', '#c9a574': '#8e5c2b'},
+                  _line('M-26 -10 C-20 -28 -4 -32 8 -30', '#a8702f', 7) + _marks('#8e5c2b', (20, -4, 5))),
+    # darker and wrinkled
+    'olives': ({'#4a4a5a': '#322d3a', '#ffd23f': '#d69a1c'},
+               _line('M-13 -5 q3 -8 10 -10 M13 6 q-3 8 -10 10', '#7a7090', 3)),
+    # roasted, with dark stripes
+    'frankfurter': ({'#f4b394': '#dc8658', '#d9744f': '#a94c2b'},
+                    _line('M-28 -14 L-18 14 M-8 -16 L2 14', '#8a3a1c', 6)),
+    # soft, golden, with singed edges
+    'onion': ({'#f3e3f5': '#f0d6a4', '#d9a8e0': '#bd7f9c'},
+              _line('M-24 -11 C-16 -24 0 -28 12 -23 M25 9 C22 17 16 22 9 25', '#96561f', 7)),
+    # toasted flakes
+    'tuna': ({'#c9a89a': '#b28163', '#e8d2c8': '#dcb48e'},
+             _marks('#7a4a2c', (12, 12, 5), (-12, 14, 3.5), (16, -10, 3))),
+}
+
+
+def baked_art(k):
+    colours, marks = OVEN_LOOKS[k]
+    text = (ART / f'pizza-{k}.svg').read_text()
+    for raw, done in colours.items():
+        assert raw in text, (k, raw)
+        text = text.replace(raw, done)
+    lines = text.split('\n')
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith('<g transform='):
+            head, tail = line.rsplit('</g>', 1)
+            lines[i] = head + marks + '</g>' + tail
+    return '\n'.join(lines)
+
+
 def stack(srcs):
     return '<div class="pie">' + ''.join(f'<img src="{s}" alt="">' for s in srcs) + '</div>'
 
@@ -679,8 +726,10 @@ def existing_card(k, en, sl):
         raw = baked = BASE_RAW[:2]
     elif k == 'cheese':
         raw, baked = BASE_RAW, BASE_BAKED
+    elif k in AFTER:
+        return card(en, sl, icon, BASE_BAKED, BASE_BAKED + [art(f'pizza-{k}')], labels=('out of the oven', 'added'))
     else:
-        raw, baked = BASE_RAW + [art(f'pizza-{k}')], BASE_BAKED + [art(f'pizza-{k}')]
+        raw, baked = BASE_RAW + [art(f'pizza-{k}')], BASE_BAKED + [layer_src(k, True)]
     return card(en, sl, icon, raw, baked)
 
 
@@ -740,6 +789,8 @@ def layer_src(k, baked):
         return uri(hot_peppers(baked, 3))
     if k in LAYERS:
         return uri(LAYERS[k](baked))
+    if baked and k in OVEN_LOOKS:
+        return uri(baked_art(k))
     return art('pizza-cheese-baked' if k == 'cheese' and baked else f'pizza-{k}')
 
 
@@ -780,18 +831,24 @@ def menu_card(name, toppings, base):
 
 
 def one(k):
-    """A large view of one new ingredient, for reviewing them one at a time."""
-    row = next(r for _, _, rows in GROUPS for r in rows if r[0] == k)
+    """A large view of one ingredient, for reviewing them one at a time."""
+    if k in OVEN_LOOKS:
+        row = next(e for e in EXISTING if e[0] == k)
+    else:
+        row = next(r for _, _, rows in GROUPS for r in rows if r[0] == k)
     css = ('body{font-family:ui-rounded,system-ui,sans-serif;background:#fff1c9;color:#3d2817;margin:0;padding:20px;text-align:center}'
            '.row{display:grid;grid-template-columns:1fr 2fr 2fr;gap:16px;align-items:center;max-width:1100px;margin:auto}'
            'figure{margin:0}.pie{position:relative;aspect-ratio:1}.pie img{position:absolute;inset:0;width:100%}'
            '.btn{aspect-ratio:1;background:#fff;border:5px solid #5a3a22;border-radius:50%;display:grid;place-items:center}.btn img{width:76%}')
-    before = BASE_BAKED if k in AFTER else BASE_RAW + [uri(LAYERS[k](False))]
+    before = BASE_BAKED if k in AFTER else BASE_RAW + [layer_src(k, False)]
     labels = ('out of the oven', f'{row[1].lower()} added') if k in AFTER else ('assembling', 'baked')
     page = (f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{row[1]}</title><style>{css}</style>'
-            f'<h1>{row[1]} / {row[2]}</h1><div class="row"><figure><div class="btn"><img src="{uri(ICONS[k])}" alt="button"></div><figcaption>button</figcaption></figure>'
+            f'<h1>{row[1]} / {row[2]}</h1><div class="row"><figure><div class="btn"><img src="{uri(ICONS[k]) if k in ICONS else art(f'pizza-ico-{k}')}" alt="button"></div><figcaption>button</figcaption></figure>'
             f'<figure>{stack(before)}<figcaption>{labels[0]}</figcaption></figure>'
-            f'<figure>{stack(BASE_BAKED + [uri(LAYERS[k](True))])}<figcaption>{labels[1]}</figcaption></figure></div>')
+            f'<figure>{stack(BASE_BAKED + [layer_src(k, True)])}<figcaption>{labels[1]}</figcaption></figure></div>')
+    if k in OVEN_LOOKS:
+        page += ('<h2>Today: the oven changes nothing</h2><div class="row"><span></span><span></span>'
+                 f'<figure>{stack(BASE_BAKED + [art(f"pizza-{k}")])}<figcaption>baked today</figcaption></figure></div>')
     if k == 'feferoni':
         page += ('<h2>Spicy pizza: added three times</h2><div class="row"><span></span>'
                  f'<figure>{stack(BASE_RAW + [uri(hot_peppers(False, 3))])}<figcaption>assembling</figcaption></figure>'

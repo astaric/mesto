@@ -155,8 +155,12 @@ def blob(d, fill, shine):
 
 
 def sour_cream(b):
-    d = 'M-38 2 C-42 -24 -14 -20 -4 -30 C14 -40 36 -24 34 -6 C50 8 34 30 14 24 C0 40 -34 30 -38 2Z'
-    return blob(d, c(b, '#ffffff', '#fff0cc'), c(b, '#e3e9ee', '#f4d695')) + char(b, (14, 6), (-14, 12))
+    """One big spoonful, added after baking, so it looks the same whatever b is."""
+    d = ('M-92 14 C-108 -30 -66 -56 -40 -58 C-30 -90 22 -96 40 -66 C80 -70 108 -34 88 -6 C112 30 76 66 40 58 '
+         'C20 88 -34 86 -50 62 C-88 66 -110 40 -92 14Z')
+    swirl = 'M-52 14 C-56 -30 6 -56 40 -26 C62 -4 44 34 10 34 C-18 34 -30 4 -8 -10 C4 -18 20 -10 16 2'
+    return (path(d, '#fffdf7', 6) + path(swirl, w=13, stroke='#e6ecea') + path(swirl, w=4, stroke='#ffffff')
+            + path('M-70 -12 q8 -24 30 -32', w=9, stroke='#ffffff'))
 
 
 def parmesan(b):
@@ -362,6 +366,20 @@ def salami_icon():
     return svg(200, at(72, 128, stick + circ(0, 0, r, '#c23b3b', 7) + fat, -45))
 
 
+def sour_cream_icon():
+    cup = 'M42 58 L58 172 C62 184 138 184 142 172 L158 58Z'
+    body = (f'<clipPath id="cup"><path d="{cup}"/></clipPath>' + path(cup, '#ffffff', 0, 'none')
+            + '<g clip-path="url(#cup)">' + path('M30 56 H170 V126 H30Z', '#1f63b5', 0, 'none')
+            + path('M30 112 L62 86 L82 102 L112 74 L146 106 L170 92 V130 H30Z', '#8cc4ee', 0, 'none')
+            + path('M30 132 C70 108 110 140 170 116 V190 H30Z', '#5cb531', 0, 'none')
+            + path('M30 160 C74 140 118 170 170 146 V190 H30Z', '#3d9424', 0, 'none') + '</g>'
+            + path(cup))
+    lid = oval(100, 56, 66, 17, '#3d9424') + oval(100, 53, 50, 9, '#7cc94a', 0, 'none')
+    spoonful = path('M64 128 C60 104 82 100 90 108 C94 90 122 94 122 110 C142 108 144 134 126 140 C104 150 72 146 64 128Z', '#fffdf7', 5)
+    heart = path('M140 152 C128 144 128 132 135 132 C139 132 140 136 140 138 C140 136 142 132 146 132 C153 132 152 144 140 152Z', '#d9242c', 3.5)
+    return svg(200, body + lid + spoonful + path('M80 122 q12 -10 30 0', w=5, stroke='#dbe6ee') + heart)
+
+
 ICONS = {
     'salami': salami_icon(),
     'sausage': svg(200, path('M46 62 C20 130 96 190 160 142 C172 132 184 140 176 154 C120 214 -6 178 20 62 C24 46 50 46 46 62Z', '#a9543a', 7)
@@ -376,8 +394,7 @@ ICONS = {
     'seafood': svg(200, at(70, 74, prawn(False), -10, 1.6) + at(138, 92, mussel(False), 30, 1.5) + at(84, 140, ring(False), 0, 1.7)),
     'egg': svg(200, path('M100 22 C142 22 168 86 168 120 C168 160 138 180 100 180 C62 180 32 160 32 120 C32 86 58 22 100 22Z', '#f3d2a8', 7)
                + path('M62 90 q8 -32 32 -44', w=10, stroke='#fff0da')),
-    'sour-cream': svg(200, path('M46 84 L60 172 C62 180 138 180 140 172 L154 84Z', '#ffffff') + path('M52 118 L148 118 L142 150 L58 150Z', '#7cc4ee', 5)
-                      + path('M40 84 C36 60 72 66 78 48 C86 26 126 34 112 56 C134 48 170 62 160 84Z', '#ffffff') + path('M70 72 q16 -6 24 -18', w=6, stroke='#dbe6ee')),
+    'sour-cream': sour_cream_icon(),
     'parmesan': svg(200, path('M24 134 L140 46 L178 92 L178 140 L24 164Z', '#f8dc7c', 7) + path('M24 134 L178 92', w=6) + path('M140 46 L178 92 L178 140', w=12, stroke='#c98f3a')
                     + ''.join(circ(x, y, r, '#e0b84a', 0, 'none') for x, y, r in [(60, 142, 4), (96, 130, 5), (130, 128, 3), (156, 118, 4), (112, 90, 4)])),
     'gouda': svg(200, path('M20 138 L128 44 C160 56 180 86 180 112 L180 148 L20 168Z', '#ffc93c', 7) + path('M20 138 L180 112', w=6)
@@ -439,7 +456,7 @@ LAYERS = {
     'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 9, 13, 150),
     'pork-neck': pieces(pork_neck, 9, 14, 155), 'chicken': pieces(chicken, 11, 15, 160),
     'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
-    'egg': pieces(egg, 3, 56, 110), 'sour-cream': pieces(sour_cream, 8, 18, 145), 'parmesan': pieces(parmesan, 17, 19, 170),
+    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(250, 250, sour_cream(b))), 'parmesan': pieces(parmesan, 17, 19, 170),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 11, 22, 160),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': pieces(feferoni, 8, 25, 150),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 11, 27, 155), 'tomato': pieces(tomato, 9, 28, 155),
@@ -460,11 +477,14 @@ EXISTING = [
     ('onion', 'Onion', 'Čebula'), ('tuna', 'Tuna', 'Tuna'),
 ]
 
+# Added to the baked pizza, not before the oven.
+AFTER = {'sour-cream'}
+
 # (id, English, Slovene, menu pizzas that need it, what changes in the oven)
 GROUPS = [
     ('Unlock the most pizzas', 'a', [
         ('salami', 'Salami', 'Salama', 'Ogrska, Špica, Dr\'gačna, Pivska, Gozdarska, Pikantna, Kurišče', 'darker, crisp spots'),
-        ('sour-cream', 'Sour cream', 'Kisla smetana', 'Ogrska, Špica, Sv. Ana, Calzone', 'warms to cream yellow, browned spots'),
+        ('sour-cream', 'Sour cream', 'Kisla smetana', 'Ogrska, Špica, Sv. Ana, Calzone', 'not baked: one big pile added after the oven'),
         ('ajvar', 'Ajvar', 'Ajvar', 'Ogrska, Špica, Žerjavica', 'deeper red'),
         ('pancetta', 'Pancetta', 'Panceta', 'Kmečka, Pivska', 'turns into crispy bacon'),
         ('sausage', 'Sausage', 'Klobasa', 'Kmečka', 'browned'),
@@ -528,11 +548,11 @@ BASE_RAW = [art('pizza-dough'), art('pizza-sauce'), art('pizza-cheese')]
 BASE_BAKED = [art('pizza-dough'), art('pizza-sauce'), art('pizza-cheese-baked')]
 
 
-def card(title, sub, icon, raw, baked, note=''):
+def card(title, sub, icon, raw, baked, note='', labels=('assembling', 'baked')):
     return (f'<article><h3>{title}</h3><p class="sl">{sub}</p><div class="row">'
             f'<figure><div class="btn"><img src="{icon}" alt="button icon"></div><figcaption>button</figcaption></figure>'
-            f'<figure>{stack(raw)}<figcaption>assembling</figcaption></figure>'
-            f'<figure>{stack(baked)}<figcaption>baked</figcaption></figure></div>{note}</article>')
+            f'<figure>{stack(raw)}<figcaption>{labels[0]}</figcaption></figure>'
+            f'<figure>{stack(baked)}<figcaption>{labels[1]}</figcaption></figure></div>{note}</article>')
 
 
 def existing_card(k, en, sl):
@@ -548,6 +568,8 @@ def existing_card(k, en, sl):
 
 def new_card(k, en, sl, used, change):
     note = f'<p class="note"><b>Oven:</b> {change}<br><b>For:</b> {used}</p>'
+    if k in AFTER:
+        return card(en, sl, uri(ICONS[k]), BASE_BAKED, BASE_BAKED + [uri(LAYERS[k](True))], note, ('out of the oven', 'added'))
     return card(en, sl, uri(ICONS[k]), BASE_RAW + [uri(LAYERS[k](False))], BASE_BAKED + [uri(LAYERS[k](True))], note)
 
 
@@ -615,10 +637,10 @@ def calzone_closed():
 def calzone():
     half = ('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">'
             '<clipPath id="h"><rect x="0" y="0" width="250" height="500"/></clipPath><g clip-path="url(#h)">{}</g></svg>')
-    filling = [uri(half.format(f'<image href="{layer_src(k, False)}" width="500" height="500"/>')) for k in ('ham', 'mushrooms', 'sour-cream')]
+    filling = [uri(half.format(f'<image href="{layer_src(k, False)}" width="500" height="500"/>')) for k in ('ham', 'mushrooms')]
     return (f'<article><h3>Calzone</h3><p class="sl">Ham, mushrooms, sour cream. Needs its own folded shape.</p><div class="row two">'
             f'<figure>{stack(BASE_RAW[:2] + [layer_src("cheese", False)] + filling)}<figcaption>assembling (filling on one half)</figcaption></figure>'
-            f'<figure>{stack([calzone_closed()])}<figcaption>baked (folded)</figcaption></figure></div></article>')
+            f'<figure>{stack([calzone_closed(), layer_src("sour-cream", True)])}<figcaption>baked (folded)</figcaption></figure></div></article>')
 
 
 def menu_card(name, toppings, base):
@@ -629,7 +651,10 @@ def menu_card(name, toppings, base):
     layers = len(keys)
     if layers > 8:
         note += f' <b>{layers} layers (the game allows 8 today).</b>'
-    pie = lambda baked: stack([art('pizza-dough')] + [layer_src(k, baked) for k in keys])
+    def pie(baked):
+        shown = sorted((k for k in keys if baked or k not in AFTER), key=lambda k: k in AFTER)
+        return stack([art('pizza-dough')] + [layer_src(k, baked) for k in shown])
+
     return (f'<article><h3>{name}</h3><p class="sl">{note}</p><div class="row two"><figure>{pie(False)}<figcaption>assembling</figcaption></figure>'
             f'<figure>{pie(True)}<figcaption>baked</figcaption></figure></div></article>')
 
@@ -641,10 +666,12 @@ def one(k):
            '.row{display:grid;grid-template-columns:1fr 2fr 2fr;gap:16px;align-items:center;max-width:1100px;margin:auto}'
            'figure{margin:0}.pie{position:relative;aspect-ratio:1}.pie img{position:absolute;inset:0;width:100%}'
            '.btn{aspect-ratio:1;background:#fff;border:5px solid #5a3a22;border-radius:50%;display:grid;place-items:center}.btn img{width:76%}')
+    before = BASE_BAKED if k in AFTER else BASE_RAW + [uri(LAYERS[k](False))]
+    labels = ('out of the oven', 'sour cream added') if k == 'sour-cream' else ('assembling', 'baked')
     page = (f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{row[1]}</title><style>{css}</style>'
             f'<h1>{row[1]} / {row[2]}</h1><div class="row"><figure><div class="btn"><img src="{uri(ICONS[k])}" alt="button"></div><figcaption>button</figcaption></figure>'
-            f'<figure>{stack(BASE_RAW + [uri(LAYERS[k](False))])}<figcaption>assembling</figcaption></figure>'
-            f'<figure>{stack(BASE_BAKED + [uri(LAYERS[k](True))])}<figcaption>baked</figcaption></figure></div>')
+            f'<figure>{stack(before)}<figcaption>{labels[0]}</figcaption></figure>'
+            f'<figure>{stack(BASE_BAKED + [uri(LAYERS[k](True))])}<figcaption>{labels[1]}</figcaption></figure></div>')
     target = HERE / 'pizza-art-one.html'
     target.write_text(page)
     print(target)

@@ -3,12 +3,14 @@
 
     python3 docs/minigames/pizza-art-sample.py
 
-Writes pizza-art-sample.html next to this file. Nothing goes to src/art yet: once the
+Writes pizza-art-sample.html next to this file; with an ingredient id as argument,
+pizza-art-one.html with only that one, large. Nothing goes to src/art yet: once the
 art is agreed, the same drawing functions produce the SVGs there.
 """
 import base64
 import math
 import random
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -624,7 +626,25 @@ def menu_card(name, toppings, base):
             f'<figure>{pie(True)}<figcaption>baked</figcaption></figure></div></article>')
 
 
+def one(k):
+    """A large view of one new ingredient, for reviewing them one at a time."""
+    row = next(r for _, _, rows in GROUPS for r in rows if r[0] == k)
+    css = ('body{font-family:ui-rounded,system-ui,sans-serif;background:#fff1c9;color:#3d2817;margin:0;padding:20px;text-align:center}'
+           '.row{display:grid;grid-template-columns:1fr 2fr 2fr;gap:16px;align-items:center;max-width:1100px;margin:auto}'
+           'figure{margin:0}.pie{position:relative;aspect-ratio:1}.pie img{position:absolute;inset:0;width:100%}'
+           '.btn{aspect-ratio:1;background:#fff;border:5px solid #5a3a22;border-radius:50%;display:grid;place-items:center}.btn img{width:76%}')
+    page = (f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{row[1]}</title><style>{css}</style>'
+            f'<h1>{row[1]} / {row[2]}</h1><div class="row"><figure><div class="btn"><img src="{uri(ICONS[k])}" alt="button"></div><figcaption>button</figcaption></figure>'
+            f'<figure>{stack(BASE_RAW + [uri(LAYERS[k](False))])}<figcaption>assembling</figcaption></figure>'
+            f'<figure>{stack(BASE_BAKED + [uri(LAYERS[k](True))])}<figcaption>baked</figcaption></figure></div>')
+    target = HERE / 'pizza-art-one.html'
+    target.write_text(page)
+    print(target)
+
+
 def main():
+    if len(sys.argv) > 1:
+        return one(sys.argv[1])
     ids = [row[0] for _, _, rows in GROUPS for row in rows]
     assert sorted(ids) == sorted(ICONS) == sorted(LAYERS), set(ids) ^ set(ICONS) ^ set(LAYERS)
     out = ['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pizza ingredients</title>',

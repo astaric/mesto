@@ -11,6 +11,8 @@ import {
 
 export interface Door { x: number; y: number; stage: Stage; wide?: boolean }
 
+const nearStadium = (x: number): boolean => spots.some(s => s.kind === 'stadium' && Math.abs(s.x - x) < s.w / 2 + 60);
+
 /** Draws the whole town into `scene` (ground, scenery, buildings, people, farm animals) and collects what the scene
  *  needs to play in it: the solid `walls` and one `door` per enterable stage. Everything is drawn once, in the
  *  constructor; the objects only move (people, animals, fountain drops) through tweens. */
@@ -73,7 +75,7 @@ export class TownView {
       const i = (y - 1240) / 64;
       g.fillStyle(i % 2 ? 0x9bd36a : 0x8a6a3e).fillRect(TOWN_E + 120, y, FARM_X - TOWN_E - 260, 40);
     }
-    for (let y = 770; y < 910; y += 56) g.fillStyle(((y - 770) / 56) % 2 ? 0x6fc47a : 0x8fe08a).fillRect(TOWN_E + 120, y, FARM_X - TOWN_E - 260, 36);
+    for (let y = 770; y < 910; y += 56) g.fillStyle(((y - 770) / 56) % 2 ? 0x6fc47a : 0x8fe08a).fillRect(TOWN_E + 320, y, FARM_X - TOWN_E - 460, 36);
     // the farm yard
     g.fillStyle(0xe2c88c).fillRoundedRect(FARM_X, TOP_BASE, WORLD_W - FARM_X - 40, YARD_END - TOP_BASE, 50);
     g.fillStyle(0xd9bb78).fillRoundedRect(FARM_X + 30, TOP_BASE + 30, WORLD_W - FARM_X - 100, YARD_END - TOP_BASE - 60, 40);
@@ -129,10 +131,10 @@ export class TownView {
       this.scene.add.image(x, y, 'grass-tuft').setOrigin(0.5, 1).setScale(0.35).setDepth(-9000);
     }
     // street lamps on the sidewalks (not in front of the path north)
-    for (let x = 900; x < TOWN_E; x += 800) if (Math.abs(x - PATH_X) > 200) this.addLamp(x, TOP_BASE + 90);
+    for (let x = 900; x < TOWN_E; x += 800) if (Math.abs(x - PATH_X) > 200 && !nearStadium(x)) this.addLamp(x, TOP_BASE + 90);
     for (let x = 500; x < TOWN_E; x += 800) this.addLamp(x, BOTTOM_BASE - BODY_H - 20);
     // fences along the country road and round the farm yard
-    for (let x = TOWN_E + 130; x < FARM_X - 100; x += 175) {
+    for (let x = TOWN_E + 405; x < FARM_X - 100; x += 175) {
       this.scene.add.image(x, ROAD_Y - 150, 'fence').setOrigin(0.5, 1).setScale(0.3).setDepth(ROAD_Y - 150);
       this.scene.add.image(x, ROAD_Y + 280, 'fence').setOrigin(0.5, 1).setScale(0.3).setDepth(ROAD_Y + 280);
     }
@@ -243,6 +245,18 @@ export class TownView {
     this.doors.push({ x: s.x, y: s.base, stage });
   }
 
+  /** The stadium: a round stand with floodlights; the door is the gate in the middle. */
+  private addStadium(s: Spot, stage: Stage): void {
+    const k = s.w / 600 / 1.5; // stadium.svg is 600 wide, the art is rasterised at 1.5x
+    const c = this.scene.add.container(s.x, s.base).setDepth(s.base);
+    const img = this.scene.add.image(0, 0, 'stadium').setOrigin(0.5, 1).setScale(k);
+    c.add(img);
+    this.addSign(c, stage, 360, -img.displayHeight - 60);
+    this.addStars(c, stage, -img.displayHeight - 60);
+    this.walls.push({ x0: s.x - s.w / 2, y0: s.base - img.displayHeight, x1: s.x + s.w / 2, y1: s.base });
+    this.doors.push({ x: s.x, y: s.base, stage });
+  }
+
   /** The fishing boat: moored in a pond with a wooden jetty to its door at the pond's near edge. */
   private addShip(s: Spot, stage: Stage): void {
     const k = 0.7 / 1.5; // 0.7 px per unit of boat.svg (art is rasterised at 1.5x)
@@ -266,6 +280,7 @@ export class TownView {
     if (!stage) throw new Error(`no stage '${s.id}' for the building at x=${s.x}`);
     if (s.kind === 'gate') { this.addGate(s, stage); return; }
     if (s.kind === 'tower') { this.addTower(s, stage); return; }
+    if (s.kind === 'stadium') { this.addStadium(s, stage); return; }
     if (s.kind === 'ship') { this.addShip(s, stage); return; }
     if (s.kind === 'factory') { this.addFactory(s, stage); return; }
     const c = this.scene.add.container(s.x, s.base).setDepth(s.base);

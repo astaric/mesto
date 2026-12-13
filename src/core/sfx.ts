@@ -56,6 +56,7 @@ export const sfx = {
   roar: () => { tone(120, 45, 0.7, 'sawtooth', 0.3); tone(90, 40, 0.8, 'square', 0.18, 0.05); tone(200, 60, 0.5, 'sawtooth', 0.12, 0.1); },
   moo: () => { tone(150, 110, 0.6, 'sawtooth', 0.2); tone(155, 105, 0.6, 'triangle', 0.12, 0.02); },
   baa: () => { tone(420, 330, 0.12, 'sawtooth', 0.12); tone(400, 320, 0.12, 'sawtooth', 0.12, 0.12); tone(380, 300, 0.2, 'sawtooth', 0.12, 0.24); },
+  whistle: () => { tone(2300, 2250, 0.12, 'square', 0.08); tone(2300, 2100, 0.3, 'square', 0.08, 0.16); },
   snip: () => { tone(2000, 900, 0.04, 'square', 0.09); tone(2400, 1000, 0.04, 'square', 0.09, 0.05); },
   squirt: () => tone(1100, 500, 0.07, 'sine', 0.1),
   saw: () => { tone(260, 190, 0.09, 'sawtooth', 0.12); tone(300, 210, 0.09, 'sawtooth', 0.12, 0.09); },

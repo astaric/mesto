@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { enterStage, startSolo, advanceFlow, bankStars, currentCatch, currentJourney, endSeries, hubScene, journeys, progress, startJourney, startSeries, stageKey, starsEarned, totalStars, type JourneyId } from './stages';
+import { enterStage, startSolo, advanceFlow, bankStars, currentCatch, currentJourney, endSeries, hubScene, journeys, leaveSeries, progress, startJourney, startSeries, stageKey, starsEarned, totalStars, type JourneyId } from './stages';
 import { artKeys } from '../test/art';
 import { en } from '../i18n/en';
 
@@ -18,19 +18,16 @@ describe('journey data', () => {
     }
   });
 
-  it('every series stage points at a journey, and plays on the StageMap', () => {
+  it('every series stage points at a journey, and opens its map or its own hub', () => {
     for (const id of ids) {
       for (const s of journeys[id].stages) {
         if (!s.series) continue;
         expect(journeys[s.series], `${id}/${s.id}`).toBeDefined();
-        expect(s.scene).toBe('StageMap');
+        expect(s.scene).toBe(journeys[s.series].hub ?? 'StageMap');
       }
     }
   });
 
-  it('a series is never a hub journey', () => {
-    for (const id of ids) for (const s of journeys[id].stages) if (s.series) expect(journeys[s.series].hub).toBeUndefined();
-  });
 });
 
 describe('flow', () => {
@@ -62,6 +59,18 @@ describe('flow', () => {
     expect(advanceFlow()).toBe('CityHub');
     expect(progress.sub).toBeNull();
     expect(currentJourney()).toBe(journeys.city);
+  });
+
+  it('the stadium is a hub inside the town: every sport returns to it, and leaving puts the player at its door', () => {
+    startJourney('city');
+    expect(enterStage(journeys.city.stages.find((s) => s.id === 'stadium')!).scene).toBe('Stadium');
+    expect(enterStage(journeys.stadium.stages[3]).scene).toBe('Hockey');
+    expect(stageKey()).toBe('stadium:hockey');
+    expect(advanceFlow()).toBe('Stadium');
+    expect(progress.sub).toBe('stadium');
+    leaveSeries('stadium');
+    expect(hubScene()).toBe('CityHub');
+    expect(progress.building).toBe('stadium');
   });
 
   it('leaving a series early goes back to the hub journey', () => {

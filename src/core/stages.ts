@@ -4,10 +4,11 @@ import type { Pet } from './profile';
 import { forestSave } from './forestSave';
 
 /** `id` is unique within its journey (a hub places its buildings by it).
- *  `series`: entering this stage plays the whole journey `series` (a nested run of stages with its own map) and then returns to the hub. Its `scene` is 'StageMap'. */
+ *  `series`: entering this stage opens the journey `series` nested inside the town. Its `scene` is 'StageMap' (stages played in order, then back to
+ *  the hub) or, when that journey has a `hub` of its own (the stadium), that hub, where any stage is picked until the player leaves. */
 export interface Stage { id: string; scene: SceneKey; icon: string; label: Key; data?: object; series?: JourneyId }
 
-export type JourneyId = 'food' | 'city' | 'farm' | 'octopus';
+export type JourneyId = 'food' | 'city' | 'farm' | 'octopus' | 'stadium';
 export type { Pet };
 
 /** `hub`: a free-roaming scene that replaces the StageMap for this journey. It launches the stages itself,
@@ -38,6 +39,8 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'octopus', scene: 'StageMap', icon: 'octopus', label: 'journey.octopus', series: 'octopus' },
       { id: 'cut', scene: 'FishCut', icon: 'knife', label: 'stage.cut' },
       { id: 'pizza', scene: 'PizzaMaker', icon: 'pizza-icon', label: 'stage.pizza' },
+      // Where the street ends: the stadium, with its own lobby of sports (journeys.stadium)
+      { id: 'stadium', scene: 'Stadium', icon: 'stadium-icon', label: 'stage.stadium', series: 'stadium' },
       // Up the path north of the town:
       { id: 'forest', scene: 'ForestRun', icon: 'forest-icon', label: 'stage.forest' },
       // In the clearing by the path: the hunting lookout (it opens its rifle shop first, see enterStage)
@@ -58,6 +61,18 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'boat', scene: 'FishingBoat', icon: 'boat-icon', label: 'stage.boat' },
       // Far west end of the bottom row:
       { id: 'food', scene: 'StageMap', icon: 'monster', label: 'journey.food', series: 'food' },
+    ],
+  },
+  stadium: {
+    title: 'journey.stadium',
+    hub: 'Stadium',
+    stages: [
+      { id: 'football', scene: 'Football', icon: 'ball-soccer', label: 'stage.football' },
+      { id: 'tennis', scene: 'TableTennis', icon: 'paddle', label: 'stage.tennis' },
+      { id: 'karate', scene: 'Karate', icon: 'karate-ready', label: 'stage.karate' },
+      { id: 'hockey', scene: 'Hockey', icon: 'hockey-icon', label: 'stage.hockey' },
+      { id: 'basketball', scene: 'Basketball', icon: 'ball-basket', label: 'stage.basketball' },
+      { id: 'baseball', scene: 'Baseball', icon: 'baseball', label: 'stage.baseball' },
     ],
   },
   farm: {
@@ -136,6 +151,12 @@ export function startSeries(id: JourneyId): void {
 export function endSeries(): void {
   progress.sub = null;
   progress.index = 0;
+}
+
+/** Out of the stadium (or any series with a hub of its own): back to the town, standing at its door. */
+export function leaveSeries(door: string): void {
+  endSeries();
+  progress.building = door;
 }
 
 /** The scene that shows the journey's progress and starts its next stage. */

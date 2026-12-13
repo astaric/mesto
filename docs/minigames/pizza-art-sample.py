@@ -476,7 +476,11 @@ ICONS = {
     'artichoke': svg(200, path('M90 152 L88 182 L112 182 L110 152Z', '#8da944', 6)
                      + path('M100 24 C150 50 172 108 152 140 C132 166 68 166 48 140 C28 108 50 50 100 24Z', '#a9be58', 7)
                      + ''.join(path(f'M{x - 26} {y} Q{x} {y - 6} {x + 26} {y} Q{x + 20} {y + 30} {x} {y + 40} Q{x - 20} {y + 30} {x - 26} {y}Z', '#bdd06f', 5) for x, y in [(100, 54), (76, 84), (124, 84), (100, 108)])),
-    'basil': svg(200, path('M100 180 L100 96', w=8, stroke='#2e7d38') + at(62, 96, basil(False), 30, 1.35) + at(138, 96, basil(False), 150, 1.35) + at(100, 62, basil(False), -90, 1.35)),
+    # a potted basil plant
+    'basil': svg(200, path('M100 130 L100 70', w=8, stroke='#2e7d38')
+                 + ''.join(at(x, y, basil(False), rot, k) for x, y, rot, k in
+                           [(66, 104, 18, 1.15), (134, 104, 162, 1.15), (70, 68, 40, 1.05), (130, 68, 140, 1.05), (100, 48, -90, 1.1)])
+                 + path('M58 128 L142 128 L130 182 L70 182Z', '#d9693a', 7) + rect(50, 116, 100, 22, 8, '#e87f4c', 7)),
     'porcini': big(porcini, 1.9, 0, 0, 6),
     'capers': big(caper, 3.0, 0, 0, 6),
     'asparagus': pile(asparagus, [(92, 68, -38), (100, 100, -40), (110, 134, -42)], 1.45),
@@ -521,7 +525,7 @@ LAYERS = {
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
-    'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),
+    'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 5, 30, 135, 1.25), 'porcini': pieces(porcini, 9, 31, 155),
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),

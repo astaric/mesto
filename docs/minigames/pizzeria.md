@@ -4,10 +4,10 @@
 
 ## The screen
 
-First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a third block of tins on the left above the bin (pork neck, porcini, chicken, prawns, anchovies; one slot is free), the marble board with the pizza, the shelf of after-baking tins bottom right and the bin bottom left. One thing at a time, by drag and drop (ingredients also by tapping):
+First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a third block of tins on the left above the bin (pork neck, porcini, chicken, prawns, anchovies; one slot is free), the marble board with the pizza, the shelf of after-baking tins bottom right and the bin bottom left. One thing at a time, by tapping or by drag and drop:
 
 - a tap on a tin puts the ingredient on the pizza; so does dragging it there (let go elsewhere and it flies back);
-- the pizza into the oven, then the baked pizza to the window, which serves it;
+- a tap on the pizza puts it into the oven, a tap on the baked pizza serves it; dragging it to the oven or the window does the same;
 - the pizza onto the bin throws it away (tapping the bin does the same).
 
 A glow marks where the pizza can go next. Every ingredient has one tin, always open and always in the same place, so it can be learned. Tapping the order ticket flips it between the picture and a list of the ingredients (icon, name from `ingredientName()`, count).

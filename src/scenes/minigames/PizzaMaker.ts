@@ -25,7 +25,7 @@ const GUEST_HIDDEN_Y = 1050;            // ducked below the counter
 const ICON = 124;                       // the longer side of an ingredient in its tin
 const GHOST = 200;                      // ... and while it is dragged
 const LIFT = 70;                        // what is dragged rides above the finger, so it can be seen
-const TAP_SLOP = 30;                    // a finger that moved less than this tapped the tin
+const TAP_SLOP = 30;                    // a finger that moved less than this tapped
 const DARKEN_MS = 1000;                 // prosciutto darkening from the heat of the pizza
 const MOUTH_AT = { x: HATCH.x, y: 355 };  // the guest's mouth
 const HOT: ReadonlySet<Ingredient> = new Set<Ingredient>(['feferoni', 'tabasco']);
@@ -57,8 +57,8 @@ type Drag =
 
 /**
  * Pizzeria, seen from behind the counter: customers come to the window one after another for as long as the player
- * stays (◀ leaves), each pays for a correct pizza, and their order hangs on a ticket. Tap a tin or drag from it onto the pizza (sauce, cheese, then toppings), drag the pizza
- * into the oven, then to the window. Every tin is always open, and a tap on the ticket lists what the order needs.
+ * stays (◀ leaves), each pays for a correct pizza, and their order hangs on a ticket. Tap a tin or drag from it onto the pizza (sauce, cheese, then toppings), then tap the pizza (or drag it)
+ * into the oven, and again to the window. Every tin is always open, and a tap on the ticket lists what the order needs.
  * A wrong pizza means the same customer orders again; dragging it to the bin starts it over.
  */
 export class PizzaMaker extends StageScene {
@@ -191,7 +191,8 @@ export class PizzaMaker extends StageScene {
     this.drag = undefined;
     if (d.tin) { this.dropIngredient(d.tin, d.ghost, p); return; }
 
-    const target = pizzaTarget(p.x, p.y);
+    // A tap sends the pizza on: into the oven, or baked, to the guest.
+    const target = p.getDistance() < TAP_SLOP ? (this.baked ? 'guest' : 'oven') : pizzaTarget(p.x, p.y);
     if (target === 'oven' && !this.baked) this.bake();
     else if (target === 'guest' && this.baked) this.serve();
     else if (target === 'bin') this.trash();

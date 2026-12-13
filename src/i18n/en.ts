@@ -300,6 +300,7 @@ export const en = {
   'baseball.field': 'Field! Tap where to run!',
   'baseball.out': 'CAUGHT!',
   'baseball.safe': 'Dropped!',
+  'baseball.round': 'Round {n} / {all}',
 } as const;
 
 export type Key = keyof typeof en;

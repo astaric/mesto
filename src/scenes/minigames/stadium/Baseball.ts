@@ -12,7 +12,8 @@ import {
   GOOD_MS, OUTS, RUN_SPEED, advance, caught, flightMs, judgeSwing, landing, pitchMs, type Bases, type Spot, type Swing,
 } from './baseballLogic';
 
-const RUNS = 10;
+const ROUNDS = 3;
+const RUNS = 4; // to finish a batting half
 const MOUND = { x: W / 2, y: 700 };
 const PLATE = { x: W / 2, y: 1300 };
 const BATTER = { x: PLATE.x - 270, y: PLATE.y + 170 };
@@ -21,8 +22,8 @@ const REST = -30; // the bat over the shoulder
 const RING = { wait: 0xffd23f, now: 0x3ee05a };
 const DIAMOND = { x: 1730, y: 560, r: 170 };
 
-/** First the child bats (tap when the pitch is in the ring; runners go round the bases) until ten runs, then fields:
- *  the computer hits fly balls and the child sends the fielder under them until six are caught. */
+/** First the child bats (tap when the pitch is in the ring; runners go round the bases) until four runs, then fields:
+ *  the computer hits fly balls and the child sends the fielder under them until three are caught; three such rounds. */
 export class Baseball extends StageScene {
   private goal!: Counter;
   private ball!: Phaser.GameObjects.Image;
@@ -37,6 +38,8 @@ export class Baseball extends StageScene {
   private swung = false;
   private done = false;
   private misses = 0; // pitches missed and balls dropped
+  private round = 1;
+  private roundLabel!: Phaser.GameObjects.Text;
   private title!: Phaser.GameObjects.Text;
   private batter!: Phaser.GameObjects.Image;
   private fielding = false;
@@ -50,7 +53,7 @@ export class Baseball extends StageScene {
   constructor() { super('Baseball'); }
 
   create(): void {
-    this.bases = [false, false, false]; this.flying = false; this.swung = false; this.done = false; this.misses = 0;
+    this.bases = [false, false, false]; this.flying = false; this.swung = false; this.done = false; this.misses = 0; this.round = 1;
     this.fielding = false; this.fielder = undefined; this.mark = undefined; this.theirs = 0; this.theirScore = undefined;
     this.backdrop(0xbfe3ff);
     this.drawField();
@@ -65,6 +68,7 @@ export class Baseball extends StageScene {
     this.ball = this.add.image(MOUND.x, MOUND.y, 'baseball').setDepth(5).setVisible(false);
     this.goal = counter(this, RUNS);
     this.title = hudTitle(this, t('baseball.title'));
+    this.roundLabel = outlined(text(this, 330, 240, t('baseball.round', { n: this.round, all: ROUNDS }), 70));
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (p.x < 220 && p.y < 220) return;
       if (this.fielding) this.send(p); else this.swing();
@@ -181,7 +185,7 @@ export class Baseball extends StageScene {
     for (const r of this.runners) r.setVisible(false).setFillStyle(0x3fa7ff);
     this.goal.label.destroy();
     this.goal = counter(this, OUTS);
-    this.theirScore = outlined(text(this, W - 200, 240, '🤖 0', 80), '#3fa7ff');
+    this.theirScore ??= outlined(text(this, W - 200, 240, `🤖 ${this.theirs}`, 80), '#3fa7ff');
     this.title.setText(t('baseball.field'));
     sfx.whistle();
     this.time.delayedCall(1200, () => this.fly());
@@ -237,9 +241,32 @@ export class Baseball extends StageScene {
     }
     if (this.goal.reached) {
       this.done = true;
-      this.time.delayedCall(1100, () => this.win(starsFor(this.misses), { pay: true }));
+      if (this.round < ROUNDS) this.time.delayedCall(1300, () => this.startBatting());
+      // three rounds give more chances to miss, so the stars allow more
+      else this.time.delayedCall(1100, () => this.win(starsFor(this.misses, [6, 12]), { pay: true }));
       return;
     }
     this.time.delayedCall(1300, () => this.fly());
+  }
+
+  /** The next round: the teams change back. */
+  private startBatting(): void {
+    this.round++;
+    this.fielding = false; this.done = false;
+    this.fielder?.destroy();
+    this.ball.setVisible(false);
+    this.bat.setVisible(true);
+    this.ring.setVisible(true);
+    this.pitcher.setVisible(true);
+    this.batter.setTexture('baseball-batter').setScale(1);
+    this.bases = [false, false, false];
+    for (const r of this.runners) r.setVisible(false).setFillStyle(0xe8453c);
+    this.goal.label.destroy();
+    this.goal = counter(this, RUNS);
+    this.roundLabel.setText(t('baseball.round', { n: this.round, all: ROUNDS }));
+    this.title.setText(t('baseball.title'));
+    shout(this, t('baseball.round', { n: this.round, all: ROUNDS }));
+    sfx.whistle();
+    this.time.delayedCall(1200, () => this.pitch());
   }
 }

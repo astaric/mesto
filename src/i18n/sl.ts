@@ -292,4 +292,5 @@ export const sl: Record<Key, string> = {
   'baseball.field': 'Obramba! Tapni, kam naj teče!',
   'baseball.out': 'UJETA!',
   'baseball.safe': 'Na tleh!',
+  'baseball.round': 'Runda {n} / {all}',
 };

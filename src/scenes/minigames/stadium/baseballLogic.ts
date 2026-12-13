@@ -11,7 +11,7 @@ export function judgeSwing(offset: number): Swing {
 }
 
 /** Time of a pitch: faster as runs come in, with a little surprise. */
-export const pitchMs = (runs: number, random: number): number => Math.max(850, 1450 - runs * 45) + random * 300;
+export const pitchMs = (runs: number, random: number): number => Math.max(850, 1450 - runs * 70) + random * 300;
 
 /** Runners on first, second and third. */
 export type Bases = [boolean, boolean, boolean];
@@ -24,7 +24,7 @@ export function advance(bases: Bases, swing: 'homerun' | 'hit'): { bases: Bases;
 
 // ---------- fielding ----------
 
-export const OUTS = 6; // catches that end the computer's turn
+export const OUTS = 3; // catches that end the computer's turn
 export const CATCH_R = 150;
 export const FIELD = { x0: 220, y0: 720, x1: 1830, y1: 1200 }; // where the computer's balls come down
 export const RUN_SPEED = 900;

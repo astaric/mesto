@@ -11,7 +11,7 @@ numbers that matter are Phaser-free in `stadium/sportsLogic.ts`, `stadium/hoopsL
 
 | Sport (scene) | Controls | Ends at | A miss is |
 |---|---|---|---|
-| Football (`Football`): six a side from above, see below; 3 stars for a win, 2 for a draw, 1 otherwise | PASS / SHOOT buttons; tap a teammate, the goal or the grass | one minute on the clock (stopped while a goal is celebrated) | a goal conceded |
+| Football (`Football`): eight a side from above, reached through the league (see below), see below; 3 stars for a win, 2 for a draw, 1 otherwise | PASS / SHOOT buttons; tap a teammate, the goal or the grass | one minute on the clock (stopped while a goal is celebrated) | a goal conceded |
 | Table tennis (`TableTennis`): from above; where the ball hits the paddle sets its angle | drag the paddle | 5 points | the opponent's point |
 | Martial arts (`Karate`): a free fight with health bars (`act`/`stepFight`): punch, chop or kick at any time (stronger = longer recovery), block when the opponent winds up; their raised guard stops a strike; out of health you get up again; both bow at the end | 👊 🦶 ✋ 🛡️ | opponent out of health | a blow not blocked |
 | Hockey (`Hockey`): from above, the stick stays in your half; the rink lies on its side (child on the left), the rules work in rink coordinates | drag the stick | 3 goals | a goal conceded |
@@ -42,3 +42,10 @@ for `STUN` seconds (without it the ball ping-ponged between two players for ever
 turns them into textures (`fighter-<id>-<pose>`), so there are no art files per fighter (`karate-ready.svg` is only the
 card icon). Strikes and parries charge the superpower (`CHARGE`): fire (big damage), ice (freeze), lightning (damage and
 shock), heart (full health), sparkles (shield). It goes through the opponent's guard.
+
+## Football league (`League`, data in `leagueData.ts`, save in `core/footballSave.ts`)
+
+The football card opens the league: five clubs, each stronger than the one before (beating one opens the next, a win
+pays its `prize`), and a shop of players. A player has a size (`r`), `speed` and `power`; big ones are harder to rob.
+Bought players replace rookies automatically (`squadOf`, the dearest furthest forward). The match (`Football`, with
+`{ level }`) returns to the league.

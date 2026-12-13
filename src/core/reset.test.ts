@@ -5,6 +5,7 @@ import { forestSave, saveForest } from './forestSave';
 import { huntSave, saveHunt } from './huntSave';
 import { millSave, saveMill } from './millSave';
 import { idleSave, saveIdle } from './idleSave';
+import { footballSave, saveFootball } from './footballSave';
 import { readItem, writeItem } from './storage';
 
 describe('resetProgress', () => {
@@ -19,6 +20,8 @@ describe('resetProgress', () => {
     huntSave.owned.push('scope'); saveHunt();
     millSave.logs = 3; saveMill();
     idleSave.level = 7; saveIdle();
+    footballSave.beaten = 2; saveFootball();
+    expect(readItem('football-save')).not.toBeNull();
     expect(readItem('idle-save')).not.toBeNull();
     expect(readItem('mill-save')).not.toBeNull();
     expect(readItem('profile')).not.toBeNull();
@@ -27,6 +30,7 @@ describe('resetProgress', () => {
     expect(readItem('hunt-save')).toBeNull();
     expect(readItem('mill-save')).toBeNull();
     expect(readItem('idle-save')).toBeNull();
+    expect(readItem('football-save')).toBeNull();
     expect(readItem('profile')).toBeNull();
     expect(readItem('forest-save')).toBeNull();
     expect(readItem('forest-best')).toBeNull();

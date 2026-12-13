@@ -9,20 +9,20 @@ function until(m: Match, event: MatchEvent, secs = 4): boolean {
 }
 
 describe('football from above', () => {
-  it('six a side, and the kick-off team holds the ball', () => {
+  it('eight a side, and the kick-off team holds the ball', () => {
     const m = kickOff(0);
-    expect(m.players.filter((p) => p.team === 0)).toHaveLength(6);
+    expect(m.players.filter((p) => p.team === 0)).toHaveLength(8);
     expect(m.players[m.ball.holder!].team).toBe(0);
     expect(m.players[kickOff(1).ball.holder!].team).toBe(1);
   });
 
   it('a tap on a teammate passes to them, and they hold the ball', () => {
     const m = kickOff(0);
-    const mate = m.players[1];
+    const mate = m.players[4];
     expect(order(m, mate)).toEqual(['pass']);
     expect(m.ball.holder).toBeNull();
     expect(until(m, 'catch')).toBe(true);
-    expect(m.ball.holder).toBe(1);
+    expect(m.ball.holder).toBe(4);
   });
 
   it('a tap elsewhere makes the holder run there with the ball', () => {
@@ -82,5 +82,16 @@ describe('football from above', () => {
     let goals = 0;
     for (let t = 0; t < 180 && !goals; t += 0.016) if (step(m, 0.016, random).includes('goal1')) goals++;
     expect(goals).toBe(1);
+  });
+
+  it('players bring their own size and speed', () => {
+    const big = Array.from({ length: 8 }, () => ({ r: 60, speed: 0.5, power: 1 }));
+    const m = kickOff(0, big);
+    expect(m.players[0].r).toBe(60);
+    expect(m.players[8].r).toBe(PLAYER_R - 2);
+    order(m, { x: 1500, y: MID.y });
+    const slow = m.players[KICKER[0]].x;
+    step(m, 0.5, half);
+    expect(m.players[KICKER[0]].x - slow).toBeCloseTo(330 * 0.5 * 0.5);
   });
 });

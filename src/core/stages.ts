@@ -67,7 +67,7 @@ export const journeys: Record<JourneyId, Journey> = {
     title: 'journey.stadium',
     hub: 'Stadium',
     stages: [
-      { id: 'football', scene: 'Football', icon: 'ball-soccer', label: 'stage.football' },
+      { id: 'football', scene: 'League', icon: 'ball-soccer', label: 'stage.football' },
       { id: 'tennis', scene: 'TableTennis', icon: 'paddle', label: 'stage.tennis' },
       { id: 'karate', scene: 'Karate', icon: 'karate-ready', label: 'stage.karate' },
       { id: 'hockey', scene: 'Hockey', icon: 'hockey-icon', label: 'stage.hockey' },

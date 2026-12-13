@@ -5,14 +5,17 @@ import { sfx } from '../../../core/sfx';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { hudTitle, outlined } from '../../../core/ui';
-import { t } from '../../../i18n';
+import { t, type Key } from '../../../i18n';
 import { shout } from './sport';
-import { BALL_R, MID, MOUTH, PITCH, PLAYER_R, active, kickOff, order, pass, shoot, step, type Match, type MatchEvent, type Team } from './footballLogic';
+import { BALL_R, MID, MOUTH, PITCH, active, kickOff, order, pass, shoot, step, type Match, type MatchEvent, type Team } from './footballLogic';
+import { CLUBS, clubSquad, squadOf } from './leagueData';
+import { footballSave, saveFootball } from '../../../core/footballSave';
+import { earn } from '../../../core/profile';
 
 const SECONDS = 60;
 const COLORS = [0xe8453c, 0x3fa7ff];
 
-/** Football from above: tap a teammate to pass, the goal to shoot, the grass to run there. */
+/** A match of the league, from above: tap a teammate to pass, the goal to shoot, the grass to run there. */
 export class Football extends StageScene {
   private match!: Match;
   private score!: Phaser.GameObjects.Text;
@@ -20,26 +23,32 @@ export class Football extends StageScene {
   private goals: [number, number] = [0, 0];
   private left = SECONDS;
   private discs: Phaser.GameObjects.Arc[] = [];
+  private names: (Phaser.GameObjects.Text | null)[] = [];
   private ring!: Phaser.GameObjects.Arc;
   private buttons: Phaser.GameObjects.Container[] = [];
   private ball!: Phaser.GameObjects.Image;
   private live = false;
   private done = false;
+  private level = 1;
 
   constructor() { super('Football'); }
 
+  init(data: { level?: number }): void { this.level = data.level ?? 1; }
+
   create(): void {
-    this.match = kickOff(0);
+    this.match = this.newKickOff(0);
     this.live = true; this.done = false; this.goals = [0, 0]; this.left = SECONDS;
     this.backdrop(0x3f9a56);
     this.drawPitch();
-    this.ring = this.add.circle(0, 0, PLAYER_R + 16).setStrokeStyle(10, 0xffd23f).setDepth(4);
+    this.ring = this.add.circle(0, 0, 60).setStrokeStyle(10, 0xffd23f).setDepth(4);
     this.discs = this.match.players.map(p => {
-      const disc = this.add.circle(p.x, p.y, PLAYER_R, COLORS[p.team]).setStrokeStyle(8, INK).setDepth(3);
+      const disc = this.add.circle(p.x, p.y, p.r, COLORS[p.team]).setStrokeStyle(8, INK).setDepth(3);
       // the keepers have a white dot
       if (p.keeper) disc.setStrokeStyle(16, 0xffffff);
       return disc;
     });
+    // the bought players wear the first letter of their name
+    this.names = this.match.players.map(p => p.id ? outlined(text(this, p.x, p.y, t(`footballer.${p.id}` as Key).charAt(0), 50)).setDepth(3) : null);
     this.ball = this.add.image(MID.x, MID.y, 'ball-soccer').setDepth(5);
     this.ball.setScale((BALL_R * 2) / this.ball.width);
     this.buttons = [
@@ -49,6 +58,7 @@ export class Football extends StageScene {
     this.score = outlined(text(this, W / 2, 240, '0 : 0', 100));
     this.clock = outlined(text(this, W - 220, 240, `⏱ ${SECONDS}`, 90));
     hudTitle(this, t('football.title'), { fade: true });
+    text(this, 360, 240, t(`club.${CLUBS[this.level - 1].id}`), 60);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       // taps on the grass and the goals only: not the ◀ button, not the two buttons below
       if (!this.live || (p.x < 220 && p.y < 220) || p.y > PITCH.y1 + 30) return;
@@ -93,12 +103,15 @@ export class Football extends StageScene {
   }
 
   private show(): void {
-    this.match.players.forEach((p, i) => this.discs[i].setPosition(p.x, p.y));
+    this.match.players.forEach((p, i) => {
+      this.discs[i].setPosition(p.x, p.y);
+      this.names[i]?.setPosition(p.x, p.y);
+    });
     const b = this.match.ball;
     this.ball.setPosition(b.x, b.y);
     this.ball.rotation += Math.hypot(b.vx, b.vy) * 0.0001;
     const mine = this.match.players[active(this.match)];
-    this.ring.setPosition(mine.x, mine.y);
+    this.ring.setPosition(mine.x, mine.y).setRadius(mine.r + 16);
     // the buttons are pale while the ball is not mine
     const h = b.holder;
     const have = h !== null && this.match.players[h].team === 0;
@@ -123,19 +136,35 @@ export class Football extends StageScene {
     shout(this, t('football.goal'), team === 0 ? '#ffd23f' : '#3fa7ff', 800);
     // whoever let it in kicks off
     this.time.delayedCall(1200, () => {
-      this.match = kickOff(team === 0 ? 1 : 0);
+      this.match = this.newKickOff(team === 0 ? 1 : 0);
       this.show();
       sfx.whistle();
       this.live = true;
     });
   }
 
-  /** Time is up: three stars for winning, two for a draw, one otherwise. */
+  private newKickOff(to: Team): Match {
+    return kickOff(to, squadOf(footballSave.owned), clubSquad(this.level));
+  }
+
+  /** Back to the league after a match, or out of one with ◀. */
+  protected fadeToNext(): void { this.fadeToScene('League'); }
+
+  /** Time is up: three stars for winning, two for a draw, one otherwise. A win pays the prize and opens the next club. */
   private finishMatch(): void {
     this.done = true;
     sfx.whistle();
     const [mine, theirs] = this.goals;
     const stars = mine > theirs ? 3 : mine === theirs ? 2 : 1;
-    this.time.delayedCall(900, () => this.win(stars, { pay: true }));
+    let message: Key = 'common.bravo';
+    if (mine > theirs) {
+      const { prize } = CLUBS[this.level - 1];
+      earn(prize);
+      shout(this, `+${prize} 🪙`, '#ffd23f', 900);
+      if (this.level === CLUBS.length) message = 'league.champion';
+      footballSave.beaten = Math.max(footballSave.beaten, this.level);
+      saveFootball();
+    }
+    this.time.delayedCall(900, () => this.win(stars, { pay: true, message }));
   }
 }

@@ -34,6 +34,7 @@ import { Karate } from './minigames/stadium/Karate';
 import { Hockey } from './minigames/stadium/Hockey';
 import { Basketball } from './minigames/stadium/Basketball';
 import { Baseball } from './minigames/stadium/Baseball';
+import { League } from './minigames/stadium/League';
 
 /** Every scene, under the key it passes to `super(...)` (the class name). `main.ts` registers them in this order and
  *  `SceneKey` is the only type that may name a scene, so a typo in `stages.ts` fails `tsc`. */
@@ -42,7 +43,7 @@ export const scenes = {
   SweetShop, FishShop, EggCollect, FishCut, OctopusCatch, Cook, ForestShop, ForestRun, PizzaMaker,
   CowMilk, SheepShear, PigFeed, RabbitFeed, HuntShop, HuntLookout,
   FishingBoat, Sawmill, IdleMill,
-  Stadium, Football, TableTennis, Karate, Hockey, Basketball, Baseball,
+  Stadium, Football, TableTennis, Karate, Hockey, Basketball, Baseball, League,
 };
 
 export type SceneKey = keyof typeof scenes;

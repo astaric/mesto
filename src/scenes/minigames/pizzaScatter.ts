@@ -1,7 +1,7 @@
 /** Where the toppings lie. A scattered ingredient is not drawn as its whole layer: each drop puts a few of the
  *  layer's pieces into the next free places of one layout shared by all toppings, so they lie side by side instead
  *  of on top of each other. Pieces already on the pizza never move. */
-import { INGREDIENTS, layerTexture, type Ingredient } from './pizzaData';
+import { INGREDIENTS, isAfterBake, layerTexture, type Ingredient, type Look } from './pizzaData';
 
 /** Pieces one drop adds. Ingredients not listed are one drawing over the pizza: sauces, dollops, sprinkles, peppers, the olive, and the rocket, which covers the pizza. */
 export const PER_DROP: Partial<Record<Ingredient, number>> = {
@@ -38,11 +38,11 @@ export interface Placed { key: string; x: number; y: number }
 
 /** The images that `order[i]` puts on the pizza: texture keys and offsets from its middle (art units). Empty for an
  *  ingredient that is not scattered. It depends only on what was dropped before. */
-export function placed(order: Ingredient[], i: number, baked: boolean): Placed[] {
+export function placed(order: Ingredient[], i: number, look: Look): Placed[] {
   const k = order[i];
   const n = PER_DROP[k] ?? 0;
   const first = order.slice(0, i).reduce((sum, o) => sum + (PER_DROP[o] ?? 0), 0);
-  return Array.from({ length: n }, (_, j) => ({ key: pieceKey(layerTexture(k, baked), j), ...SLOTS[(first + j) % SLOTS.length] }));
+  return Array.from({ length: n }, (_, j) => ({ key: pieceKey(layerTexture(k, look), j), ...SLOTS[(first + j) % SLOTS.length] }));
 }
 
 const pieceKey = (layer: string, j: number): string => `${layer}-piece-${j}`;
@@ -51,7 +51,8 @@ const pieceKey = (layer: string, j: number): string => `${layer}-piece-${j}`;
 export const SCATTERED_LAYERS: ReadonlyMap<string, number> = new Map(
   INGREDIENTS.flatMap((k) => {
     const n = PER_DROP[k];
-    return n ? [false, true].map((baked) => [layerTexture(k, baked), n] as const) : [];
+    const looks: Look[] = isAfterBake(k) ? ['fresh', 'baked', 'burnt'] : ['fresh', 'baked'];
+    return n ? looks.map((look) => [layerTexture(k, look), n] as const) : [];
   }),
 );
 

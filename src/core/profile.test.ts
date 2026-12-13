@@ -83,4 +83,12 @@ describe('profile', () => {
     vi.resetModules();
     expect((await import('./profile')).profile.coins).toBe(6);
   });
+
+  it('a fine takes what there is, never below zero', async () => {
+    const m = await load({ coins: 5 });
+    expect(m.lose(3)).toBe(3);
+    expect(m.lose(3)).toBe(2);
+    expect(m.lose(3)).toBe(0);
+    expect(m.profile.coins).toBe(0);
+  });
 });

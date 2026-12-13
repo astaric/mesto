@@ -5,15 +5,15 @@ import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
 import { puff, tiledWall } from './kitchen';
 import {
-  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, priceOf, stackRank,
-  type Ingredient, type Mistake, type Pizza,
+  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, ovenLook, payOf, priceOf, stackRank, BIN_FEE, WRONG_FEE,
+  type Ingredient, type Look, type Mistake, type Pizza,
 } from './pizzaData';
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
 import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, onBoard, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
-import { earn } from '../../core/profile';
+import { earn, lose } from '../../core/profile';
 import { bankStars } from '../../core/stages';
 import { coinCounter, outlined, type CoinCounter } from '../../core/ui';
 
@@ -25,6 +25,7 @@ const GUEST_HIDDEN_Y = 1050;            // ducked below the counter
 const ICON = 124;                       // the longer side of an ingredient in its tin
 const GHOST = 200;                      // ... and while it is dragged
 const LIFT = 70;                        // what is dragged rides above the finger, so it can be seen
+const TAP_SLOP = 30;                    // a finger that moved less than this tapped the tin
 const DARKEN_MS = 1000;                 // prosciutto darkening from the heat of the pizza
 const MOUTH_AT = { x: HATCH.x, y: 355 };  // the guest's mouth
 const HOT: ReadonlySet<Ingredient> = new Set<Ingredient>(['feferoni', 'tabasco']);
@@ -33,18 +34,18 @@ const taps = (order: Ingredient[], k: Ingredient): number => order.filter((o) =>
 const fit = (img: Phaser.GameObjects.Image, size: number): Phaser.GameObjects.Image => img.setScale(size / Math.max(img.width, img.height));
 
 /** The images of the pieces that `order[i]`, a scattered ingredient, puts on a pizza whose layers have scale `s`. */
-function addPieces(scene: Phaser.Scene, order: Ingredient[], i: number, s: number, baked: boolean): Phaser.GameObjects.Image[] {
-  return placed(order, i, baked).map((p, j) =>
+function addPieces(scene: Phaser.Scene, order: Ingredient[], i: number, s: number, look: Look): Phaser.GameObjects.Image[] {
+  return placed(order, i, look).map((p, j) =>
     scene.add.image(toScreen(p.x, s), toScreen(p.y, s), p.key).setScale(s).setData({ k: order[i], i, j }));
 }
 
 /** A pizza made of stacked layers and pieces: dough first, then the given ingredients in order. `baked` shows the finished (melted cheese) look. */
-function buildPizza(scene: Phaser.Scene, x: number, y: number, s: number, keys: Ingredient[], baked = false): Phaser.GameObjects.Container {
+function buildPizza(scene: Phaser.Scene, x: number, y: number, s: number, keys: Ingredient[], look: Look = 'fresh'): Phaser.GameObjects.Container {
   const c = scene.add.container(x, y);
   c.add(scene.add.image(0, 0, 'pizza-dough').setScale(s));
   keys.forEach((k, i) => {
-    if (PER_DROP[k]) c.add(addPieces(scene, keys, i, s, baked));
-    else if (keys.indexOf(k) === i) c.add(scene.add.image(0, 0, layerTexture(k, baked, taps(keys, k))).setScale(s));
+    if (PER_DROP[k]) c.add(addPieces(scene, keys, i, s, look));
+    else if (keys.indexOf(k) === i) c.add(scene.add.image(0, 0, layerTexture(k, look, taps(keys, k))).setScale(s));
   });
   return c;
 }
@@ -56,7 +57,7 @@ type Drag =
 
 /**
  * Pizzeria, seen from behind the counter: customers come to the window one after another for as long as the player
- * stays (◀ leaves), each pays for a correct pizza, and their order hangs on a ticket. Drag ingredients from the tins onto the pizza (sauce, cheese, then toppings), drag the pizza
+ * stays (◀ leaves), each pays for a correct pizza, and their order hangs on a ticket. Tap a tin or drag from it onto the pizza (sauce, cheese, then toppings), drag the pizza
  * into the oven, then to the window. Every tin is always open, and a tap on the ticket lists what the order needs.
  * A wrong pizza means the same customer orders again; dragging it to the bin starts it over.
  */
@@ -65,6 +66,7 @@ export class PizzaMaker extends StageScene {
   private clean = 0;                    // ... at the first try; these are the stage's stars
   private wallet!: CoinCounter;
   private wrongOnce = false;
+  private peeked = false;               // the list was looked up for this order (or it is already paid): it pays half
   private order: Ingredient[] = [];
   private want!: Pizza;
   private busy = true;
@@ -130,6 +132,7 @@ export class PizzaMaker extends StageScene {
       if (this.busy || !this.order.length) return;
       sfx.whoosh();
       this.tweens.add({ targets: bin, scale: 0.85, duration: 80, yoyo: true });
+      this.fine(BIN_FEE, BIN.x + 90, BIN.y - 150);
       this.resetPizza();
     });
 
@@ -199,7 +202,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private dropIngredient(tin: Tin, ghost: Phaser.GameObjects.Image, p: Phaser.Input.Pointer): void {
-    const landed = onBoard(p.x, p.y);
+    const landed = p.getDistance() < TAP_SLOP || onBoard(p.x, p.y); // tapped, or dragged onto the pizza
     if (landed && canAdd(tin.k, this.order)) {
       ghost.destroy();
       this.addLayer(tin.k);
@@ -217,6 +220,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private trash(): void {
+    this.fine(BIN_FEE, BIN.x + 90, BIN.y - 150);
     this.busy = true;
     this.refresh();
     sfx.whoosh();
@@ -236,7 +240,7 @@ export class PizzaMaker extends StageScene {
     // One more piece of a repeated ingredient is a new drawing of the same layer.
     const same = maxPieces(k) > 1 && n > 1 ? this.layers().find((img) => img.getData('k') === k) : undefined;
     if (same) {
-      same.setTexture(layerTexture(k, same.getData('baked') === true, n));
+      same.setTexture(layerTexture(k, same.getData('look') ?? 'fresh', n));
       if (!this.tweens.isTweening(same)) this.tweens.add({ targets: same, scale: PS * 1.08, duration: 120, yoyo: true });
       sfx.coin();
     } else {
@@ -249,8 +253,8 @@ export class PizzaMaker extends StageScene {
     // Everything lands as it comes from the tin; on a baked pizza the heat then darkens the prosciutto.
     const warms = this.baked && isAfterBake(k) && hasBakedLook(k);
     const images = PER_DROP[k]
-      ? addPieces(this, this.order, this.order.length - 1, PS, false)
-      : [this.add.image(0, 0, layerTexture(k, false)).setData('k', k)];
+      ? addPieces(this, this.order, this.order.length - 1, PS, 'fresh')
+      : [this.add.image(0, 0, layerTexture(k, 'fresh')).setData('k', k)];
     images.forEach((img, n) => {
       const { y } = img;
       img.setPosition(img.x, y - 150).setScale(PS * 1.2).setAlpha(0);
@@ -266,15 +270,15 @@ export class PizzaMaker extends StageScene {
   }
 
   private darken(fresh: Phaser.GameObjects.Image): void {
-    const dark = this.add.image(fresh.x, fresh.y, this.textureOf(fresh, true)).setScale(PS).setAlpha(0).setData(fresh.data.getAll()).setData('baked', true);
+    const dark = this.add.image(fresh.x, fresh.y, this.textureOf(fresh, 'baked')).setScale(PS).setAlpha(0).setData(fresh.data.getAll()).setData('look', 'baked');
     this.addToPizza(dark);
     this.tweens.add({ targets: dark, alpha: 1, duration: DARKEN_MS, onComplete: () => fresh.destroy() });
   }
 
   /** The texture of an image already on the pizza, in the given look. */
-  private textureOf(img: Phaser.GameObjects.Image, baked: boolean): string {
+  private textureOf(img: Phaser.GameObjects.Image, look: Look): string {
     const { k, i, j } = img.data.getAll() as { k: Ingredient; i?: number; j?: number };
-    return i === undefined ? layerTexture(k, baked, taps(this.order, k)) : placed(this.order, i, baked)[j!].key;
+    return i === undefined ? layerTexture(k, look, taps(this.order, k)) : placed(this.order, i, look)[j!].key;
   }
 
   private addToPizza(img: Phaser.GameObjects.Image): void {
@@ -306,6 +310,7 @@ export class PizzaMaker extends StageScene {
   private nextCustomer(): void {
     this.want = Phaser.Utils.Array.GetRandom(TIERS[this.served % TIERS.length]);
     this.wrongOnce = false;
+    this.peeked = false;
     this.busy = true;
     this.customer = this.add.image(HATCH.x, GUEST_HIDDEN_Y, `pizza-guest-${(this.served % TIERS.length) + 1}`).setOrigin(0.5, 1).setDepth(1);
     this.customer.setScale(360 / this.customer.height);
@@ -329,7 +334,7 @@ export class PizzaMaker extends StageScene {
     // a small "list" mark in the corner says there is more to see
     bg.fillStyle(INK);
     for (let i = 0; i < 3; i++) bg.fillRoundedRect(w / 2 - 62, 22 + i * 14, 40, 7, 3);
-    const mini = buildPizza(this, 0, 205, 0.46, layersOf(this.want), true);
+    const mini = buildPizza(this, 0, 205, 0.46, layersOf(this.want), 'baked');
     const name = text(this, 0, 440, t(`pizza.${this.want.id}`), 56);
     if (name.width > 360) name.setScale(360 / name.width); // long names ("Štirje letni časi") must fit the ticket
     const picture = this.add.container(0, 0, [mini, name]).setName('picture');
@@ -356,6 +361,7 @@ export class PizzaMaker extends StageScene {
     const ticket = this.ticket!;
     if (this.tweens.isTweening(ticket)) return;
     sfx.pop();
+    this.peek();
     this.tweens.add({
       targets: ticket, scaleX: 0, duration: 110, yoyo: true,
       onYoyo: () => {
@@ -365,6 +371,30 @@ export class PizzaMaker extends StageScene {
         }
       },
     });
+  }
+
+  /** The first look at the list costs: show how much less this pizza will pay. */
+  private peek(): void {
+    if (this.peeked) return;
+    this.peeked = true;
+    this.showLoss(TICKET.x, TICKET.y, priceOf(this.want) - payOf(this.want, true));
+  }
+
+  /** A wrong or wasted pizza costs coins, as far as the wallet has them; the loss shows at (x, y). */
+  private fine(fee: number, x: number, y: number): void {
+    const lost = lose(fee);
+    if (!lost) return;
+    this.wallet.refresh();
+    this.showLoss(x, y, lost);
+  }
+
+  private showLoss(x: number, y: number, n: number): void {
+    const cost = this.add.container(x, y, [
+      this.add.image(-60, 0, 'coin').setScale(0.7),
+      outlined(text(this, 50, 0, `−${n}`, 100).setColor('#ff6b5a')),
+    ]).setDepth(21).setScale(0);
+    this.tweens.add({ targets: cost, scale: 1, duration: 300, ease: 'Back.out' });
+    this.tweens.add({ targets: cost, y: y + 140, alpha: 0, delay: 900, duration: 500, onComplete: () => cost.destroy() });
   }
 
   private bake(): void {
@@ -382,10 +412,13 @@ export class PizzaMaker extends StageScene {
           this.tweens.killTweensOf(this.glow); // its last pulse ends about now
           this.glow.setAlpha(0);
           this.pizza.setAlpha(1);
-          // Out of the oven the mozzarella has melted and the rest is browned.
+          // Out of the oven the mozzarella has melted, the rest is browned, and what should have waited is burnt.
           this.baked = true;
           this.inOven = this.order.length;
-          for (const img of this.layers()) img.setTexture(this.textureOf(img, true)).setData('baked', true);
+          for (const img of this.layers()) {
+            const look = ovenLook(img.getData('k') as Ingredient);
+            img.setTexture(this.textureOf(img, look)).setData('look', look);
+          }
           this.tweens.add({
             targets: this.pizza, x: BOARD.x, y: BOARD.y, scale: 1, duration: 500, ease: 'Back.out',
             onComplete: () => {
@@ -416,6 +449,7 @@ export class PizzaMaker extends StageScene {
       this.time.delayedCall(1500, () => { mark.destroy(); this.leave(); });
     } else {
       sfx.hurt();
+      this.fine(WRONG_FEE, HATCH.x, 560);
       this.wrongOnce = true;
       this.tweens.add({ targets: this.customer, x: HATCH.x + 30, duration: 90, yoyo: true, repeat: 5 });
       this.time.delayedCall(900, () => {
@@ -428,7 +462,8 @@ export class PizzaMaker extends StageScene {
   /** Coins go into the wallet at once, so leaving right after loses nothing. Stars have no screen of their own:
    *  they are recorded as they come, one for each pizza right at the first try. */
   private pay(): void {
-    const coins = priceOf(this.want);
+    const coins = payOf(this.want, this.peeked);
+    this.peeked = true; // paid: looking now costs nothing
     earn(coins);
     this.wallet.refresh();
     if (!this.wrongOnce) bankStars(++this.clean);

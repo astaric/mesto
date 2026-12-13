@@ -16,15 +16,15 @@ describe('pizza scatter', () => {
   it('gives every pizza places of its own for all pieces', () => {
     for (const p of TIERS.flat()) {
       const order = layersOf(p);
-      const all = order.flatMap((_, i) => placed(order, i, true));
+      const all = order.flatMap((_, i) => placed(order, i, 'baked'));
       expect(new Set(all.map((a) => `${a.x},${a.y}`)).size, p.id).toBe(all.length);
     }
   });
 
   it('does not move what is already on the pizza', () => {
-    expect(placed(['sauce', 'ham', 'onion'], 1, false)).toEqual(placed(['sauce', 'ham'], 1, false));
-    expect(placed(['sauce', 'ham'], 0, false)).toEqual([]);
-    expect(placed(['ham', 'ham'], 1, false)[0]).toMatchObject({ key: `${layerTexture('ham', false)}-piece-0`, ...SLOTS[PER_DROP.ham!] });
+    expect(placed(['sauce', 'ham', 'onion'], 1, 'fresh')).toEqual(placed(['sauce', 'ham'], 1, 'fresh'));
+    expect(placed(['sauce', 'ham'], 0, 'fresh')).toEqual([]);
+    expect(placed(['ham', 'ham'], 1, 'fresh')[0]).toMatchObject({ key: `${layerTexture('ham', 'fresh')}-piece-0`, ...SLOTS[PER_DROP.ham!] });
   });
 
   it('spreads the places apart', () => {

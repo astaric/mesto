@@ -3,7 +3,7 @@ import { artKeys } from '../../test/art';
 import { en } from '../../i18n/en';
 import {
   INGREDIENTS, MAX_LAYERS, TIERS, canAdd, check, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf,
-  maxPieces, mistakes, priceOf, stackRank, type Ingredient, type Pizza,
+  maxPieces, mistakes, ovenLook, payOf, priceOf, stackRank, type Ingredient, type Pizza,
 } from './pizzaData';
 
 const all = TIERS.flat();
@@ -23,13 +23,14 @@ describe('pizza data', () => {
       expect(ingredientName(k) in en, k).toBe(true);
       expect(artKeys.has(`pizza-ico-${k}`), `pizza-ico-${k}`).toBe(true);
       for (let n = 1; n <= maxPieces(k); n++) {
-        for (const baked of [false, true]) {
-          const key = layerTexture(k, baked, n);
+        for (const look of ['fresh', ovenLook(k)] as const) {
+          const key = layerTexture(k, look, n);
           expect(artKeys.has(key), key).toBe(true);
         }
       }
       // a baked drawing that no rule shows would be a missing entry in the rules
       expect(artKeys.has(`pizza-${k}-baked`), k).toBe(hasBakedLook(k));
+      expect(artKeys.has(`pizza-${k}-burnt`), k).toBe(isAfterBake(k));
     }
   });
 
@@ -49,6 +50,14 @@ describe('pizza data', () => {
     expect(price('margherita')).toBe(8);
     expect(price('harlekin')).toBe(10);
     expect(price('spicy')).toBe(12);
+  });
+
+  it('pays half, rounded up, after a look at the list', () => {
+    const spicy = all.find((p) => p.id === 'spicy')!;
+    const harlekin = all.find((p) => p.id === 'harlekin')!;
+    expect(payOf(spicy, false)).toBe(12);
+    expect(payOf(spicy, true)).toBe(6);
+    expect(payOf(harlekin, true)).toBe(5);
   });
 
   it('layersOf shows the base, then the toppings', () => {
@@ -97,10 +106,11 @@ describe('rules', () => {
   });
 
   it('names textures by count and look', () => {
-    expect(layerTexture('feferoni', false)).toBe('pizza-feferoni');
-    expect(layerTexture('feferoni', true, 3)).toBe('pizza-feferoni-3-baked');
-    expect(layerTexture('ham', true, 2)).toBe('pizza-ham-baked');
-    expect(layerTexture('rocket', true)).toBe('pizza-rocket');
+    expect(layerTexture('feferoni', 'fresh')).toBe('pizza-feferoni');
+    expect(layerTexture('feferoni', 'baked', 3)).toBe('pizza-feferoni-3-baked');
+    expect(layerTexture('ham', 'baked', 2)).toBe('pizza-ham-baked');
+    expect(layerTexture('rocket', 'baked')).toBe('pizza-rocket');
+    expect(layerTexture('rocket', ovenLook('rocket'))).toBe('pizza-rocket-burnt');
   });
 
   it('limits peppers to three and the pizza to the layer limit', () => {

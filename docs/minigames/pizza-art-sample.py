@@ -10,6 +10,7 @@ ingredients (pizza-plan.md) to src/art; the other drawings stay drafts.
 import base64
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -744,6 +745,41 @@ def baked_art(k):
     return '\n'.join(lines)
 
 
+# An after-baking topping that went into the oven comes out charred: the same drawing in browns and black.
+
+CHAR = '#140b06'
+
+
+def _char(*dots):
+    return ''.join(circ(x, y, r, CHAR, 0, 'none') for x, y, r in dots)
+
+
+BURNT_MARKS = {  # in the coordinates of one piece (tabasco: of the whole pizza)
+    'sour-cream': _char((-62, -18, 17), (30, -44, 13), (48, 30, 21), (-30, 40, 11), (4, -4, 9), (78, -8, 9)),
+    'ajvar': _char((-58, 4, 19), (18, -40, 15), (52, 26, 18), (-20, 48, 10), (6, 10, 8), (68, -24, 9)),
+    'rocket': _char((-3, -46, 8), (14, 0, 6), (-16, -22, 5), (-6, 22, 7)),
+    'prosciutto': _char((-46, 4, 11), (8, -12, 8), (44, 8, 12), (-8, 16, 5)),
+    'tabasco': _char((150, 160, 9), (262, 165, 12), (205, 262, 8), (318, 268, 11), (232, 352, 9), (352, 140, 8), (125, 300, 7)),
+}
+
+
+def charred(colour):
+    """Any colour as burnt food: its lightness mapped from near black to a scorched brown."""
+    r, g, b = (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    light = 0.3 * r + 0.55 * g + 0.15 * b
+    return '#' + ''.join(f'{round(lo + (hi - lo) * light):02x}' for lo, hi in zip((26, 14, 8), (126, 82, 46)))
+
+
+def burnt_art(k):
+    text = re.sub(r'#[0-9a-fA-F]{6}', lambda m: charred(m[0]), (ART / f'pizza-{k}.svg').read_text())
+    if k == 'tabasco':
+        head, tail = text.rsplit('</g>', 1)
+        return head + BURNT_MARKS[k] + '</g>' + tail
+    text, n = re.subn(r'(<g transform=.*?)</g>', lambda m: m[1] + BURNT_MARKS[k] + '</g>', text, flags=re.S)
+    assert n, k
+    return text
+
+
 def stack(srcs):
     return '<div class="pie">' + ''.join(f'<img src="{s}" alt="">' for s in srcs) + '</div>'
 
@@ -923,9 +959,13 @@ def export():
         files[f'pizza-{k}'], files[f'pizza-{k}-baked'] = layer(draw(False)), layer(draw(True))
     for k in OVEN_LOOKS:  # recoloured from the fresh drawing, which stays as it is
         files[f'pizza-{k}-baked'] = baked_art(k)
-    for name, body in files.items():
-        (ART / f'{name}.svg').write_text(body.rstrip('\n') + '\n')
-    print(len(files), 'files ->', ART)
+    def write(files):
+        for name, body in files.items():
+            (ART / f'{name}.svg').write_text(body.rstrip('\n') + '\n')
+        print(len(files), 'files ->', ART)
+
+    write(files)
+    write({f'pizza-{k}-burnt': burnt_art(k) for k in BURNT_MARKS})  # recoloured from what was just written
 
 
 def main():

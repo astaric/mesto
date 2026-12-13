@@ -68,6 +68,13 @@ export function earn(n: number): void {
   saveProfile();
 }
 
+/** A fine: take up to `n` coins, never below zero. Returns how many were taken. */
+export function lose(n: number): number {
+  const taken = Math.min(n, profile.coins);
+  spend(taken);
+  return taken;
+}
+
 /** Take `n` coins if there are enough; false (and nothing taken) otherwise. */
 export function spend(n: number): boolean {
   if (profile.coins < n) return false;

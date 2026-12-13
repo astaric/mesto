@@ -31,10 +31,16 @@ export const hasBakedLook = (k: Ingredient): boolean => BAKED_LOOK.has(k);
 /** How many taps of `k` make a difference to the drawing (1 for most). */
 export const maxPieces = (k: Ingredient): number => PIECES[k] ?? 1;
 
-/** The texture of an ingredient layer after `taps` taps, fresh or baked. */
-export function layerTexture(k: Ingredient, baked: boolean, taps = 1): string {
+/** How a layer looks: as it comes from the tin, after the oven's heat, or charred because the oven was no place for it. */
+export type Look = 'fresh' | 'baked' | 'burnt';
+/** What the oven does to what is on the pizza: an after-baking ingredient burns, the rest bakes. */
+export const ovenLook = (k: Ingredient): Look => (isAfterBake(k) ? 'burnt' : 'baked');
+
+/** The texture of an ingredient layer after `taps` taps. Only after-baking ingredients have a burnt drawing. */
+export function layerTexture(k: Ingredient, look: Look, taps = 1): string {
   const n = Math.min(taps, maxPieces(k));
-  return `pizza-${k}${n > 1 ? `-${n}` : ''}${baked && hasBakedLook(k) ? '-baked' : ''}`;
+  const suffix = look === 'burnt' ? '-burnt' : look === 'baked' && hasBakedLook(k) ? '-baked' : '';
+  return `pizza-${k}${n > 1 ? `-${n}` : ''}${suffix}`;
 }
 
 /** Layers are drawn from low to high rank, in tap order within a rank: the olive is never covered by another oven topping. */
@@ -76,6 +82,8 @@ export const layersOf = (p: Pizza): Ingredient[] => [...p.base, ...p.toppings].s
 
 /** Coins the guest pays for the pizza: the more goes on it, the more (8 for the plainest: 7, and a coin for every two pieces). */
 export const priceOf = (p: Pizza): number => 7 + Math.ceil((p.base.length + p.toppings.length) / 2);
+/** What is actually paid: half, rounded up, if the list of ingredients was looked up for this order. */
+export const payOf = (p: Pizza, peeked: boolean): number => (peeked ? Math.ceil(priceOf(p) / 2) : priceOf(p));
 
 /** The translation key of an ingredient's name (keys cannot have hyphens). */
 type CamelCase<S extends string> = S extends `${infer A}-${infer B}` ? `${A}${Capitalize<CamelCase<B>>}` : S;
@@ -113,6 +121,10 @@ export function mistakes(order: Ingredient[], p: Pizza, inOven: number): Mistake
   });
   return [...missing, ...extra, ...phase.values(), ...misplacedBase(order, p)];
 }
+
+/** What delivering a wrong pizza costs, and throwing one in the bin. */
+export const WRONG_FEE = 3;
+export const BIN_FEE = 1;
 
 /** The first base ingredient that something which belongs above it got under. */
 function misplacedBase(order: Ingredient[], p: Pizza): Mistake[] {

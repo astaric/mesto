@@ -387,16 +387,11 @@ def sour_cream_icon():
 
 
 def sausage_icon():
-    """A pair of klobasa as it is traditionally sold: two links still joined by the twisted casing."""
-    out = ''
-    for side in (1, -1):
-        x = lambda v: 100 - side * v
-        link = f'M{x(14)} 56 C{x(58)} 62 {x(68)} 116 {x(36)} 160'
-        out += (path(link, w=50, stroke=INK) + path(link, w=36, stroke='#b0462a')
-                + path(f'M{x(30)} 70 C{x(52)} 84 {x(56)} 112 {x(46)} 134', w=8, stroke='#e08a63')
-                + path(f'M{x(36)} 182 l{side * 5} 9', w=7))
-    knot = path('M86 54 Q100 40 114 54', w=9) + path('M100 46 L92 24 M100 46 L112 26', w=7)
-    return svg(200, out + knot)
+    """A pair of klobasa still joined by the casing: one link drawn once, mirrored for the other, symmetric top to bottom."""
+    link = 'M80 46 C30 60 30 140 80 154'
+    one = (path(link, w=50, stroke=INK) + path(link, w=36, stroke='#b0462a') + path('M58 78 C48 92 48 108 58 122', w=8, stroke='#e08a63'))
+    joins = path('M80 46 Q100 40 120 46 M80 154 Q100 160 120 154', w=8)
+    return svg(200, joins + one + f'<g transform="translate(200 0) scale(-1 1)">{one}</g>')
 
 
 ICONS = {

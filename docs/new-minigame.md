@@ -15,8 +15,9 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
    (`{ id, x, base: TOP_BASE | BOTTOM_BASE, w: 460, wall, roof, gable? }`). `city/draw.ts` draws it from the row, including the
    door, sign (the stage's `icon` and `label`) and stars; there is nothing to draw by hand. Rows are full where
    they are: `buildings in a row do not overlap` and `holds every farm building, inside the world` in `town.test.ts` tell you
-   when a position does not work (the country road between `TOWN_E` and `FARM_X` has no buildings yet).
-   Things that are not a plain building (a gate, the lookout tower, the boat in its pond) have a `kind` and their own `add*` in `draw.ts`.
+   when a position does not work (on the country road between `TOWN_E` and `FARM_X`
+   there is only the idle sawmill so far).
+   Things that are not a plain building (a gate, the lookout tower, the boat, the sawmill, the stadium) have a `kind` and their own `add*` in `draw.ts`.
 5. **Text** in `src/i18n/en.ts` **and** `sl.ts` (the Slovene one is `Record<Key, string>`, so a missing key fails `tsc`):
    `stage.<id>` (label of the door/card) and `<id>.title` (the instruction at the top of the scene), plus whatever else shows.
    Namespaced keys, English key names, Slovene only as a value.
@@ -35,6 +36,13 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
 Other things a game may need: a saved value (a new module in `src/core/` using `storage.ts`, plus a line in `resetProgress()` in
 `core/reset.ts` and its test), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
 `data` for reusing one scene with different settings (`Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do; `create()` then resets the rest).
+
+## A sport in the stadium (a series with its own lobby)
+
+The stadium is a journey with a `hub` (`journeys.stadium`, `hub: 'Stadium'`): a new sport goes into its `stages` and has no building
+or city spot. The lobby (`stadium/Stadium.ts`) lays its cards out as two fixed rows of three with one colour each (`COLORS`), so a
+seventh sport needs a new layout there. Scene, registry, text, art, tests and `docs/minigames/stadium.md` as in the checklist.
+Another lobby like this one is a new `JourneyId` with a `hub`, entered by a city stage with `series`; its ◀ calls `leaveSeries(<door id>)`.
 
 ## Skeleton
 

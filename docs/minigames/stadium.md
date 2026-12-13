@@ -6,17 +6,19 @@ card per sport with its best stars) is where every sport returns. ◀ in the lob
 puts the player back at the stadium's door (or in the minigame list, when started from there). The building shows the
 average stars of the six sports.
 
-All six are played against the computer, cannot be lost, give `starsFor(misses)` and pay coins on `win`. Rules and
+All six are played against the computer and pay coins by stars on `win`. Table tennis, martial arts and hockey cannot be lost
+(the game ends when the child reaches the goal, stars are `starsFor(misses)`). Football, basketball and baseball can: 3 stars for
+a win, 2 for a draw, 1 otherwise. Rules and
 numbers that matter are Phaser-free in `stadium/sportsLogic.ts`, `stadium/hoopsLogic.ts` and `stadium/footballLogic.ts` (tested).
 
 | Sport (scene) | Controls | Ends at | A miss is |
 |---|---|---|---|
-| Football (`Football`): eight a side from above, reached through the league (see below), see below; 3 stars for a win, 2 for a draw, 1 otherwise | PASS / SHOOT buttons; tap a teammate, the goal or the grass | one minute on the clock (stopped while a goal is celebrated) | a goal conceded |
+| Football (`Football`): eight a side from above, reached through the league (see below) | PASS / SHOOT buttons; tap a teammate, the goal or the grass | one minute on the clock (stopped while a goal is celebrated) | a goal conceded |
 | Table tennis (`TableTennis`): from above; where the ball hits the paddle sets its angle | drag the paddle | 5 points | the opponent's point |
 | Martial arts (`Karate`): a free fight with health bars (`act`/`stepFight`): punch, chop or kick at any time (stronger = longer recovery), block when the opponent winds up; their raised guard stops a strike; out of health you get up again; both bow at the end | 👊 🦶 ✋ 🛡️ | opponent out of health | a blow not blocked |
 | Hockey (`Hockey`): from above, the stick stays in your half; the rink lies on its side (child on the left), the rules work in rink coordinates | drag the stick | 3 goals | a goal conceded |
-| Basketball (`Basketball`): two against two, see below; 3 stars for a win, 2 for a draw, 1 otherwise | tap: jump; tap again: throw | one minute on the clock | the other team's basket |
-| Baseball (`Baseball`, rules in `baseballLogic.ts`), reached through `BaseballLeague`: three rounds, bat (ring turns green while a swing would hit; hit = one base, perfect = home run), then field: a tap sends the nearest of three fielders under the ring where the fly ball comes down | tap | 6 pitches and 4 fly balls a round, more runs wins | 3 win, 2 draw, 1 loss |
+| Basketball (`Basketball`): two against two, see below | tap: jump; tap again: throw | one minute on the clock | the other team's basket |
+| Baseball (`Baseball`, rules in `baseballLogic.ts`), reached through `BaseballLeague`: three rounds, bat (ring turns green while a swing would hit; hit = one base, perfect = home run), then field: a tap sends the nearest of three fielders under the ring where the fly ball comes down | tap | 6 pitches and 4 fly balls a round, more runs wins | the other side's run |
 
 ## Basketball (`hoopsLogic.ts`)
 

@@ -1,6 +1,36 @@
 # Pizzeria: implementation plan for the new ingredients
 
-Art is drafted and reviewed in `pizza-art-sample.py`: salami, sour cream, ajvar, pancetta, sausage, garlic, feferoni, rocket, fresh tomato, artichoke, feta, and a new tomato sauce button.
+Status (2026-12-13): art agreed, nothing in the game has changed yet. The plan below, including the four extra ingredients, is **not yet approved**: confirm with the user before implementing.
+
+## Where the agreed designs are
+
+All drawings are code in [`pizza-art-sample.py`](pizza-art-sample.py). Nothing is in `src/art` yet.
+
+```bash
+python3 docs/minigames/pizza-art-sample.py          # every ingredient and menu pizza -> pizza-art-sample.html
+python3 docs/minigames/pizza-art-sample.py feta     # one ingredient, large -> pizza-art-one.html
+```
+
+(Both HTML files are git-ignored. To view them in the browser pane, start the `dev` server and open `/docs/minigames/pizza-art-sample.html`.)
+
+In the script, per ingredient id: the button is `ICONS[id]`, the pizza layer is `LAYERS[id](baked)` (500×500), the shape of one piece is a function of the same name. `AFTER` lists what is added after baking.
+
+| Id | Agreed |
+|---|---|
+| `salami` | button: stick and cut face the same width (`salami_icon`) |
+| `sour-cream` | cup button in packaging colours; one smaller pile on the left half, after baking |
+| `ajvar` | jar button; one pile on the right half, after baking |
+| `pancetta` | 7 rashers |
+| `sausage` | button: two identical joined halves (`sausage_icon`) |
+| `garlic` | as first drawn; button is the existing `src/art/garlic.svg` |
+| `feferoni` | thin wrinkled pepper; one per tap, places in `PEPPER_PLACES`, layer from `hot_peppers(baked, taps)` |
+| `rocket` | long leaves, after baking |
+| `tomato` | 5 larger slices |
+| `artichoke` | 5 quartered hearts, light and mostly one colour |
+| `feta` | 7 bigger crumbles, button stays three cubes (crumbles were the last change asked for, not confirmed afterwards) |
+| `sauce` (existing) | new button: bowl with a ladle, `sauce_icon()`, replaces `pizza-ico-sauce.svg` |
+
+The other ingredients in the script (including tabasco, basil, parmesan and rosemary) are unreviewed first drafts. The user reviews one ingredient at a time, shown large, and says what to change.
 
 ## Pizzas this unlocks
 

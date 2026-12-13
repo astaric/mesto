@@ -33,7 +33,7 @@ In the script, per ingredient id: the button is `ICONS[id]`, the pizza layer is 
 | `tomato` | 5 larger slices |
 | `artichoke` | 5 quartered hearts, light and mostly one colour |
 | `feta` | 7 bigger crumbles, button stays three cubes (crumbles were the last change asked for, not confirmed afterwards) |
-| `tabasco` | bottle button; long splashes across the whole pizza, after baking (drawn, awaiting confirmation) |
+| `tabasco` | bottle button; long splashes across the whole pizza, after baking (confirmed) |
 | `sauce` (existing) | new button: bowl with a ladle, `sauce_icon()`, replaces `pizza-ico-sauce.svg` |
 
 The other ingredients in the script (including tabasco, basil, parmesan and rosemary) are unreviewed first drafts. The user reviews one ingredient at a time, shown large, and says what to change.

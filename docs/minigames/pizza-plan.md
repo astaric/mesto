@@ -65,6 +65,9 @@ Review those four first, then ship 15 ingredients and 6 new pizzas. Calzone (fol
 4. **Pizzas without mozzarella:** the order picture shows it; tapping mozzarella makes the pizza wrong, as any extra does.
 5. **Layer limit:** 8 → 10 (Pikantna has 9).
 
+6. **The one olive** sits in the centre, drawn above the other toppings that went into the oven, whatever the tap order, so it is never covered.
+7. **Prosciutto** lands fresh and pink, then darkens over about a second from the pizza's heat.
+
 ## Customers
 
 | Customer | Pizzas |

@@ -52,12 +52,12 @@ describe('pizza data', () => {
     expect(price('spicy')).toBe(12);
   });
 
-  it('pays half, rounded up, after a look at the list', () => {
+  it('pays two coins less after a look at the list', () => {
     const spicy = all.find((p) => p.id === 'spicy')!;
     const harlekin = all.find((p) => p.id === 'harlekin')!;
     expect(payOf(spicy, false)).toBe(12);
-    expect(payOf(spicy, true)).toBe(6);
-    expect(payOf(harlekin, true)).toBe(5);
+    expect(payOf(spicy, true)).toBe(10);
+    expect(payOf(harlekin, true)).toBe(8);
   });
 
   it('layersOf shows the base, then the toppings', () => {

@@ -24,7 +24,7 @@ Most toppings are not shown as their whole 500×500 layer: each drop puts a few 
 
 ## Pay and stars
 
-Each correct pizza is paid at once, 7 coins plus one for every two pieces on it, rounded up (`priceOf()`: Margherita 8, Spicy 12). Flipping the ticket to the list halves that order's pay, rounded up (`payOf()`; a floating −coins shows it), once per customer, wrong tries included. A wrong one pays nothing until the guest gets the right one, and delivering it costs `WRONG_FEE` (3) coins, down to 0 at most (`lose()`). Binning a pizza costs `BIN_FEE` (1), also down to 0. There is no win screen: each pizza right at the first try is one star, banked at once (at most 3), because the hunt rifles need a total of stars.
+Each correct pizza is paid at once, 7 coins plus one for every two pieces on it, rounded up (`priceOf()`: Margherita 8, Spicy 12). Flipping the ticket to the list takes `PEEK_FEE` (2) coins off that order's pay (`payOf()`; a floating −coins shows it), once per customer, wrong tries included. A wrong one pays nothing until the guest gets the right one, and delivering it costs `WRONG_FEE` (3) coins, down to 0 at most (`lose()`). Binning a pizza costs `BIN_FEE` (1), also down to 0. There is no win screen: each pizza right at the first try is one star, banked at once (at most 3), because the hunt rifles need a total of stars.
 
 ## A wrong pizza
 

@@ -5,7 +5,7 @@ import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
 import { puff, tiledWall } from './kitchen';
 import {
-  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, ovenLook, payOf, priceOf, stackRank, BIN_FEE, WRONG_FEE,
+  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, ovenLook, payOf, stackRank, BIN_FEE, PEEK_FEE, WRONG_FEE,
   type Ingredient, type Look, type Mistake, type Pizza,
 } from './pizzaData';
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
@@ -66,7 +66,7 @@ export class PizzaMaker extends StageScene {
   private clean = 0;                    // ... at the first try; these are the stage's stars
   private wallet!: CoinCounter;
   private wrongOnce = false;
-  private peeked = false;               // the list was looked up for this order (or it is already paid): it pays half
+  private peeked = false;               // the list was looked up for this order (or it is already paid): it pays less
   private order: Ingredient[] = [];
   private want!: Pizza;
   private busy = true;
@@ -378,7 +378,7 @@ export class PizzaMaker extends StageScene {
   private peek(): void {
     if (this.peeked) return;
     this.peeked = true;
-    this.showLoss(TICKET.x, TICKET.y, priceOf(this.want) - payOf(this.want, true));
+    this.showLoss(TICKET.x, TICKET.y, PEEK_FEE);
   }
 
   /** A wrong or wasted pizza costs coins, as far as the wallet has them; the loss shows at (x, y). */

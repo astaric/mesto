@@ -82,8 +82,9 @@ export const layersOf = (p: Pizza): Ingredient[] => [...p.base, ...p.toppings].s
 
 /** Coins the guest pays for the pizza: the more goes on it, the more (8 for the plainest: 7, and a coin for every two pieces). */
 export const priceOf = (p: Pizza): number => 7 + Math.ceil((p.base.length + p.toppings.length) / 2);
-/** What is actually paid: half, rounded up, if the list of ingredients was looked up for this order. */
-export const payOf = (p: Pizza, peeked: boolean): number => (peeked ? Math.ceil(priceOf(p) / 2) : priceOf(p));
+/** How much less a pizza pays if the list of ingredients was looked up for its order. */
+export const PEEK_FEE = 2;
+export const payOf = (p: Pizza, peeked: boolean): number => priceOf(p) - (peeked ? PEEK_FEE : 0);
 
 /** The translation key of an ingredient's name (keys cannot have hyphens). */
 type CamelCase<S extends string> = S extends `${infer A}-${infer B}` ? `${A}${Capitalize<CamelCase<B>>}` : S;

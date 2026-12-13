@@ -85,6 +85,7 @@ export const en = {
   // Pizza
   'pizza.make': 'Make a pizza!',
   'pizza.bake': 'Bake!',
+  'pizza.serve': 'Serve!',
   'pizza.margherita': 'Margherita',
   'pizza.romana': 'Romana',
   'pizza.mushroom': 'Mushroom',

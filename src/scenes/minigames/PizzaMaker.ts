@@ -5,7 +5,10 @@ import { sfx } from '../../core/sfx';
 import { text, tapButton } from '../../core/touch';
 import { hudTitle } from '../../core/ui';
 import { puff, tiledWall } from './kitchen';
-import { INGREDIENTS, TIERS, check, layersOf, type Ingredient, type Pizza } from './pizzaData';
+import {
+  TIERS, buttonsFor, canAdd, check, hasBakedLook, isAfterBake, layerTexture, layersOf, maxPieces, needsServing, stackRank,
+  type Ingredient, type Pizza,
+} from './pizzaData';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
 
@@ -15,24 +18,26 @@ const PS = 0.85;          // layer textures are 750px (500 @1.5x): 0.85 => ~640p
 const OVEN = { x: 1720, y: 860 }; // centre of the oven mouth
 const CUSTOMER_X = 330;
 const CUSTOMER_Y = 1090;  // stands behind the counter
-const MAX_LAYERS = 8;
 const CUSTOMERS = TIERS.length;
 const BIN_Y = 1170;       // the bin, on the counter
 
-/** The texture of an ingredient layer. Cheese goes on as raw mozzarella pieces and comes out of the oven melted. */
-const layerTexture = (k: Ingredient, baked: boolean): string => `pizza-${k === 'cheese' && baked ? 'cheese-baked' : k}`;
+const ICON = 156;         // the longer side of a button icon
+const DARKEN_MS = 1000;   // prosciutto darkening from the heat of the pizza
+
+const taps = (order: Ingredient[], k: Ingredient): number => order.filter((o) => o === k).length;
 
 /** A pizza made of stacked layer textures: dough first, then the given ingredients in order. `baked` shows the finished (melted cheese) look. */
 function buildPizza(scene: Phaser.Scene, x: number, y: number, s: number, keys: Ingredient[], baked = false): Phaser.GameObjects.Container {
   const c = scene.add.container(x, y);
   c.add(scene.add.image(0, 0, 'pizza-dough').setScale(s));
-  for (const k of keys) c.add(scene.add.image(0, 0, layerTexture(k, baked)).setScale(s));
+  for (const k of new Set(keys)) c.add(scene.add.image(0, 0, layerTexture(k, baked, taps(keys, k))).setScale(s));
   return c;
 }
 
 /**
  * Pizzeria: three customers come in one after another and order a pizza (shown as a picture in a speech bubble).
  * Tap the ingredients in the right order (sauce, cheese, then toppings), bake it, and get a check or a cross.
+ * Some ingredients go on only after baking: then the pizza waits on the board until it is served.
  * A wrong pizza means the same customer orders again.
  */
 export class PizzaMaker extends StageScene {
@@ -42,6 +47,9 @@ export class PizzaMaker extends StageScene {
   private order: Ingredient[] = [];
   private want!: Pizza;
   private busy = true;
+  private baked = false;
+  private buttons: Phaser.GameObjects.Container[] = [];
+  private serveBtn!: Phaser.GameObjects.Container;
   private pizza!: Phaser.GameObjects.Container;
   private customer?: Phaser.GameObjects.Image;
   private bubble?: Phaser.GameObjects.Container;
@@ -51,7 +59,8 @@ export class PizzaMaker extends StageScene {
   constructor() { super('PizzaMaker'); }
 
   create(): void {
-    this.idx = 0; this.stars = 0; this.wrongOnce = false; this.order = []; this.busy = true;
+    this.idx = 0; this.stars = 0; this.wrongOnce = false; this.order = []; this.busy = true; this.baked = false;
+    this.buttons = [];
     this.customer = undefined; this.bubble = undefined;
     this.backdrop(0xfff1c9);
 
@@ -69,20 +78,33 @@ export class PizzaMaker extends StageScene {
     this.add.image(OVEN.x, 1040, 'pizza-oven').setOrigin(0.5, 1).setScale(0.56).setDepth(1);
     this.glow = this.add.ellipse(OVEN.x, OVEN.y + 20, 270, 330, 0xff9f43, 0.85).setDepth(2).setAlpha(0);
 
-    this.makeButtons();
+    this.makeBoardButtons();
     this.nextCustomer();
   }
 
+  /** The ingredient buttons of one order; they stay while the customer orders again. */
   private makeButtons(): void {
-    INGREDIENTS.slice(0, 9).forEach((k, i) => {
+    this.buttons = buttonsFor(this.want).map((k, i) => {
       const btn = this.add.container(W / 2 + (i - 4) * 210, 1390).setDepth(5);
       const bg = this.add.circle(0, 0, 98, 0xffffff).setStrokeStyle(10, INK);
-      const icon = this.add.image(0, 0, `pizza-ico-${k}`).setScale(0.52);
+      const icon = this.add.image(0, 0, `pizza-ico-${k}`);
+      icon.setScale(ICON / Math.max(icon.width, icon.height));
       btn.add([bg, icon]).setSize(200, 200).setInteractive();
       this.tweens.add({ targets: btn, scale: 1.06, duration: 500 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       btn.on('pointerdown', () => this.addLayer(k));
+      return btn;
     });
+  }
 
+  private removeButtons(): void {
+    for (const btn of this.buttons) {
+      this.tweens.killTweensOf(btn);
+      btn.destroy();
+    }
+    this.buttons = [];
+  }
+
+  private makeBoardButtons(): void {
     // Bin: layers cannot be taken off one by one, only the whole pizza started over.
     const bin = this.add.container(1230, BIN_Y).setDepth(5);
     bin.add([this.add.circle(0, 0, 90, 0xffffff).setStrokeStyle(10, INK), text(this, 0, 4, '🗑', 100)]);
@@ -95,29 +117,70 @@ export class PizzaMaker extends StageScene {
     });
 
     this.bakeBtn = tapButton(this, OVEN.x, 1170, t('pizza.bake'), () => this.bake()).setDepth(5).setVisible(false);
+    this.serveBtn = tapButton(this, OVEN.x, 1170, t('pizza.serve'), () => this.serve()).setDepth(5).setVisible(false);
   }
 
   private addLayer(k: Ingredient): void {
     if (this.busy) return;
-    if (this.order.length >= MAX_LAYERS) { sfx.boing(); return; }
+    if (!canAdd(k, this.order, this.baked)) { sfx.boing(); return; }
     this.order.push(k);
     sfx.pop();
-    const img = this.add.image(0, -330, layerTexture(k, false)).setScale(PS * 1.2).setAlpha(0).setData('k', k);
-    this.pizza.add(img);
+    const n = taps(this.order, k);
+    // One more piece of a repeated ingredient is a new drawing of the same layer.
+    const same = maxPieces(k) > 1 && n > 1 ? this.layers().find((img) => img.getData('k') === k) : undefined;
+    if (same) {
+      same.setTexture(layerTexture(k, this.baked, n));
+      if (!this.tweens.isTweening(same)) this.tweens.add({ targets: same, scale: PS * 1.08, duration: 120, yoyo: true });
+      sfx.coin();
+    } else {
+      this.dropLayer(k);
+    }
+    if (!this.baked) this.bakeBtn.setVisible(true);
+  }
+
+  private dropLayer(k: Ingredient): void {
+    // What goes on after baking lands as it is, and only then does the heat change it.
+    const late = isAfterBake(k);
+    const img = this.add.image(0, -330, layerTexture(k, this.baked && !late)).setScale(PS * 1.2).setAlpha(0).setData('k', k);
+    this.addToPizza(img);
     this.tweens.add({
       targets: img, y: 0, scale: PS, alpha: 1, duration: 420, ease: 'Bounce.out',
-      onComplete: () => { if (k !== 'sauce') sfx.coin(); },
+      onComplete: () => {
+        if (k !== 'sauce') sfx.coin();
+        if (late && hasBakedLook(k)) this.darken(img, k);
+      },
     });
-    this.bakeBtn.setVisible(true);
+  }
+
+  private darken(fresh: Phaser.GameObjects.Image, k: Ingredient): void {
+    const dark = this.add.image(0, 0, layerTexture(k, true)).setScale(PS).setAlpha(0).setData('k', k);
+    this.addToPizza(dark);
+    this.tweens.add({ targets: dark, alpha: 1, duration: DARKEN_MS, onComplete: () => fresh.destroy() });
+  }
+
+  private addToPizza(img: Phaser.GameObjects.Image): void {
+    this.pizza.add(img);
+    const rank = (o: Phaser.GameObjects.GameObject): number => (o.getData('k') ? stackRank(o.getData('k') as Ingredient) : -1); // dough
+    this.pizza.list.sort((a, b) => rank(a as Phaser.GameObjects.Image) - rank(b as Phaser.GameObjects.Image));
+  }
+
+  /** The ingredient images on the pizza, without the dough. */
+  private layers(): Phaser.GameObjects.Image[] {
+    return (this.pizza.list as Phaser.GameObjects.Image[]).filter((img) => img.getData('k'));
   }
 
   /** Throw away the layers (not the dough) and return the pizza to the board. */
   private resetPizza(): void {
     this.tweens.killTweensOf(this.pizza);
     this.pizza.setPosition(PX, PY).setScale(1).setAlpha(1);
-    this.pizza.list.slice(1).forEach(c => c.destroy());
+    for (const img of this.layers()) {
+      this.tweens.killTweensOf(img);
+      img.destroy();
+    }
     this.order = [];
+    this.baked = false;
     this.bakeBtn.setVisible(false);
+    this.serveBtn.setVisible(false);
   }
 
   private nextCustomer(): void {
@@ -128,7 +191,7 @@ export class PizzaMaker extends StageScene {
     this.customer = this.add.image(-300, CUSTOMER_Y, `pizza-guest-${this.idx + 1}`).setOrigin(0.5, 1).setScale(1.1).setDepth(1);
     this.tweens.add({
       targets: this.customer, x: CUSTOMER_X, duration: 700, ease: 'Back.out',
-      onComplete: () => { this.showOrder(); this.busy = false; },
+      onComplete: () => { this.showOrder(); this.makeButtons(); this.busy = false; },
     });
   }
 
@@ -160,14 +223,29 @@ export class PizzaMaker extends StageScene {
         this.time.delayedCall(2000, () => {
           this.glow.setAlpha(0);
           this.pizza.setAlpha(1);
-          // Out of the oven the mozzarella has melted.
-          for (const img of this.pizza.list.slice(1) as Phaser.GameObjects.Image[]) {
-            if (img.getData('k') === 'cheese') img.setTexture(layerTexture('cheese', true));
+          // Out of the oven the mozzarella has melted and the rest is browned.
+          this.baked = true;
+          for (const img of this.layers()) {
+            const k = img.getData('k') as Ingredient;
+            img.setTexture(layerTexture(k, true, taps(this.order, k)));
           }
-          this.tweens.add({ targets: this.pizza, x: PX, y: PY, scale: 1, duration: 500, ease: 'Back.out', onComplete: () => this.verdict() });
+          this.tweens.add({ targets: this.pizza, x: PX, y: PY, scale: 1, duration: 500, ease: 'Back.out', onComplete: () => this.afterOven() });
         });
       },
     });
+  }
+
+  private afterOven(): void {
+    if (!needsServing(this.want)) { this.verdict(); return; }
+    this.serveBtn.setVisible(true);
+    this.busy = false;
+  }
+
+  private serve(): void {
+    if (this.busy) return;
+    this.busy = true;
+    this.serveBtn.setVisible(false);
+    this.verdict();
   }
 
   private verdict(): void {
@@ -194,6 +272,7 @@ export class PizzaMaker extends StageScene {
   /** Customer takes the pizza and leaves; next customer or the end of the stage. */
   private leave(): void {
     const customer = this.customer!;
+    this.removeButtons();
     this.tweens.add({ targets: this.bubble, scale: 0, duration: 250, onComplete: () => this.bubble?.destroy() });
     this.tweens.add({
       targets: this.pizza, x: CUSTOMER_X, y: 900, scale: 0.3, alpha: 0, duration: 600, ease: 'Cubic.in',

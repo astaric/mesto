@@ -79,6 +79,7 @@ export const sl: Record<Key, string> = {
 
   'pizza.make': 'Naredi pico!',
   'pizza.bake': 'Peci!',
+  'pizza.serve': 'Postrezi!',
   'pizza.margherita': 'Margerita',
   'pizza.romana': 'Romana',
   'pizza.mushroom': 'Gobova',

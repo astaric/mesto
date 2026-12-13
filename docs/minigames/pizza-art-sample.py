@@ -120,11 +120,9 @@ def chicken(b):
 
 
 def anchovy(b):
-    """A long thin salted fillet, without head or tail: silver skin along one side of the dark pink flesh."""
+    """A long thin salted fillet in one colour, without head or tail."""
     d = 'M-58 6 C-42 -14 -14 -16 8 -8 C28 -2 44 -10 58 -8 C46 10 26 14 6 8 C-16 2 -36 18 -58 6Z'
-    return (path(d, c(b, '#b0656a', '#8f4a42'), 5)
-            + path('M-48 3 C-34 -9 -12 -10 8 -3 C26 3 40 -3 50 -6', w=6, stroke=c(b, '#dbe6f0', '#c3ccd6'))
-            + path('M-34 7 l8 -4 M-12 2 l9 1 M14 8 l8 -4', w=3, stroke=c(b, '#f2c4c0', '#dca58e')))
+    return path(d, c(b, '#a9585c', '#854039'), 5)
 
 
 def anchovy_whole(b):

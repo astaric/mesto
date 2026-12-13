@@ -78,10 +78,10 @@ export function ingredientList(p: Pizza): { k: Ingredient; n: number }[] {
 }
 
 /** Correct (the pizza is complete) = the pizza's base first, then exactly the toppings (any order, nothing missing or extra).
- *  `inOven` is how many of the pieces were on it when it was baked: what came later must be an after-baking ingredient. */
-export function check(order: Ingredient[], p: Pizza, inOven = order.length): boolean {
+ *  `inOven` is how many of the pieces were on it when it was baked: each must be an oven ingredient, and what came later an after-baking one. */
+export function check(order: Ingredient[], p: Pizza, inOven: number): boolean {
   if (order.length !== p.base.length + p.toppings.length) return false;
-  if (!order.slice(inOven).every(isAfterBake)) return false;
+  if (!order.every((k, i) => isAfterBake(k) === i >= inOven)) return false;
   if (!p.base.every((b, i) => order[i] === b)) return false;
   const rest = order.slice(p.base.length).sort();
   const want = [...p.toppings].sort();

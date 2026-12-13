@@ -7,6 +7,9 @@ import {
 } from './pizzaData';
 
 const all = TIERS.flat();
+/** Checks a pizza baked after its last oven ingredient. */
+const served = (order: Ingredient[], p: Pizza): boolean =>
+  check(order, p, order.length - [...order].reverse().findIndex((k) => !isAfterBake(k)));
 
 describe('pizza data', () => {
   it('has three tiers and every pizza is named', () => {
@@ -51,30 +54,30 @@ describe('check', () => {
   const romana = all.find((p) => p.id === 'romana')!;
   const harlekin = all.find((p) => p.id === 'harlekin')!;
 
-  it('accepts the exact pizza', () => expect(check(['sauce', 'cheese', 'ham'], romana)).toBe(true));
+  it('accepts the exact pizza', () => expect(served(['sauce', 'cheese', 'ham'], romana)).toBe(true));
   it('accepts toppings in any order', () => {
-    expect(check(['sauce', 'cheese', 'olives', 'frankfurter', 'ham', 'mushrooms'], harlekin)).toBe(true);
-    expect(check(['sauce', 'cheese', 'mushrooms', 'ham', 'olives', 'frankfurter'], harlekin)).toBe(true);
+    expect(served(['sauce', 'cheese', 'olives', 'frankfurter', 'ham', 'mushrooms'], harlekin)).toBe(true);
+    expect(served(['sauce', 'cheese', 'mushrooms', 'ham', 'olives', 'frankfurter'], harlekin)).toBe(true);
   });
   it('needs sauce then cheese first', () => {
-    expect(check(['cheese', 'sauce', 'ham'], romana)).toBe(false);
-    expect(check(['ham', 'sauce', 'cheese'], romana)).toBe(false);
+    expect(served(['cheese', 'sauce', 'ham'], romana)).toBe(false);
+    expect(served(['ham', 'sauce', 'cheese'], romana)).toBe(false);
   });
   it('rejects missing, extra and wrong toppings', () => {
-    expect(check(['sauce', 'cheese'], romana)).toBe(false);
-    expect(check(['sauce', 'cheese', 'ham', 'ham'], romana)).toBe(false);
-    expect(check(['sauce', 'cheese', 'ham', 'onion'], romana)).toBe(false);
-    expect(check(['sauce', 'cheese', 'onion'], romana)).toBe(false);
-    expect(check([], romana)).toBe(false);
+    expect(served(['sauce', 'cheese'], romana)).toBe(false);
+    expect(served(['sauce', 'cheese', 'ham', 'ham'], romana)).toBe(false);
+    expect(served(['sauce', 'cheese', 'ham', 'onion'], romana)).toBe(false);
+    expect(served(['sauce', 'cheese', 'onion'], romana)).toBe(false);
+    expect(served([], romana)).toBe(false);
   });
   it('does not mutate the order it was given', () => {
     const order: Ingredient[] = ['sauce', 'cheese', 'mushrooms', 'ham', 'olives', 'frankfurter'];
     const copy = [...order];
-    check(order, harlekin);
+    served(order, harlekin);
     expect(order).toEqual(copy);
   });
   it('every pizza passes its own check', () => {
-    for (const p of all) expect(check(layersOf(p), p), p.id).toBe(true);
+    for (const p of all) expect(served(layersOf(p), p), p.id).toBe(true);
   });
 });
 
@@ -111,18 +114,18 @@ describe('rules', () => {
     ]);
   });
 
-  it('fails an oven ingredient added after baking', () => {
+  it('fails an ingredient added in the wrong phase', () => {
     const order: Ingredient[] = ['sauce', 'garlic', 'feferoni', 'olives', 'feferoni', 'rocket'];
     expect(check(order, test, 5)).toBe(true);
     expect(check(order, test, 4)).toBe(false); // the second pepper stayed raw
-    expect(check(order, test, 6)).toBe(true); // an after-baking one may also go in the oven
+    expect(check(order, test, 6)).toBe(false); // the rocket went into the oven
   });
 
   it('counts repeats, and mozzarella on a pizza without it is wrong', () => {
     const order: Ingredient[] = ['sauce', 'garlic', 'feferoni', 'olives', 'feferoni', 'rocket'];
-    expect(check(order, test)).toBe(true);
-    expect(check([...order, 'feferoni'], test)).toBe(false);
-    expect(check(order.filter((k) => k !== 'feferoni'), test)).toBe(false);
-    expect(check(['sauce', 'cheese', ...order.slice(1)], test)).toBe(false);
+    expect(served(order, test)).toBe(true);
+    expect(served([...order, 'feferoni'], test)).toBe(false);
+    expect(served(order.filter((k) => k !== 'feferoni'), test)).toBe(false);
+    expect(served(['sauce', 'cheese', ...order.slice(1)], test)).toBe(false);
   });
 });

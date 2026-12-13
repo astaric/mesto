@@ -1,89 +1,96 @@
 # Pizzeria: implementation plan for the new ingredients
 
-Status (2026-12-13): art agreed for the 11 ingredients, nothing in the game has changed yet. Confirmed by the user: ship 15 ingredients and 6 new pizzas; the gameplay changes below; the feta crumbles. Also confirmed: prosciutto goes on after baking, and ham, mushrooms, olives, frankfurter, onion and tuna get baked looks. No counting for existing ingredients.
+Status (2026-12-13): design finished, **ready to implement**. Nothing in the game or `src/art` has changed yet. The user agreed the scope (15 new ingredients, 6 new pizzas), the gameplay rules and the art; do not reopen them. The last redraws (one olive, onion rings, darker prosciutto) were shown and the user moved on to implementation without asking for changes.
 
-Still open, before implementing:
+## The art
 
-1. ~~Tabasco, basil, parmesan and rosemary~~ reviewed and agreed.
-2. Existing toppings. Agreed: the baked looks of ham, mushrooms, frankfurter and tuna (`OVEN_LOOKS` in the script), and mozzarella as it is. Being reviewed: one whole olive in the centre and loose onion rings (`REDRAWN`, both replace today's drawings), and prosciutto darkening from the pizza's heat after it is added.
-
-## Where the agreed designs are
-
-All drawings are code in [`pizza-art-sample.py`](pizza-art-sample.py). Nothing is in `src/art` yet.
+All drawings are code in [`pizza-art-sample.py`](pizza-art-sample.py).
 
 ```bash
 python3 docs/minigames/pizza-art-sample.py          # every ingredient and menu pizza -> pizza-art-sample.html
-python3 docs/minigames/pizza-art-sample.py feta     # one ingredient, large -> pizza-art-one.html
+python3 docs/minigames/pizza-art-sample.py basil    # one ingredient, large -> pizza-art-one.html
 ```
 
 (Both HTML files are git-ignored. To view them in the browser pane, start the `dev` server and open `/docs/minigames/pizza-art-sample.html`.)
 
-In the script, per ingredient id: the button is `ICONS[id]`, the pizza layer is `LAYERS[id](baked)` (500×500), the shape of one piece is a function of the same name. `AFTER` lists what is added after baking.
+In the script: `ICONS[id]` is the button, `LAYERS[id](baked)` the 500×500 pizza layer of a new ingredient, `AFTER` what is added after baking, `OVEN_LOOKS` + `baked_art(id)` the baked looks of existing toppings, `REDRAWN[id](baked)` the existing toppings with a new drawing. The script also holds unreviewed drafts of other ingredients: **export only the ids listed here**.
 
-| Id | Agreed |
+### New ingredients
+
+| Id | Button | On the pizza | Oven |
+|---|---|---|---|
+| `salami` | stick and cut face | slices | changes |
+| `sour-cream` | cup | one pile, left half | after baking |
+| `ajvar` | jar | one pile, right half | after baking |
+| `pancetta` | as drawn | 7 rashers | changes |
+| `sausage` | two joined halves | as drawn | changes |
+| `garlic` | existing `src/art/garlic.svg` | as drawn | changes |
+| `feferoni` | as drawn | thin wrinkled pepper, one per tap, at most 3 | changes |
+| `rocket` | as drawn | long leaves | after baking |
+| `tomato` | as drawn | 5 slices | changes |
+| `artichoke` | as drawn | 5 quartered hearts | changes |
+| `feta` | three cubes | 7 crumbles | changes |
+| `tabasco` | bottle | long splashes across the whole pizza | after baking |
+| `basil` | sprig of three cupped leaves | 5 of the same leaf | changes |
+| `parmesan` | wedge | even coat of small shavings | melts into extra brown spots |
+| `rosemary` | bunch of sprigs | single needles | changes |
+
+### Existing ingredients
+
+| Id | Change |
 |---|---|
-| `salami` | button: stick and cut face the same width (`salami_icon`) |
-| `sour-cream` | cup button in packaging colours; one smaller pile on the left half, after baking |
-| `ajvar` | jar button; one pile on the right half, after baking |
-| `pancetta` | 7 rashers |
-| `sausage` | button: two identical joined halves (`sausage_icon`) |
-| `garlic` | as first drawn; button is the existing `src/art/garlic.svg` |
-| `feferoni` | thin wrinkled pepper; one per tap, places in `PEPPER_PLACES`, layer from `hot_peppers(baked, taps)` |
-| `rocket` | long leaves, after baking |
-| `tomato` | 5 larger slices |
-| `artichoke` | 5 quartered hearts, light and mostly one colour |
-| `feta` | 7 bigger crumbles, button stays three cubes (crumbles were the last change asked for, not confirmed afterwards) |
-| `tabasco` | bottle button; long splashes across the whole pizza, after baking (confirmed) |
-| `basil` | sprig button of three long, cupped leaves; 5 of the same leaf on the pizza, before baking |
-| `parmesan` | wedge button; an even coat of small shavings, baked into extra brown spots on the cheese |
-| `rosemary` | bunch-of-sprigs button; single needles strewn over the pizza |
-| `sauce` (existing) | new button: bowl with a ladle, `sauce_icon()`, replaces `pizza-ico-sauce.svg` |
+| `sauce` | new button only: bowl with a ladle, `sauce_icon()` |
+| `cheese` | none |
+| `ham`, `mushrooms`, `frankfurter`, `tuna` | gain a baked look (`baked_art`) |
+| `olives` | **replaced** raw and baked: one whole olive in the centre (`REDRAWN`); button unchanged |
+| `onion` | **replaced** raw and baked: loose rings (`REDRAWN`); button unchanged |
+| `prosciutto` | now added after baking; fresh drawing unchanged, plus a darker one (`baked_art`) |
 
-The other ingredients in the script (including tabasco, basil, parmesan and rosemary) are unreviewed first drafts. The user reviews one ingredient at a time, shown large, and says what to change.
+## Art export
 
-## Pizzas this unlocks
+Give the script an export mode that writes to `src/art`, for the ids above only:
 
-The 11 ingredients alone complete only Ogrska and Kmečka. Four more complete four more pizzas and give every one of the 11 a use:
+- `pizza-<id>.svg` and `pizza-ico-<id>.svg` for each new ingredient, and `pizza-ico-sauce.svg`.
+- `pizza-<id>-baked.svg` wherever the oven changes it (new: all marked "changes" or "melts"; existing: ham, mushrooms, frankfurter, tuna, olives, onion).
+- After-baking new ingredients need one layer only: write `LAYERS[id](True)` as `pizza-<id>.svg`.
+- `pizza-olives.svg` and `pizza-onion.svg` are overwritten with `REDRAWN[id](False)`.
+- `pizza-prosciutto-baked.svg`; `pizza-prosciutto.svg` stays.
+- Hot peppers are cumulative textures, `hot_peppers(baked, taps)`: `pizza-feferoni`, `-2`, `-3`, each with `-baked`.
 
-| Extra ingredient | Unlocks |
-|---|---|
-| tabasco | Pikantna (salami, tabasco, mushrooms, feferoni ×3, garlic) |
-| basil | Feta (basil, olives, garlic, artichoke, feta; no mozzarella) |
-| parmesan | Rukola (tomato, mushrooms, rocket, parmesan; no mozzarella) |
-| rosemary | Mediteranska (tomato, artichoke, feta, rosemary) |
+## New pizzas
 
-Review those four first, then ship 15 ingredients and 6 new pizzas. Calzone (folded shape) is left for later.
+| Id | Slovene name | Base | Toppings | Customer |
+|---|---|---|---|---|
+| `hungarian` | Ogrska | sauce, cheese | ham, salami, mushrooms, sour cream, ajvar | 3 |
+| `farmer` | Kmečka | sauce, cheese | pancetta, onion, mushrooms, sausage | 2 |
+| `spicy` | Pikantna | sauce, cheese | salami, tabasco, mushrooms, feferoni ×3, garlic | 3 |
+| `feta` | Feta | sauce | basil, olives, garlic, artichoke, feta | 3 |
+| `rocket` | Rukola | sauce | tomato, mushrooms, rocket, parmesan | 2 |
+| `mediterranean` | Mediteranska | sauce, cheese | tomato, artichoke, feta, rosemary | 2 |
 
-## Gameplay changes
+The eight existing pizzas keep their customer and recipe. Calzone (folded shape) is left for later.
 
-1. **Added after baking** (sour cream, ajvar, rocket, prosciutto, tabasco; so Kraška has a second step).
-   - Before baking, their buttons only go *boing*. After baking, the oven ingredients do.
-   - A pizza with none of them is judged right out of the oven, as today.
-   - A pizza with some waits on the board with a **Serve!** button; the child adds them and taps it. It is judged then.
-2. **One per tap** (feferoni): each tap adds one pepper in a new place, at most 3. Pikantna needs 3; the order picture shows 3.
-3. **Buttons per customer:** 9, as today: sauce, mozzarella, what the order needs, and random others to fill up. They keep a fixed order so a child finds them again.
-4. **Pizzas without mozzarella:** the order picture shows it; tapping mozzarella makes the pizza wrong, as any extra does.
+## Gameplay rules
+
+1. **Added after baking:** sour cream, ajvar, rocket, tabasco, prosciutto.
+   - Before baking their buttons only go *boing*. After baking, the oven ingredients do.
+   - A pizza that needs none of them is judged right out of the oven, as today.
+   - A pizza that needs some waits on the board with a **Serve!** button; the child adds them and taps it. It is judged then. Kraška is one of these (prosciutto).
+2. **One per tap (feferoni):** each tap adds one pepper in a new place, at most 3. Pikantna needs exactly 3, and the order picture shows 3.
+3. **9 buttons per customer:** sauce, mozzarella, what the order needs, random others to fill up, always in the same relative order.
+4. **Pizzas without mozzarella:** the order picture shows it; adding mozzarella makes the pizza wrong, as any extra does.
 5. **Layer limit:** 8 → 10 (Pikantna has 9).
+6. **The olive** is drawn above the other oven toppings whatever the tap order, so it is never covered.
+7. **Prosciutto** lands fresh and pink, then darkens over about a second from the pizza's heat. The order picture shows it dark.
 
-6. **The one olive** sits in the centre, drawn above the other toppings that went into the oven, whatever the tap order, so it is never covered.
-7. **Prosciutto** lands fresh and pink, then darkens over about a second from the pizza's heat.
-
-## Customers
-
-| Customer | Pizzas |
-|---|---|
-| 1 (easy) | Margerita, Romana, Gobova |
-| 2 | Štirje letni časi, Pica s tuno, Hrenovka, Kmečka, Mediteranska, Rukola |
-| 3 | Kraška, Harlekin, Ogrska, Pikantna, Feta |
+Saves and payout do not change.
 
 ## Steps
 
-Each is one commit with build and tests passing.
+Each is one commit with `npm run build` and `npm test` passing.
 
-1. **Art:** the sample script writes the approved drawings to `src/art`: `pizza-<id>.svg`, `pizza-<id>-baked.svg` where the oven changes it (including ham, mushrooms, olives, frankfurter, onion, tuna), `pizza-feferoni-2.svg`, `-3.svg`, `pizza-ico-<id>.svg`, and the new `pizza-ico-sauce.svg`.
-2. **Rules** (`pizzaData.ts`, with tests): ingredients, which go after baking, per-pizza base, repeat limits, which 9 buttons to show, when a pizza is complete.
-3. **Scene** (`PizzaMaker.ts`): button subset, the two phases and Serve!, repeated feferoni, baked textures for every ingredient that has one.
-4. **Pizzas and text:** `TIERS`, names in `en.ts` and `sl.ts`, `pizzeria.md`, `TODO-pizzas.md`.
-5. **Check in the browser:** play each new pizza, one wrong order, and a Slovene and English pass.
-
-Saves and payout do not change.
+1. **Art:** export mode in the script, then run it.
+2. **Rules** (`pizzaData.ts`, with tests): ingredients, which go after baking, which have a baked texture, per-pizza base, repeat limits, which 9 buttons to show, when a pizza is complete. Extend the data test so every texture key, including `-baked`, `-2`, `-3` and icons, is a file in `src/art` (`src/test/art.ts`).
+3. **Scene** (`PizzaMaker.ts`): button subset, the two phases and Serve!, repeated feferoni, baked textures for every ingredient that has one (today only cheese is swapped), olive order, prosciutto darkening.
+4. **Pizzas and text:** `TIERS`, `pizza.<id>` and the Serve! button in `en.ts` and `sl.ts`, `pizzeria.md`, `TODO-pizzas.md` (repo root).
+5. **Check in the browser:** play each new pizza and Kraška, one wrong order, and a Slovene and English pass.

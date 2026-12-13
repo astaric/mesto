@@ -36,7 +36,7 @@ const late = INGREDIENTS.filter(isAfterBake);
 export const TINS: Tin[] = [
   ...oven.map((k, i) => ({ k, x: 129 + (i % 10) * 200 + (i >= 10 ? 100 : 0), y: i < 10 ? 715 : 915, w: 190, h: 180 })),
   ...left.map((k, i) => ({ k, x: 129 + (i % 3) * 200, y: i < 3 ? 1095 : 1240, w: 190, h: 135 })),
-  ...late.map((k, i) => ({ k, x: 1670 + (i % 2) * 220 + (i === 4 ? 110 : 0), y: 1109 + Math.floor(i / 2) * 135, w: 190, h: 128 })),
+  ...late.map((k, i) => ({ k, x: 1670 + (i % 2) * 220, y: 1109 + Math.floor(i / 2) * 135, w: 190, h: 128 })),
 ];
 
 const inside = (b: Box, x: number, y: number): boolean => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2;

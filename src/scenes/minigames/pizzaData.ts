@@ -13,11 +13,11 @@ export type PizzaId = 'margherita' | 'romana' | 'mushroom' | 'fourSeasons' | 'tu
 export interface Pizza { id: PizzaId; base: Ingredient[]; toppings: Ingredient[] }
 
 /** Added to the pizza after it comes out of the oven; everything else goes on before. */
-const AFTER_BAKE: ReadonlySet<Ingredient> = new Set<Ingredient>(['sour-cream', 'ajvar', 'rocket', 'tabasco', 'prosciutto']);
+const AFTER_BAKE: ReadonlySet<Ingredient> = new Set<Ingredient>(['sour-cream', 'ajvar', 'rocket', 'tabasco', 'prosciutto', 'parmesan']);
 /** These have a second drawing, `-baked`. Prosciutto goes on after baking, but the heat of the pizza darkens it. */
 const BAKED_LOOK: ReadonlySet<Ingredient> = new Set<Ingredient>([
   'cheese', 'ham', 'mushrooms', 'olives', 'frankfurter', 'prosciutto', 'onion', 'tuna', 'salami', 'pancetta',
-  'sausage', 'garlic', 'feferoni', 'tomato', 'artichoke', 'feta', 'basil', 'parmesan', 'rosemary', 'pork-neck', 'porcini',
+  'sausage', 'garlic', 'feferoni', 'tomato', 'artichoke', 'feta', 'basil', 'rosemary', 'pork-neck', 'porcini',
   'chicken', 'prawns', 'anchovies',
 ]);
 /** Ingredients where every tap adds one more piece, up to this many (a drawing for each count). */
@@ -120,7 +120,7 @@ export function mistakes(order: Ingredient[], p: Pizza, inOven: number): Mistake
   order.forEach((k, i) => {
     if (want.includes(k) && count(order, k) <= count(want, k) && isAfterBake(k) !== i >= inOven) phase.set(k, { kind: isAfterBake(k) ? 'baked' : 'raw', k });
   });
-  return [...missing, ...extra, ...phase.values(), ...misplacedBase(order, p)];
+  return [...missing, ...extra, ...phase.values(), ...misplacedBase(order, p), ...misplacedParmesan(order, p, inOven)];
 }
 
 /** What delivering a wrong pizza costs, and throwing one in the bin. */
@@ -135,6 +135,14 @@ function misplacedBase(order: Ingredient[], p: Pizza): Mistake[] {
     if (then) return [{ kind: 'order', first, then }];
   }
   return [];
+}
+
+/** Where a pizza has both, the parmesan is shaved over the rocket, so it goes on after it. Only asked once both are
+ *  on after baking: in the oven is a mistake of its own. */
+function misplacedParmesan(order: Ingredient[], p: Pizza, inOven: number): Mistake[] {
+  if (!p.toppings.includes('rocket') || !p.toppings.includes('parmesan')) return [];
+  const parmesan = order.indexOf('parmesan'), rocket = order.indexOf('rocket');
+  return parmesan >= inOven && rocket > parmesan ? [{ kind: 'order', first: 'rocket', then: 'parmesan' }] : [];
 }
 
 export const check = (order: Ingredient[], p: Pizza, inOven: number): boolean => mistakes(order, p, inOven).length === 0;

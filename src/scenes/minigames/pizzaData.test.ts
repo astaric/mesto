@@ -102,7 +102,7 @@ const test: Pizza = { id: 'margherita', base: ['sauce'], toppings: ['olives', 'f
 
 describe('rules', () => {
   it('knows what goes on after baking', () => {
-    expect(INGREDIENTS.filter(isAfterBake).sort()).toEqual(['ajvar', 'prosciutto', 'rocket', 'sour-cream', 'tabasco']);
+    expect(INGREDIENTS.filter(isAfterBake).sort()).toEqual(['ajvar', 'parmesan', 'prosciutto', 'rocket', 'sour-cream', 'tabasco']);
   });
 
   it('names textures by count and look', () => {
@@ -169,6 +169,13 @@ describe('mistakes', () => {
   it('tells which side of the oven each ingredient belongs on, once each', () => {
     expect(mistakes(right, test, 2)).toEqual([{ kind: 'raw', k: 'feferoni' }, { kind: 'raw', k: 'olives' }]);
     expect(mistakes(right, test, 6)).toEqual([{ kind: 'baked', k: 'rocket' }]);
+  });
+
+  it('wants the parmesan on after the rocket', () => {
+    const prawn = all.find((p) => p.id === 'prawn')!;
+    expect(mistakes(['sauce', 'cheese', 'prawns', 'rocket', 'parmesan'], prawn, 3)).toEqual([]);
+    expect(mistakes(['sauce', 'cheese', 'prawns', 'parmesan', 'rocket'], prawn, 3)).toEqual([{ kind: 'order', first: 'rocket', then: 'parmesan' }]);
+    expect(mistakes(['sauce', 'cheese', 'prawns', 'parmesan', 'rocket'], prawn, 4)).toEqual([{ kind: 'baked', k: 'parmesan' }]);
   });
 
   it('shows one pair for a base that went on too late', () => {

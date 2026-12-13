@@ -30,7 +30,7 @@ This file lists the rest, with what is missing for each. (Slovene names below ar
 
 ## Vegetarijanske
 - Vegetarijanska: asparagus, capers, artichokes, mushrooms, olives, corn, pepper
-- Štirje siri: gouda, gorgonzola, parmesan (on top of mozzarella)
+- Štirje siri: gouda, gorgonzola, parmesan (on top of mozzarella; here the parmesan goes on **before** baking, while the game now has it after, as on the rocket pizzas, so the phase has to become the pizza's choice)
 - Pomladna: garlic, basil, fresh tomato, sunflower and pumpkin seeds
 - Lahka: asparagus, capers, olives
 

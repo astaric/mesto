@@ -609,7 +609,7 @@ EXISTING = [
 ]
 
 # Added to the baked pizza, not before the oven.
-AFTER = {'sour-cream', 'ajvar', 'rocket', 'prosciutto', 'tabasco'}
+AFTER = {'sour-cream', 'ajvar', 'rocket', 'prosciutto', 'tabasco', 'parmesan'}
 
 # (id, English, Slovene, menu pizzas that need it, what changes in the oven)
 GROUPS = [
@@ -758,6 +758,7 @@ BURNT_MARKS = {  # in the coordinates of one piece (tabasco: of the whole pizza)
     'sour-cream': _char((-62, -18, 17), (30, -44, 13), (48, 30, 21), (-30, 40, 11), (4, -4, 9), (78, -8, 9)),
     'ajvar': _char((-58, 4, 19), (18, -40, 15), (52, 26, 18), (-20, 48, 10), (6, 10, 8), (68, -24, 9)),
     'rocket': _char((-3, -46, 8), (14, 0, 6), (-16, -22, 5), (-6, 22, 7)),
+    'parmesan': _char((2, -2, 3)),
     'prosciutto': _char((-46, 4, 11), (8, -12, 8), (44, 8, 12), (-8, 16, 5)),
     'tabasco': _char((150, 160, 9), (262, 165, 12), (205, 262, 8), (318, 268, 11), (232, 352, 9), (352, 140, 8), (125, 300, 7)),
 }
@@ -952,7 +953,7 @@ def export():
                 name = 'pizza-feferoni' if taps == 1 else f'pizza-feferoni-{taps}'
                 files[name], files[f'{name}-baked'] = hot_peppers(False, taps), hot_peppers(True, taps)
         elif k in AFTER:
-            files[f'pizza-{k}'] = LAYERS[k](True)  # never seen before the oven
+            files[f'pizza-{k}'] = LAYERS[k](False)  # never seen baked
         else:
             files[f'pizza-{k}'], files[f'pizza-{k}-baked'] = LAYERS[k](False), LAYERS[k](True)
     for k, draw in REDRAWN.items():

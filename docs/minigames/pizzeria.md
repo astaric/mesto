@@ -34,7 +34,7 @@ The guest says what was wrong in a speech bubble with no words, up to 3 mistakes
 
 ## Rules (`pizzaData.ts`)
 
-- Every ingredient can go on at any time. Each must go on in its phase, or the pizza is wrong: oven ingredients before baking (added later they stay raw), shelf ingredients after (baked, they burn).
+- Every ingredient can go on at any time. Each must go on in its phase, or the pizza is wrong: oven ingredients before baking (added later they stay raw), shelf ingredients after (baked, they burn). Parmesan is one of them, and on a pizza with rocket it goes on after the rocket.
 - Every pizza is judged when it reaches the window. An unbaked one cannot be served, a baked one cannot be baked again.
 - Each hot pepper dropped adds one, at most 3.
 - A pizza takes at most 10 pieces (`MAX_LAYERS`). The bin starts it over, baked or not.

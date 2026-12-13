@@ -155,7 +155,7 @@ def blob(d, fill, shine):
 
 
 def sour_cream(b):
-    """One big spoonful, added after baking, so it looks the same whatever b is."""
+    """One spoonful on the left half, added after baking, so it looks the same whatever b is."""
     d = ('M-92 14 C-108 -30 -66 -56 -40 -58 C-30 -90 22 -96 40 -66 C80 -70 108 -34 88 -6 C112 30 76 66 40 58 '
          'C20 88 -34 86 -50 62 C-88 66 -110 40 -92 14Z')
     swirl = 'M-52 14 C-56 -30 6 -56 40 -26 C62 -4 44 34 10 34 C-18 34 -30 4 -8 -10 C4 -18 20 -10 16 2'
@@ -456,7 +456,7 @@ LAYERS = {
     'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 9, 13, 150),
     'pork-neck': pieces(pork_neck, 9, 14, 155), 'chicken': pieces(chicken, 11, 15, 160),
     'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
-    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(250, 250, sour_cream(b))), 'parmesan': pieces(parmesan, 17, 19, 170),
+    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': pieces(parmesan, 17, 19, 170),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 11, 22, 160),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': pieces(feferoni, 8, 25, 150),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 11, 27, 155), 'tomato': pieces(tomato, 9, 28, 155),
@@ -484,7 +484,7 @@ AFTER = {'sour-cream'}
 GROUPS = [
     ('Unlock the most pizzas', 'a', [
         ('salami', 'Salami', 'Salama', 'Ogrska, Špica, Dr\'gačna, Pivska, Gozdarska, Pikantna, Kurišče', 'darker, crisp spots'),
-        ('sour-cream', 'Sour cream', 'Kisla smetana', 'Ogrska, Špica, Sv. Ana, Calzone', 'not baked: one big pile added after the oven'),
+        ('sour-cream', 'Sour cream', 'Kisla smetana', 'Ogrska, Špica, Sv. Ana, Calzone', 'not baked: one pile on one half, added after the oven'),
         ('ajvar', 'Ajvar', 'Ajvar', 'Ogrska, Špica, Žerjavica', 'deeper red'),
         ('pancetta', 'Pancetta', 'Panceta', 'Kmečka, Pivska', 'turns into crispy bacon'),
         ('sausage', 'Sausage', 'Klobasa', 'Kmečka', 'browned'),

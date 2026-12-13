@@ -1,6 +1,9 @@
 # Pizzeria: implementation plan for the new ingredients
 
-Status (2026-12-13): art agreed, nothing in the game has changed yet. The plan below, including the four extra ingredients, is **not yet approved**: confirm with the user before implementing.
+Status (2026-12-13): art agreed for the 11 ingredients, nothing in the game has changed yet. Confirmed by the user: ship 15 ingredients and 6 new pizzas; the gameplay changes below; the feta crumbles. Still open, before implementing:
+
+1. Whether the new rules should also apply to the ingredients already in the game (under discussion).
+2. Tabasco, basil, parmesan and rosemary: review one at a time.
 
 ## Where the agreed designs are
 
@@ -43,7 +46,7 @@ The 11 ingredients alone complete only Ogrska and Kmečka. Four more complete fo
 | parmesan | Rukola (tomato, mushrooms, rocket, parmesan; no mozzarella) |
 | rosemary | Mediteranska (tomato, artichoke, feta, rosemary) |
 
-Proposed: review those four first, then ship 15 ingredients and 6 new pizzas. Calzone (folded shape) is left for later.
+Review those four first, then ship 15 ingredients and 6 new pizzas. Calzone (folded shape) is left for later.
 
 ## Gameplay changes
 

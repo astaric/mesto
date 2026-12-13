@@ -127,12 +127,19 @@ def anchovy(b):
             + path('M-34 7 l8 -4 M-12 2 l9 1 M14 8 l8 -4', w=3, stroke=c(b, '#f2c4c0', '#dca58e')))
 
 
+def anchovy_whole(b):
+    """The whole little fish, for the button (on the pizza it is the fillet)."""
+    d = 'M-48 4 C-30 -18 6 -16 28 -4 C36 -12 46 -16 50 -16 C46 -6 46 8 52 16 C40 14 32 10 26 6 C4 18 -28 20 -48 4Z'
+    return (path(d, c(b, '#8d98a8', '#7a6658'), 5) + path('M-38 2 C-18 -6 6 -4 26 1', w=4, stroke=c(b, '#dfe6ee', '#cda983'))
+            + circ(-34, 0, 3.5, INK, 0, 'none'))
+
+
 def prawn(b):
-    fill = c(b, '#b9b4bd', '#ff8a5c')
-    body = 'M22 -26 C-18 -40 -40 -8 -28 16 C-18 36 12 36 24 22 C16 16 10 18 2 18 C-10 16 -14 4 -8 -6 C0 -16 12 -12 22 -8Z'
-    return (path(body, fill, 5) + path('M22 -26 l20 -6 l-8 14 l10 12 l-22 -2Z', c(b, '#9d97a4', '#e8603a'), 5)
-            + path('M-26 -8 l18 6 M-30 10 l20 -4 M-14 29 l10 -14', w=4, stroke=c(b, '#7f7988', '#fff0e0'))
-            + circ(12, -22, 3.5, INK, 0, 'none'))
+    """A peeled tail: thick where the head was, curled and tapering into the fan."""
+    body = 'M30 6 C28 34 -4 44 -24 30 C-44 14 -42 -22 -18 -34 C-4 -41 10 -37 18 -28 L10 -16 C2 -23 -10 -20 -15 -10 C-20 2 -10 14 2 12 C8 11 10 6 10 2 C16 -4 28 -2 30 6Z'
+    fan = 'M10 -24 C18 -40 32 -42 42 -36 L30 -26 L44 -16 C34 -6 20 -10 10 -18Z'
+    return (path(body, c(b, '#b9b4bd', '#ff8a5c'), 5) + path(fan, c(b, '#9d97a4', '#e8603a'), 5)
+            + path('M14 33 L5 12 M-13 36 L-9 11 M-35 17 L-16 3 M-37 -10 L-15 -10 M-22 -31 L-7 -19', w=4, stroke=c(b, '#7f7988', '#fff0e0')))
 
 
 def mussel(b):
@@ -503,7 +510,7 @@ ICONS = {
     'chicken': svg(200, path('M70 40 C118 12 184 62 168 112 C154 150 112 132 92 140 C50 156 22 118 32 90 C40 66 52 50 70 40Z', '#e9ab5c', 7)
                    + path('M92 138 L62 162', w=30, stroke=INK) + path('M92 138 L62 162', w=16, stroke='#fff6e6')
                    + circ(50, 160, 15, '#fff6e6') + circ(64, 176, 15, '#fff6e6') + path('M74 62 q30 -16 60 6', w=9, stroke='#fbd193')),
-    'anchovies': pile(anchovy, [(100, 62, -14), (100, 104, -8), (100, 146, -12)], 1.4),
+    'anchovies': pile(anchovy_whole, [(100, 62, -8), (98, 104, 6), (102, 146, -4)], 1.55),
     'prawns': big(prawn, 2.4, 0, -4, 0),
     'seafood': svg(200, at(70, 74, prawn(False), -10, 1.6) + at(138, 92, mussel(False), 30, 1.5) + at(84, 140, ring(False), 0, 1.7)),
     'egg': svg(200, path('M100 22 C142 22 168 86 168 120 C168 160 138 180 100 180 C62 180 32 160 32 120 C32 86 58 22 100 22Z', '#f3d2a8', 7)

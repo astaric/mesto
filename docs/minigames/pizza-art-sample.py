@@ -182,10 +182,18 @@ def gorgonzola(b):
     return path(d, c(b, '#f6f2df', '#f3dca0'), 5) + mould
 
 
-def feta(b):
+def feta_cube(b):
     cube = path('M-22 -14 L4 -24 L24 -12 L24 16 L-2 26 L-22 14Z', '#ffffff', 5) + path('M-22 -14 L-2 -2 L24 -12 M-2 -2 L-2 26', w=4)
-    toast = path('M-18 -13 L4 -20 L20 -11 L-2 -5Z', '#d9973f', 0, 'none') if b else ''
-    return cube + toast + circ(12, 6, 2.5, '#d5d9cf', 0, 'none') + circ(-12, 8, 2.5, '#d5d9cf', 0, 'none')
+    return cube + circ(12, 6, 2.5, '#d5d9cf', 0, 'none') + circ(-12, 8, 2.5, '#d5d9cf', 0, 'none')
+
+
+def feta(b):
+    """A big uneven crumble, so it does not pass for a piece of mozzarella."""
+    d = 'M-34 -8 L-22 -26 L-4 -22 L10 -32 L30 -18 L28 -4 L38 10 L20 28 L4 22 L-16 30 L-32 16 L-26 4Z'
+    facets = path('M-22 -26 L-10 -6 L10 -10 L28 -4 M-10 -6 L-14 14 L4 22', w=3.5, stroke='#d3d6c8')
+    toast = path('M-20 -23 L-4 -20 L10 -29 L26 -17 L8 -12 L-10 -9Z M30 8 L20 24 L10 20Z', '#d9973f', 0, 'none') if b else ''
+    holes = ''.join(circ(x, y, r, '#d3d6c8', 0, 'none') for x, y, r in [(14, 6, 4), (-20, 10, 3), (2, 8, 2.5)])
+    return path(d, '#ffffff', 0, 'none') + toast + facets + holes + path(d, w=5)
 
 
 def nacho(b):
@@ -426,7 +434,7 @@ ICONS = {
                  + path('M128 44 C160 56 180 86 180 112 L180 148', w=14, stroke='#d9342b') + circ(70, 148, 10, '#e0a019', 4) + circ(124, 138, 7, '#e0a019', 4) + circ(112, 92, 9, '#e0a019', 4)),
     'gorgonzola': svg(200, path('M22 136 L132 42 L178 100 L178 146 L22 166Z', '#f6f2df', 7) + path('M22 136 L178 100', w=6)
                       + ''.join(oval(x, y, rx, ry, '#5f8f9a', 0, 'none', a) for x, y, rx, ry, a in [(80, 140, 11, 6, 20), (124, 130, 8, 11, 30), (158, 124, 7, 5, 0), (112, 82, 10, 6, -40), (132, 100, 6, 9, 20), (52, 152, 7, 4, 0)])),
-    'feta': pile(feta, [(68, 128, 0), (134, 128, 8), (100, 72, -6)], 1.6),
+    'feta': pile(feta_cube, [(68, 128, 0), (134, 128, 8), (100, 72, -6)], 1.6),
     'nacho-cheese': svg(200, path('M24 164 L100 30 L178 164Z', '#f6bd45', 7) + path('M62 98 C80 70 100 108 118 88 C130 76 146 110 140 118 C130 122 130 100 120 112 C116 124 130 148 114 150 C100 148 112 120 98 116 C84 112 90 140 76 136 C66 130 76 112 62 98Z', '#ff8c14', 6)
                         + ''.join(circ(x, y, 4, '#b9781c', 0, 'none') for x, y in [(56, 148), (148, 150), (96, 58)])),
     'garlic': (ART / 'garlic.svg').read_text(),
@@ -482,7 +490,7 @@ LAYERS = {
     'pork-neck': pieces(pork_neck, 9, 14, 155), 'chicken': pieces(chicken, 11, 15, 160),
     'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
     'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': pieces(parmesan, 17, 19, 170),
-    'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 11, 22, 160),
+    'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
     'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),

@@ -107,6 +107,11 @@ export const en = {
   'ingredient.basil': 'basil',
   'ingredient.parmesan': 'parmesan',
   'ingredient.rosemary': 'rosemary',
+  'ingredient.porkNeck': 'pork neck',
+  'ingredient.porcini': 'porcini',
+  'ingredient.chicken': 'chicken',
+  'ingredient.prawns': 'prawns',
+  'ingredient.anchovies': 'anchovies',
   'pizza.afterOven': 'after the oven',
   'pizza.margherita': 'Margherita',
   'pizza.romana': 'Romana',
@@ -122,6 +127,11 @@ export const en = {
   'pizza.feta': 'Feta',
   'pizza.rocket': 'Rocket',
   'pizza.mediterranean': 'Mediterranean',
+  'pizza.beer': 'Brewer\'s',
+  'pizza.ribnica': 'Ribnica',
+  'pizza.stAnne': 'St Anne',
+  'pizza.prawn': 'Prawn',
+  'pizza.sailor': 'Sailor',
 
   // Forest run
   'forest.hint': '👆 Tap an enemy to shoot\n◀ ▶ bottom left: move',

@@ -4,11 +4,11 @@
 export const INGREDIENTS = [
   'sauce', 'cheese', 'ham', 'mushrooms', 'olives', 'frankfurter', 'prosciutto', 'onion', 'tuna',
   'salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'feferoni', 'rocket', 'tomato',
-  'artichoke', 'feta', 'tabasco', 'basil', 'parmesan', 'rosemary',
+  'artichoke', 'feta', 'tabasco', 'basil', 'parmesan', 'rosemary', 'pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies',
 ] as const;
 export type Ingredient = typeof INGREDIENTS[number];
 export type PizzaId = 'margherita' | 'romana' | 'mushroom' | 'fourSeasons' | 'tuna' | 'frankfurter' | 'karst' | 'harlekin'
-  | 'hungarian' | 'farmer' | 'spicy' | 'feta' | 'rocket' | 'mediterranean';
+  | 'hungarian' | 'farmer' | 'spicy' | 'feta' | 'rocket' | 'mediterranean' | 'beer' | 'ribnica' | 'stAnne' | 'prawn' | 'sailor';
 
 export interface Pizza { id: PizzaId; base: Ingredient[]; toppings: Ingredient[] }
 
@@ -17,7 +17,8 @@ const AFTER_BAKE: ReadonlySet<Ingredient> = new Set<Ingredient>(['sour-cream', '
 /** These have a second drawing, `-baked`. Prosciutto goes on after baking, but the heat of the pizza darkens it. */
 const BAKED_LOOK: ReadonlySet<Ingredient> = new Set<Ingredient>([
   'cheese', 'ham', 'mushrooms', 'olives', 'frankfurter', 'prosciutto', 'onion', 'tuna', 'salami', 'pancetta',
-  'sausage', 'garlic', 'feferoni', 'tomato', 'artichoke', 'feta', 'basil', 'parmesan', 'rosemary',
+  'sausage', 'garlic', 'feferoni', 'tomato', 'artichoke', 'feta', 'basil', 'parmesan', 'rosemary', 'pork-neck', 'porcini',
+  'chicken', 'prawns', 'anchovies',
 ]);
 /** Ingredients where every tap adds one more piece, up to this many (a drawing for each count). */
 const PIECES: Partial<Record<Ingredient, number>> = { feferoni: 3 };
@@ -51,17 +52,23 @@ const BASE: Ingredient[] = ['sauce', 'cheese'];
 const pizza = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: BASE, toppings });
 /** Without mozzarella: adding it makes the pizza wrong. */
 const sauceOnly = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: ['sauce'], toppings });
+/** Without tomato sauce. */
+const cheeseOnly = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: ['cheese'], toppings });
 
 /** Easy -> hard: the customers take turns through the tiers, the first from tier 0, the fourth from tier 0 again. */
 export const TIERS: Pizza[][] = [
   [pizza('margherita'), pizza('romana', 'ham'), pizza('mushroom', 'mushrooms')],
   [pizza('fourSeasons', 'ham', 'mushrooms'), pizza('tuna', 'tuna', 'onion'), pizza('frankfurter', 'frankfurter', 'mushrooms', 'olives'),
     pizza('farmer', 'pancetta', 'onion', 'mushrooms', 'sausage'), sauceOnly('rocket', 'tomato', 'mushrooms', 'rocket', 'parmesan'),
-    pizza('mediterranean', 'tomato', 'artichoke', 'feta', 'rosemary')],
+    pizza('mediterranean', 'tomato', 'artichoke', 'feta', 'rosemary'),
+    pizza('sailor', 'anchovies', 'garlic'), pizza('prawn', 'prawns', 'rocket', 'parmesan'),
+    pizza('ribnica', 'pork-neck', 'tomato', 'porcini', 'basil')],
   [pizza('karst', 'mushrooms', 'olives', 'prosciutto'), pizza('harlekin', 'ham', 'mushrooms', 'frankfurter', 'olives'),
     pizza('hungarian', 'ham', 'salami', 'mushrooms', 'sour-cream', 'ajvar'),
     pizza('spicy', 'salami', 'tabasco', 'mushrooms', 'feferoni', 'feferoni', 'feferoni', 'garlic'),
-    sauceOnly('feta', 'basil', 'olives', 'garlic', 'artichoke', 'feta')],
+    sauceOnly('feta', 'basil', 'olives', 'garlic', 'artichoke', 'feta'),
+    cheeseOnly('beer', 'pancetta', 'pork-neck', 'prosciutto', 'salami'),
+    pizza('stAnne', 'chicken', 'rocket', 'sour-cream', 'parmesan')],
 ];
 
 /** The ingredients the customer's picture shows, bottom to top. A repeated one is listed once per tap. */
@@ -71,8 +78,9 @@ export const layersOf = (p: Pizza): Ingredient[] => [...p.base, ...p.toppings].s
 export const priceOf = (p: Pizza): number => 7 + Math.ceil((p.base.length + p.toppings.length) / 2);
 
 /** The translation key of an ingredient's name (keys cannot have hyphens). */
-export const ingredientName = (k: Ingredient): `ingredient.${Exclude<Ingredient, 'sour-cream'> | 'sourCream'}` =>
-  `ingredient.${k === 'sour-cream' ? 'sourCream' : k}`;
+type CamelCase<S extends string> = S extends `${infer A}-${infer B}` ? `${A}${Capitalize<CamelCase<B>>}` : S;
+export const ingredientName = (k: Ingredient): `ingredient.${CamelCase<Ingredient>}` =>
+  `ingredient.${k.replace(/-(.)/g, (_, c: string) => c.toUpperCase()) as CamelCase<Ingredient>}`;
 
 /** What the order ticket lists: each ingredient of the pizza once, with how many pieces of it. */
 export function ingredientList(p: Pizza): { k: Ingredient; n: number }[] {

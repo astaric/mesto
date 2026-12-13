@@ -105,7 +105,7 @@ export class PizzaMaker extends StageScene {
     counter.fillStyle(0xbcc3c9).fillRect(0, COUNTER_Y, W, 946);
     counter.fillStyle(0x8d959c).fillRect(0, COUNTER_Y, W, 16);
     counter.fillStyle(0xeee8e0).lineStyle(8, 0xcfc6ba);
-    counter.fillRoundedRect(250, 1025, 1270, 540, 30).strokeRoundedRect(250, 1025, 1270, 540, 30);
+    counter.fillRoundedRect(660, 1025, 730, 540, 30).strokeRoundedRect(660, 1025, 730, 540, 30);
     const sx = SHELF.x - SHELF.w / 2, sy = SHELF.y - SHELF.h / 2;
     counter.fillStyle(0xc98a4b).lineStyle(10, 0xa0693a);
     counter.fillRoundedRect(sx, sy, SHELF.w, SHELF.h, 26).strokeRoundedRect(sx, sy, SHELF.w, SHELF.h, 26);

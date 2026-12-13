@@ -902,7 +902,8 @@ def one(k):
 # --- export: the agreed art, written to src/art --------------------------------------------
 
 NEW_IDS = ['salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'feferoni', 'rocket', 'tomato', 'artichoke',
-           'feta', 'tabasco', 'basil', 'parmesan', 'rosemary']
+           'feta', 'tabasco', 'basil', 'parmesan', 'rosemary',
+           'pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies']
 
 
 def export():

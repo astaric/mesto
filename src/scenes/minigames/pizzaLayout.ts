@@ -22,13 +22,17 @@ const DROP_RADIUS = 330;
 /** How far from its middle the pizza can be picked up. */
 const GRAB_RADIUS = 260;
 
-const oven = INGREDIENTS.filter((k) => !isAfterBake(k));
+/** The oven things that do not fit above the board: they stand on the left, over the bin. */
+const LEFT: ReadonlySet<Ingredient> = new Set<Ingredient>(['pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies']);
+const oven = INGREDIENTS.filter((k) => !isAfterBake(k) && !LEFT.has(k));
+const left = INGREDIENTS.filter((k) => LEFT.has(k));
 const late = INGREDIENTS.filter(isAfterBake);
 
 /** One tin for every ingredient, always in the same place (`x`, `y` is the middle): oven things in two rows above
- *  the board, the others on the shelf. */
+ *  the board and a block left of it, the others on the shelf. */
 export const TINS: Tin[] = [
   ...oven.map((k, i) => ({ k, x: 129 + (i % 10) * 200 + (i >= 10 ? 100 : 0), y: i < 10 ? 715 : 915, w: 190, h: 180 })),
+  ...left.map((k, i) => ({ k, x: 129 + (i % 3) * 200, y: i < 3 ? 1095 : 1240, w: 190, h: 135 })),
   ...late.map((k, i) => ({ k, x: 1670 + (i % 2) * 220 + (i === 4 ? 110 : 0), y: 1109 + Math.floor(i / 2) * 135, w: 190, h: 128 })),
 ];
 

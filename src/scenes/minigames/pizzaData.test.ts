@@ -115,6 +115,13 @@ describe('rules', () => {
     expect(stackRank('olives')).toBeGreaterThan(stackRank('tuna'));
   });
 
+  it('needs no tomato sauce on a pizza without it', () => {
+    const beer = all.find((p) => p.id === 'beer')!;
+    expect(beer.base).toEqual(['cheese']);
+    expect(mistakes(layersOf(beer), beer, 4)).toEqual([]);
+    expect(mistakes(['sauce', ...layersOf(beer)], beer, 5)).toEqual([{ kind: 'extra', k: 'sauce' }]);
+  });
+
   it('lists each ingredient once, with its count', () => {
     expect(ingredientList(test)).toEqual([
       { k: 'sauce', n: 1 }, { k: 'feferoni', n: 2 }, { k: 'garlic', n: 1 }, { k: 'olives', n: 1 }, { k: 'rocket', n: 1 },

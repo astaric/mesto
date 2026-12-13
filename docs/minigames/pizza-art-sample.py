@@ -353,9 +353,17 @@ def bowl(sauce, extra):
             + extra + path('M46 122 C52 146 66 158 82 162', w=8, stroke='#bfe4f7'))
 
 
+def salami_icon():
+    """A stick running up to the right with its cut face in front: the face is exactly as wide as the stick."""
+    r, length = 46, 80
+    stick = (path(f'M0 {-r} L{length} {-r} A{r} {r} 0 0 1 {length} {r} L0 {r}Z', '#a83232', 7)
+             + path(f'M52 {-r + 16} l0 {2 * r - 32} M82 {-r + 16} l0 {2 * r - 32}', w=5, stroke='#f7e2cf'))
+    fat = ''.join(circ(x * r / 32, y * r / 32, 6.5, '#ffe9d6', 0, 'none') for x, y in [(-13, -8), (9, -15), (15, 9), (-6, 14), (0, -2), (-18, 6)])
+    return svg(200, at(72, 128, stick + circ(0, 0, r, '#c23b3b', 7) + fat, -45))
+
+
 ICONS = {
-    'salami': svg(200, path('M28 140 L112 56 C140 30 182 74 156 100 L74 182Z', '#a83232', 7) + at(62, 150, salami(False), 0, 1.45)
-                  + path('M118 70 l26 26 M100 90 l26 26', w=5, stroke='#f7e2cf')),
+    'salami': salami_icon(),
     'sausage': svg(200, path('M46 62 C20 130 96 190 160 142 C172 132 184 140 176 154 C120 214 -6 178 20 62 C24 46 50 46 46 62Z', '#a9543a', 7)
                    + path('M34 74 C24 130 80 176 140 154', w=7, stroke='#d98a68') + path('M33 50 l-4 -18 M168 147 l16 -10', w=7) + at(130, 68, sausage(False), 0, 1.45)),
     'pancetta': big(pancetta, 1.75, -20),

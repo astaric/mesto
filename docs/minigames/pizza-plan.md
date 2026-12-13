@@ -1,6 +1,6 @@
 # Pizzeria: implementation plan for the new ingredients
 
-Status (2026-12-13): design finished, **ready to implement**. Nothing in the game or `src/art` has changed yet. The user agreed the scope (15 new ingredients, 6 new pizzas), the gameplay rules and the art; do not reopen them. The last redraws (one olive, onion rings, darker prosciutto) were shown and the user moved on to implementation without asking for changes.
+Status (2026-12-13): **implemented** (all five steps). The rules as built are in [`pizzeria.md`](pizzeria.md); this file stays as the record of what was agreed.
 
 ## The art
 

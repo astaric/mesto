@@ -1,8 +1,8 @@
 // Batting in baseball. No Phaser in here.
 
 export type Swing = 'homerun' | 'hit' | 'strike';
-export const PERFECT_MS = 70;
-export const GOOD_MS = 180;
+export const PERFECT_MS = 90;
+export const GOOD_MS = 250;
 
 /** A swing `offset` ms before (negative) or after the ball is over the plate. */
 export function judgeSwing(offset: number): Swing {

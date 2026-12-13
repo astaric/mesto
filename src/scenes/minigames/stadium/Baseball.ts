@@ -7,19 +7,23 @@ import { INK } from '../../../core/theme';
 import { counter, hudTitle, type Counter } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { shout } from './sport';
-import { advance, judgeSwing, pitchMs, type Bases, type Swing } from './baseballLogic';
+import { GOOD_MS, advance, judgeSwing, pitchMs, type Bases, type Swing } from './baseballLogic';
 
 const RUNS = 5;
 const MOUND = { x: W / 2, y: 700 };
 const PLATE = { x: W / 2, y: 1300 };
-const BATTER_X = PLATE.x - 240;
+const BATTER = { x: PLATE.x - 270, y: PLATE.y + 170 };
+const HANDS = { x: BATTER.x + 60, y: BATTER.y - 240 }; // where baseball-batter.svg holds the bat
+const REST = -30; // the bat over the shoulder
+const RING = { wait: 0xffd23f, now: 0x3ee05a };
 const DIAMOND = { x: 1730, y: 560, r: 170 };
 
 /** Batting: tap when the pitch is in the ring over the plate. Runners go round the bases; five runs win. */
 export class Baseball extends StageScene {
   private goal!: Counter;
   private ball!: Phaser.GameObjects.Image;
-  private bat!: Phaser.GameObjects.Container;
+  private bat!: Phaser.GameObjects.Graphics;
+  private ring!: Phaser.GameObjects.Arc;
   private pitcher!: Phaser.GameObjects.Image;
   private runners: Phaser.GameObjects.Arc[] = [];
   private bases: Bases = [false, false, false];
@@ -36,11 +40,14 @@ export class Baseball extends StageScene {
     this.bases = [false, false, false]; this.flying = false; this.swung = false; this.done = false; this.misses = 0;
     this.backdrop(0xbfe3ff);
     this.drawField();
-    this.pitcher = this.add.image(MOUND.x, MOUND.y + 40, 'hooper-blue').setOrigin(0.5, 1).setScale(0.6).setDepth(1);
-    this.add.image(BATTER_X, PLATE.y + 160, 'hooper-red').setOrigin(0.5, 1).setDepth(3);
-    const wood = this.add.rectangle(0, -150, 56, 300, 0xc99358).setStrokeStyle(8, INK);
-    const knob = this.add.circle(0, 0, 36, 0x7a4a1e).setStrokeStyle(8, INK);
-    this.bat = this.add.container(BATTER_X + 110, PLATE.y - 120, [wood, knob]).setAngle(-30).setDepth(4);
+    this.pitcher = this.add.image(MOUND.x, MOUND.y + 40, 'baseball-pitcher').setOrigin(0.5, 1).setScale(0.7).setDepth(1);
+    this.add.image(BATTER.x, BATTER.y, 'baseball-batter').setOrigin(0.5, 1).setDepth(3);
+    this.ring = this.add.circle(PLATE.x, PLATE.y, 90).setStrokeStyle(14, RING.wait);
+    // drawn pointing up from the hands; behind the batter until it swings
+    this.bat = this.add.graphics({ x: HANDS.x, y: HANDS.y }).setAngle(REST).setDepth(2);
+    const wood = [[-14, 30], [14, 30], [16, -90], [34, -230], [28, -270], [-28, -270], [-34, -230], [-16, -90]].map(([x, y]) => new Phaser.Math.Vector2(x, y));
+    this.bat.fillStyle(0xd9a86a).fillPoints(wood, true).lineStyle(8, INK).strokePoints(wood, true);
+    this.bat.fillStyle(0x7a4a1e).fillCircle(0, 36, 22).strokeCircle(0, 36, 22);
     this.ball = this.add.image(MOUND.x, MOUND.y, 'baseball').setDepth(5).setVisible(false);
     this.goal = counter(this, RUNS);
     hudTitle(this, t('baseball.title'), { fade: true });
@@ -51,9 +58,14 @@ export class Baseball extends StageScene {
   private drawField(): void {
     const g = this.add.graphics();
     g.fillStyle(0x4fbf6a).fillRect(0, 560, W, H - 560);
+    // the crowd behind the outfield fence, and the foul lines from the plate
+    g.fillStyle(0x8b8fa3).fillRect(0, 400, W, 110);
+    const faces = [0xffd9b0, 0xe8453c, 0x3fa7ff, 0xffd23f, 0xc9a7ff];
+    for (let i = 0; i < 44; i++) g.fillStyle(faces[(i * 3) % faces.length]).fillCircle(30 + i * 47, i % 2 ? 440 : 478, 22);
+    g.fillStyle(0x2f8f5b).fillRect(0, 500, W, 70).lineStyle(8, INK).strokeRect(-10, 500, W + 20, 70);
+    g.lineStyle(10, 0xffffff, 0.8).lineBetween(PLATE.x, PLATE.y + 110, 0, 620).lineBetween(PLATE.x, PLATE.y + 110, W, 620);
     g.fillStyle(0xd99a55).fillEllipse(MOUND.x, MOUND.y + 30, 360, 110).fillEllipse(PLATE.x, PLATE.y + 80, 900, 360);
     g.fillStyle(0xffffff).fillRect(PLATE.x - 70, PLATE.y + 80, 140, 60);
-    g.lineStyle(12, 0xffd23f).strokeCircle(PLATE.x, PLATE.y, 90);
     // the small map of the bases
     const { x, y, r } = DIAMOND;
     const corners = [[x, y + r], [x + r, y], [x, y - r], [x - r, y]];
@@ -76,6 +88,8 @@ export class Baseball extends StageScene {
 
   private place(): void {
     const k = this.t;
+    // the ring turns green while a swing would hit
+    this.ring.setStrokeStyle(14, Math.abs(k - 1) * this.time0 <= GOOD_MS ? RING.now : RING.wait);
     this.ball.setPosition(MOUND.x, Phaser.Math.Linear(MOUND.y - 100, PLATE.y, k)).setScale(0.2 + 0.45 * k).setAngle(k * 720);
   }
 
@@ -90,7 +104,8 @@ export class Baseball extends StageScene {
   private swing(): void {
     if (!this.flying || this.swung) return;
     this.swung = true;
-    this.tweens.add({ targets: this.bat, angle: { from: -30, to: 110 }, duration: 130, hold: 250, yoyo: true });
+    this.bat.setDepth(4);
+    this.tweens.add({ targets: this.bat, angle: { from: REST, to: 100 }, duration: 110, hold: 250, yoyo: true, onComplete: () => this.bat.setDepth(2) });
     const swing = judgeSwing((this.t - 1) * this.time0);
     // a swing and a miss: the ball flies on
     if (swing !== 'strike') this.result(swing);
@@ -98,6 +113,7 @@ export class Baseball extends StageScene {
 
   private result(swing: Swing): void {
     this.flying = false;
+    this.ring.setStrokeStyle(14, RING.wait);
     if (swing === 'strike') {
       this.misses++;
       sfx.boing();

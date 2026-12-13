@@ -219,9 +219,12 @@ def chilli(b):
 
 
 def rocket(b):
-    d = ('M0 44 C-4 30 -8 22 -24 24 C-20 12 -12 10 -10 4 C-22 2 -30 -8 -32 -18 C-18 -16 -10 -12 -6 -14 C-12 -26 -8 -40 2 -48 '
-         'C12 -36 14 -24 8 -14 C16 -18 24 -18 34 -22 C32 -8 22 0 10 4 C14 10 22 10 26 20 C12 22 6 28 0 44Z')
-    return path(d, c(b, '#4fae45', '#4d7a2c'), 5) + path('M0 36 L2 -34 M1 4 L-18 -10 M1 12 L20 -10', w=3.5, stroke=c(b, '#bfe89a', '#98b46a'))
+    """A long, narrow, deeply lobed leaf. Added fresh after baking, so it never changes."""
+    d = ('M0 -68 C12 -58 16 -44 10 -34 C20 -38 27 -32 28 -24 C20 -18 12 -18 8 -12 C18 -14 26 -6 26 4 C16 6 8 4 6 10 '
+         'C14 12 18 20 16 28 C10 26 5 28 3 34 L3 52 L-3 52 L-3 36 C-6 30 -12 30 -18 32 C-18 22 -12 18 -5 16 '
+         'C-10 8 -18 10 -26 8 C-24 -2 -16 -8 -7 -8 C-12 -16 -22 -16 -28 -22 C-26 -32 -18 -36 -9 -32 C-16 -44 -12 -58 0 -68Z')
+    veins = path('M0 46 L0 -52 M0 -6 L15 -18 M0 -14 L-16 -24 M0 14 L14 4 M0 12 L-15 4', w=3, stroke='#bfe89a')
+    return path(d, '#4fae45', 5) + veins
 
 
 def tomato(b):
@@ -428,7 +431,7 @@ ICONS = {
     'chilli': svg(200, path('M56 62 C88 36 122 60 130 98 C138 134 158 150 180 148 C158 188 104 180 84 140 C72 114 46 96 56 62Z', '#e02b20', 7)
                   + path('M58 64 C40 56 36 40 40 24', w=12, stroke=INK) + path('M58 64 C40 56 36 40 40 24', w=5, stroke='#4f9a2c')
                   + path('M46 68 C54 48 74 46 90 56 C78 64 62 62 46 68Z', '#4f9a2c', 5) + path('M88 82 q18 18 22 50', w=9, stroke='#ff7a66')),
-    'rocket': pile(rocket, [(66, 104, -28), (134, 104, 28), (100, 94, 0)], 1.6),
+    'rocket': pile(rocket, [(66, 108, -32), (134, 108, 32), (100, 98, 0)], 1.3),
     'tomato': svg(200, circ(100, 114, 66, '#ee3b30', 7) + path('M100 56 l-22 -16 l18 3 l4 -20 l6 20 l20 -5 l-16 16 l12 8 l-22 -4Z', '#3f9a3a', 5)
                   + path('M54 104 q6 -26 30 -34', w=10, stroke='#ff9a8c') + path('M70 160 q30 14 60 0', w=7, stroke='#c22a22')),
     'artichoke': svg(200, path('M90 152 L88 182 L112 182 L110 152Z', '#8da944', 6)
@@ -478,7 +481,7 @@ LAYERS = {
     'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': pieces(parmesan, 17, 19, 170),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 11, 22, 160),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
-    'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 11, 27, 155), 'tomato': pieces(tomato, 9, 28, 155),
+    'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 9, 28, 155),
     'artichoke': pieces(artichoke, 9, 29, 155), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
@@ -505,7 +508,7 @@ EXISTING = [
 ]
 
 # Added to the baked pizza, not before the oven.
-AFTER = {'sour-cream', 'ajvar'}
+AFTER = {'sour-cream', 'ajvar', 'rocket'}
 
 # (id, English, Slovene, menu pizzas that need it, what changes in the oven)
 GROUPS = [
@@ -517,7 +520,7 @@ GROUPS = [
         ('sausage', 'Sausage', 'Klobasa', 'Kmečka', 'browned'),
         ('garlic', 'Garlic', 'Česen', 'Mornarska, Pikantna, Feta, Pomladna', 'golden'),
         ('feferoni', 'Hot peppers', 'Feferoni', 'Špica, Pikantna, Žerjavica', 'blistered'),
-        ('rocket', 'Rocket', 'Rukola', 'Sv. Ana, Gamberi, Rukola', 'darker, wilted'),
+        ('rocket', 'Rocket', 'Rukola', 'Sv. Ana, Gamberi, Rukola', 'not baked: added fresh after the oven'),
         ('tomato', 'Fresh tomato', 'Svež paradižnik', 'Ribn\'čan, Rukola, Mediteranska, Pomladna', 'roasted edges'),
         ('artichoke', 'Artichokes', 'Artičoke', 'Vegetarijanska, Feta, Mediteranska', 'golden brown'),
         ('feta', 'Feta', 'Feta', 'Feta, Mediteranska', 'toasted tops'),

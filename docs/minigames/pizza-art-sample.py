@@ -234,10 +234,12 @@ def tomato(b):
 
 
 def artichoke(b):
-    d = 'M0 -40 C24 -26 36 4 28 24 C16 38 -16 38 -28 24 C-36 4 -24 -26 0 -40Z'
-    return (path(d, c(b, '#b7c96a', '#a98f35'), 5)
-            + path('M0 -28 C14 -12 20 4 16 26 M0 -28 C-14 -12 -20 4 -16 26 M0 -16 L0 30', w=4, stroke=c(b, '#6f8a34', '#6b5418'))
-            + path('M-18 24 q18 10 36 0', w=8, stroke=c(b, '#f4f0bd', '#e8c877')))
+    """A quarter of an artichoke heart: a pale stem end, leaves fanning out to the tips, two cut sides."""
+    d = 'M-8 40 C-20 34 -34 8 -32 -18 L-22 -14 L-20 -36 L-8 -26 L2 -46 L10 -26 L24 -34 L22 -12 L32 -14 C32 10 20 34 6 40Z'
+    heart = path('M-6 36 C-18 26 -24 10 -20 2 C-10 10 -4 -2 0 -8 C6 0 12 10 22 2 C22 16 14 30 4 36Z', c(b, '#f6f0b8', '#efcf72'), 0, 'none')
+    leaves = path('M0 26 L-25 -13 M0 26 L-13 -28 M0 26 L2 -36 M0 26 L15 -27 M0 26 L26 -10', w=4, stroke=c(b, '#6f8a34', '#7a5c16'))
+    choke = path('M-14 4 q6 8 14 -6 q6 12 16 6', w=4, stroke=c(b, '#9a7fb0', '#8a5a4a'))
+    return path(d, c(b, '#b7c96a', '#c3a23c'), 0, 'none') + heart + leaves + choke + path(d, w=5)
 
 
 def basil(b):
@@ -482,7 +484,7 @@ LAYERS = {
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 11, 22, 160),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
-    'artichoke': pieces(artichoke, 9, 29, 155), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),
+    'artichoke': pieces(artichoke, 5, 29, 135, 1.25), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),

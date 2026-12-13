@@ -19,6 +19,11 @@ export default defineConfig({
   define: { __BUILD_COMMIT__: JSON.stringify(latestCommit()) },
   server: { host: true, port: 5173, strictPort: true },
   // Tests cover the logic that has no Phaser in it (see `npm test`); jsdom gives them localStorage and location.
-  test: { environment: 'jsdom', include: ['src/**/*.test.ts'] },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.ts'],
+    // Node 25+ has its own `localStorage` global, which hides the jsdom one.
+    poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
+  },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 },
 });

@@ -297,6 +297,9 @@ export const en = {
   'baseball.homerun': 'HOME RUN!',
   'baseball.hit': 'HIT!',
   'baseball.strike': 'Missed!',
+  'baseball.field': 'Field! Tap where to run!',
+  'baseball.out': 'CAUGHT!',
+  'baseball.safe': 'Dropped!',
 } as const;
 
 export type Key = keyof typeof en;

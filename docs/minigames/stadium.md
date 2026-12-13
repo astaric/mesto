@@ -16,7 +16,7 @@ numbers that matter are Phaser-free in `stadium/sportsLogic.ts`, `stadium/hoopsL
 | Martial arts (`Karate`): a free fight with health bars (`act`/`stepFight`): punch, chop or kick at any time (stronger = longer recovery), block when the opponent winds up; their raised guard stops a strike; out of health you get up again; both bow at the end | 👊 🦶 ✋ 🛡️ | opponent out of health | a blow not blocked |
 | Hockey (`Hockey`): from above, the stick stays in your half; the rink lies on its side (child on the left), the rules work in rink coordinates | drag the stick | 3 goals | a goal conceded |
 | Basketball (`Basketball`): two against two, see below; 3 stars for a win, 2 for a draw, 1 otherwise | tap: jump; tap again: throw | one minute on the clock | the other team's basket |
-| Baseball (`Baseball`, rules in `baseballLogic.ts`): bat at the plate (the ring turns green while a swing would hit); a well-timed swing is a hit (runners move one base), a perfect one a home run | tap | 5 runs | a pitch missed |
+| Baseball (`Baseball`, rules in `baseballLogic.ts`): first bat (ring turns green while a swing would hit; hit = one base, perfect = home run), then field: tap where the fielder runs, under the ring where the fly ball comes down | tap | 5 runs, then 3 catches | a pitch missed or a ball dropped |
 
 ## Basketball (`hoopsLogic.ts`)
 

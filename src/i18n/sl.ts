@@ -289,4 +289,7 @@ export const sl: Record<Key, string> = {
   'baseball.homerun': 'HOME RUN!',
   'baseball.hit': 'ZADETEK!',
   'baseball.strike': 'Mimo!',
+  'baseball.field': 'Obramba! Tapni, kam naj teče!',
+  'baseball.out': 'UJETA!',
+  'baseball.safe': 'Na tleh!',
 };

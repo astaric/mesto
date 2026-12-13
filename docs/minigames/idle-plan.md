@@ -1,14 +1,14 @@
 # Idle sawmill: plan and next steps
 
-Design and layout are in [idle.md](idle.md). This file is the order of work. It is an experiment: **nothing is committed until the user says so.**
-Tick a step off here when it is done, and move what turns out to be wrong into `idle.md`.
+The design is in [idle.md](idle.md) (which lists the layout, rules and art docs). This file is the order of work.
+Tick a step off here when it is done, and move what turns out to be wrong into `idle.md` or the doc it lists.
 
 ## Done
 
 - [x] Concept, chain, decisions (two trucks, tap-to-upgrade, open shed, active forest, up to 3 saws per row) in `idle.md`.
 - [x] General layout agreed: 55 x 22 tile isometric world, flow left to right, machines turned along the flow, three rows (saws 1, saws 2, planers) of up to 3 machines with forklift aisles between, separate ingress and exit roads, scrolling camera. Revised twice after the first prototype: debarker and pile moved left, rows became columns, planer row added; then a storage area for peeled trunks, the start of the line moved to the screen-left end (leftmost machine bought first), rows 2 and 3 optional (the loading yard takes the output of the last built row, so square logs and rough planks can be sold directly, cheaper).
 
-## Slice 1: one tree to one sold square log (done, see "Rules as built" in idle.md)
+## Slice 1: one tree to one sold square log (done, see "Rules as built" in idle-rules.md)
 
 A vertical slice through steps 3, 4 and 5 with placeholder blocks: tap the worker -> trunk -> logging truck (tapped, drives its loop) -> pile -> F1 (tapped) -> debarker -> storage -> F2 (tapped) -> saw 1 -> output forklift
 (tapped) -> yard -> delivery truck -> coins. Revised after the first run: one worker for three trees, the forklifts and the logging truck work for 30 s after a tap, and machines hold one piece (a finished piece stays on the machine until a forklift takes it, a forklift waits for a free machine; the storage moved north beside the aisle F2). `idleData.ts`, `idleLogic.ts` (+ test, including the end-to-end run), route data in `idleLayout.ts` (+ tests), `idleView.ts`, the static world split into depth-sorted game objects (`idleDraw.ts`).
@@ -42,7 +42,7 @@ the output of the last built row, a row not buildable before the one before it, 
 `idleData.ts` (tables) and `idleLogic.ts` (`tick(state, dt)`): stocks with capacities, machine speeds, forklift trips, truck cycles, plank count per log, price per plank,
 price of the 1st, 2nd and 3rd machine per row and of unlocking rows 2 and 3, upgrade levels and costs, the price of a square log, a rough plank and a planed plank. Tests: the line backs up when a stock is full, nothing is created or lost, prices only go up along the chain, the loading yard gets the product of the last built row, a row cannot be built before the one before it.
 
-## Rows of machines (done, see "Rows of machines, planks and prices" in idle.md)
+## Rows of machines (done, see "Rows of machines, planks and prices" in idle-rules.md)
 
 Empty lots start empty; a plus with a price appears when a lot opens (second saw of a row: the first of that row at level 50; first machine of the next row: the first machine of the row before at level 100); each machine has its own level; a finished machine passes its piece to a free machine of the next row by itself (no forklift) or waits; a log is cut into 4 planks (half a log each), planed planks are worth double; the price of a piece is its base price times 3 % per level of the debarker and of the best machine of each row it went through; `idleSave` keeps the machines.
 - [x] `idleData.ts` (prices, unlock levels, lot prices), `idleLogic.ts` (`slotOffer`, `buyMachine`, `passOn`, `pieceValue`, `lastRow`), `idleLayout.ts` (a station per machine), `idleView.ts` (machines drawn as they are bought, the plus), the dialogs, the save, tests.
@@ -77,6 +77,6 @@ Tap a part: bubble with level, effect and price (`priceTag`, `pay()`). Tap an em
 
 ## Step 8: polish and docs
 
-Sounds (`sfx`), first-time hints, performance on the iPad (trees as one texture), the door's icon and building, `CLAUDE.md` line and the `new-minigame` checklist, then the commit the user asks for.
+Sounds (`sfx`), first-time hints, performance on the iPad (trees as one texture), the door's icon and building, the `new-minigame` checklist.
 
 - [x] Managers redesign: the forest, forklift and truck managers are no longer bought or drawn, each comes at level 10 of its own thing; forklift capacity +1 at levels 20, 30, 40; F3 at forklift level 50. (The older notes above that talk about buying managers are out of date.)

@@ -1,5 +1,5 @@
 import { sawBladesAt, sawTotalS } from './idleSawPose';
-// The idle sawmill's numbers, in one place so they are easy to tune. Phaser-free. Every value here is a first guess (docs/minigames/idle.md).
+// The idle sawmill's numbers, in one place so they are easy to tune. Phaser-free. Every value here is a first guess (docs/minigames/idle-rules.md).
 
 /** The places where pieces wait (the machines hold one piece each, see idleLogic.ts). A full one backs the line up. */
 export type StockId = 'landing' | 'pile' | 'storage' | 'yard';
@@ -28,7 +28,7 @@ export const PRICE = { logs: 100, plank: 50, planed: 100 } as const;
 /** The second saw cuts one square log into this many planks. */
 export const PLANKS_PER_LOG = 4;
 
-// ---------- the forest crew (docs/minigames/idle.md): bought in the dialog that opens on the landing ----------
+// ---------- the forest crew (docs/minigames/idle-rules.md): bought in the dialog that opens on the landing ----------
 
 /** The cutters (they chop) have one level for all of them: each level they chop and walk faster. There is no last level. Every `WORKER_LEVELS` levels of its own, a kind of worker gets one more: cutter levels hire cutters, planter levels hire planters. */
 export const WORKER_LEVELS = 10;
@@ -121,7 +121,7 @@ export const stageFactor = (levels: readonly number[]): number => 1 + levels.red
 /** What one piece of this product is worth: its base price times (1 + what every stage it went through adds on top of 1). The stages ADD up (they used to multiply, which made the price grow like the machine factor to the power of the number of stages, far faster than the upgrades cost): with the debarker and a saw both at level 50 a log is worth 10 x (1 + 33 + 33), not 10 x 33 x 33. Not rounded: the sale rounds the whole load. */
 export const pieceWorth = (product: keyof typeof PRICE, stages: readonly (readonly number[])[]): number => PRICE[product] * (1 + stages.reduce((sum, levels) => sum + stageFactor(levels) - 1, 0));
 
-// ---------- the rows of machines: what the lots cost and when they open (docs/minigames/idle.md) ----------
+// ---------- the rows of machines: what the lots cost and when they open (docs/minigames/idle-rules.md) ----------
 
 /** The first machine of a row can be bought when the first machine of the row before it is at this level (row 1 is built from the start). */
 export const ROW_UNLOCK_LEVEL = 100;

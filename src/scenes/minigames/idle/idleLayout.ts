@@ -1,5 +1,5 @@
 import { OUT_STATION_X } from './idleSawPose';
-// Where everything stands in the idle sawmill, as tiles. No Phaser in here (see docs/minigames/idle.md for the picture).
+// Where everything stands in the idle sawmill, as tiles. No Phaser in here (see docs/minigames/idle-layout.md for the picture).
 //
 // The material flows along gx (to the lower right of the screen), through machines that stand turned the same way, so a log goes in at
 // the left side of a machine and comes out at the right:

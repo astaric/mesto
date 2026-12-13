@@ -5,7 +5,7 @@ import { DELIVERY_ROUTE, QUEUE_SPACING, FORKLIFT_HOME, FOREST_TREES, LANDING_SPO
 import type { Tile } from './idleIso';
 import { transferS } from './idleTransfer';
 
-// The idle sawmill's rules, Phaser-free: the whole line from a tree to a sold square log (docs/minigames/idle.md). Everything that moves
+// The idle sawmill's rules, Phaser-free: the whole line from a tree to a sold square log (docs/minigames/idle-rules.md). Everything that moves
 // (the worker, the forklifts, the trucks) is simulated here in tile coordinates, so the scene only draws what it finds in the state.
 // Coins are not touched in here: `tick` returns `sold` events and the scene calls `earn()`.
 //

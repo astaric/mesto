@@ -1,4 +1,4 @@
-// The isometric grid of the idle sawmill. No Phaser in here (see docs/minigames/idle.md).
+// The isometric grid of the idle sawmill. No Phaser in here (see docs/minigames/idle-layout.md).
 //
 // 2:1 dimetric tiles. A tile is (gx, gy): gx grows toward the lower right of the screen (the way the material flows),
 // gy toward the lower left. World pixels: x to the right, y down, a point at height z is drawn z px higher.

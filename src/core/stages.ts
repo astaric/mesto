@@ -1,7 +1,7 @@
 import type { Key } from '../i18n';
 import type { SceneKey } from '../scenes/registry';
 import type { Pet } from './profile';
-import { forestSave } from './forestSave';
+import { forestSave } from '../scenes/minigames/forest/forestSave';
 
 /** `id` is unique within its journey (a hub places its buildings by it).
  *  `series`: entering this stage opens the journey `series` nested inside the town. Its `scene` is 'StageMap' (stages played in order, then back to

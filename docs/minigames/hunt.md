@@ -6,7 +6,7 @@ In `HuntLookout` you shoot from the tower in first person (your rifle at the bot
 
 A deer has `DEER_HP` (2): a rifle with `dmg` 1 needs two hits (the first wounds it: it stays reddish, bleeds, bolts and then limps), the double-barrel one. When the hunter climbs down all the other deer run out of the meadow and are gone (`leaveDir`, `hasLeft`); no new ones come while you are on the ground, and the herd walks in again once you are back up (new deer come out of the forest: from behind the far trees or in over the left/right edge, `Deer.entering`, never popping up on the grass), so a carcass can be fetched in peace. 60 shot and 10 carried is a win (`win(starsFor(misses, [20, 50]))`; coins are earned per deer shot and per deer delivered, not by `pay: true`).
 
-The rules are Phaser-free in `huntLogic.ts` (`onKill`, `isWon`, `Magazine` for ammo/cooldown/reload, `pickTarget`); the rifles are in `huntWeapons.ts`. A rifle costs coins (`pay()`) and also needs a total of stars (`totalStars() >= w.stars`, `unlocked()`); stars are only a threshold and are never spent. Owned rifles and the one in hand are in `huntSave` (`core/huntSave.ts`, `hunt-save`, own file apart from `forestSave`).
+The rules are Phaser-free in `huntLogic.ts` (`onKill`, `isWon`, `Magazine` for ammo/cooldown/reload, `pickTarget`); the rifles are in `huntWeapons.ts`. A rifle costs coins (`pay()`) and also needs a total of stars (`totalStars() >= w.stars`, `unlocked()`); stars are only a threshold and are never spent. Owned rifles and the one in hand are in `huntSave` (`hunt/huntSave.ts`, `hunt-save`, own file apart from `forestSave`).
 
 ## The hound
 

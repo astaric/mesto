@@ -1,7 +1,7 @@
 import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
-import { footballSave, saveFootball } from '../../../core/footballSave';
-import type { LeagueSave } from '../../../core/leagueSave';
+import { footballSave, saveFootball } from './footballSave';
+import type { LeagueSave } from './leagueSave';
 import type { SceneKey } from '../../registry';
 import { sfx } from '../../../core/sfx';
 import { INK } from '../../../core/theme';

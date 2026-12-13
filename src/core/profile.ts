@@ -1,4 +1,4 @@
-import { readJson, writeJson } from './storage';
+import { readJson, writeJson, SAVE_KEYS } from './storage';
 
 // What the player keeps across journeys and sessions: one coin wallet (earned in Checkout, the farm and the
 // forest, spent in the pet shop and the weapon shop) and the pet that follows them around the town.
@@ -17,9 +17,8 @@ export const petTexture = (pet: Pet, color: PetColor): string => (hasColors(pet)
 /** The hound's two running frames (the hunt): `hound-run-1-brown`. */
 export const houndRunTexture = (color: PetColor, frame: 1 | 2): string => `hound-run-${frame}-${color}`;
 
-export const PROFILE_KEY = 'profile';
-const KEY = PROFILE_KEY;
-const LEGACY_FOREST_KEY = 'forest-save'; // the forest used to keep its own coins in here
+const KEY = SAVE_KEYS.profile;
+const LEGACY_FOREST_KEY = SAVE_KEYS.forest; // the forest used to keep its own coins in here
 const PETS: readonly Pet[] = ['dog', 'cat', 'bunny', 'hound'];
 
 function coinsOf(v: unknown): number {

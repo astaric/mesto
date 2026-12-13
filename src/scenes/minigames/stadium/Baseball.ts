@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { H, W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
-import { baseballSave, saveBaseball } from '../../../core/baseballSave';
+import { baseballSave, saveBaseball } from './baseballSave';
 import { earn } from '../../../core/profile';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';

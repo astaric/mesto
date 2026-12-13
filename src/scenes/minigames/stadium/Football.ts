@@ -9,7 +9,7 @@ import { t, type Key } from '../../../i18n';
 import { shout } from './sport';
 import { BALL_R, MID, MOUTH, PITCH, active, kickOff, order, pass, shoot, step, type Match, type MatchEvent, type Team } from './footballLogic';
 import { CLUBS, clubSquad, squadOf } from './leagueData';
-import { footballSave, saveFootball } from '../../../core/footballSave';
+import { footballSave, saveFootball } from './footballSave';
 import { earn } from '../../../core/profile';
 
 const SECONDS = 60;

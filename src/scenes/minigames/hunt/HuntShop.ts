@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
-import { huntSave, saveHunt } from '../../../core/huntSave';
+import { huntSave, saveHunt } from './huntSave';
 import { profile } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { totalStars } from '../../../core/stages';

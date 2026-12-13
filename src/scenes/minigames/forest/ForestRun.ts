@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { W, H } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
-import { forestSave, saveForest } from '../../../core/forestSave';
+import { forestSave, saveForest } from './forestSave';
 import { profile, earn as addCoins } from '../../../core/profile';
 import { bankStars } from '../../../core/stages';
 import { forestStars } from '../../../core/stars';

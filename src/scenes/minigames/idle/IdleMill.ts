@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { H, W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
-import { idleSave, saveIdle } from '../../../core/idleSave';
+import { idleSave, saveIdle } from './idleSave';
 import { earn } from '../../../core/profile';
 import { text } from '../../../core/touch';
 import { circleButton, coinCounter, hudTitle, outlined, pay, type CoinCounter } from '../../../core/ui';

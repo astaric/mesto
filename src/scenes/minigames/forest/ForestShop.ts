@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
-import { forestSave, saveForest } from '../../../core/forestSave';
+import { forestSave, saveForest } from './forestSave';
 import { profile, spend } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { text, tapButton } from '../../../core/touch';

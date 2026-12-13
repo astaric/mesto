@@ -39,7 +39,7 @@ is lost; leaving the mill also saves the stock and banks the stars.
 
 The rules are Phaser-free in `millLogic.ts` (`chopHit`, `loadBench`/`sawTap`, `startJob`/`hammerTap`, `sellOne`/`sellAll`/`sellBest`, `buyGear`,
 `buyWorker`, `workersTick`, `goalsReached`) with the tables in `millData.ts`; the scene only draws and wires input. The stock, equipment and workers
-are saved in `core/millSave.ts` (`mill-save`, cleaned of garbage on load, erased by `resetProgress()`); coins are in the wallet.
+are saved in `sawmill/millSave.ts` (`mill-save`, cleaned of garbage on load, erased by `resetProgress()`); coins are in the wallet.
 
 Art: `src/art/` `log`, `plank`, `mill-axe-1..4`, `mill-saw-1..3`, `mill-tool-1..3`, `wood-<product>` (10), `mill-icon`, `factory`. The art is
 rasterised at 1.5x, so a sprite's display size is its SVG size times 1.5 times the scale.

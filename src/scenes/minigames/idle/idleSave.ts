@@ -1,11 +1,10 @@
-import type { IdleUpgrades, SavedMachine } from '../scenes/minigames/idle/idleLogic';
-import type { RowId, SlotIndex } from '../scenes/minigames/idle/idleLayout';
-import { readJson, writeJson } from './storage';
+import type { IdleUpgrades, SavedMachine } from './idleLogic';
+import type { RowId, SlotIndex } from './idleLayout';
+import { readJson, writeJson, SAVE_KEYS } from '../../../core/storage';
 
 // What the idle sawmill remembers between visits (it is entered from the city door and left again): the upgrades bought with the shared wallet
 // (see `profile.ts`): the levels of the cutters, planters, forklifts, trucks, exit trucks and debarker, the saws and planers bought (row, slot, level). The line itself starts afresh.
 
-export const IDLE_KEY = 'idle-save';
 export const IDLE_START: IdleUpgrades = {
   level: 1, planterLevel: 0, forkliftLevel: 1, truckLevel: 1, deliveryLevel: 1, debarkerLevel: 1, machines: [],
 };
@@ -28,7 +27,7 @@ function machines(v: unknown): SavedMachine[] {
 }
 
 function load(): IdleUpgrades {
-  const raw = readJson(IDLE_KEY) as Partial<Record<keyof IdleUpgrades, unknown>> | null;
+  const raw = readJson(SAVE_KEYS.idle) as Partial<Record<keyof IdleUpgrades, unknown>> | null;
   if (!raw || typeof raw !== 'object') return { ...IDLE_START };
   return {
     level: level(raw.level, 1, 1), planterLevel: level(raw.planterLevel, 0, 0),
@@ -40,4 +39,4 @@ function load(): IdleUpgrades {
 
 export const idleSave: IdleUpgrades = load();
 
-export function saveIdle(): void { writeJson(IDLE_KEY, idleSave); }
+export function saveIdle(): void { writeJson(SAVE_KEYS.idle, idleSave); }

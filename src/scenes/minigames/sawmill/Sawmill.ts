@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { H, W } from '../../../core/layout';
 import { Joystick } from '../../../core/Joystick';
 import { StageScene } from '../../../core/MiniGame';
-import { millSave, saveMill } from '../../../core/millSave';
+import { millSave, saveMill } from './millSave';
 import { earn } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { bankStars } from '../../../core/stages';

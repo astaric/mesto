@@ -45,13 +45,13 @@ turns them into textures (`fighter-<id>-<pose>`), so there are no art files per 
 card icon). Strikes and parries charge the superpower (`CHARGE`): fire (big damage), ice (freeze), lightning (damage and
 shock), heart (full health), sparkles (shield). It goes through the opponent's guard.
 
-## Football league (`League`, data in `leagueData.ts`, save in `core/footballSave.ts`)
+## Football league (`League`, data in `leagueData.ts`, save in `stadium/footballSave.ts`)
 
 The football card opens the league: fifteen clubs, each stronger than the one before (five to a page) (beating one opens the next, a win
 pays its `prize`), and a shop of sixty players (ten to a page). A player has a size (`r`), `speed` and `power`; big ones are harder to rob.
 Bought players replace rookies automatically (`squadOf`, the dearest furthest forward). The match (`Football`, with
 `{ level }`) returns to the league.
 
-`BaseballLeague` is the same screen (`League` with another `LeagueSpec`) with its own save (`core/baseballSave.ts`).
+`BaseballLeague` is the same screen (`League` with another `LeagueSpec`) with its own save (`stadium/baseballSave.ts`).
 The clubs' speeds are `baseballClub(level)`; the players on sale are the football ones: `r` is size and catch radius,
 `speed` how fast they run, `power` how forgiving the swing is. Bought players join the line-up of three (`lineUp`).

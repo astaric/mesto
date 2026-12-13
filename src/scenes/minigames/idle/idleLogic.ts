@@ -294,7 +294,7 @@ export function buyMachine(s: IdleState, row: RowId, slot: SlotIndex): boolean {
   return true;
 }
 
-/** Everything the player has bought: it outlives a visit to the sawmill (core/idleSave.ts saves it). The line itself (stock, trees, who is where) starts afresh every time. */
+/** Everything the player has bought: it outlives a visit to the sawmill (idleSave.ts saves it). The line itself (stock, trees, who is where) starts afresh every time. */
 export interface SavedMachine { row: RowId; slot: SlotIndex; level: number }
 export interface IdleUpgrades {
   level: number; planterLevel: number;

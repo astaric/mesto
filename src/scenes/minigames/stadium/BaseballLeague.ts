@@ -1,4 +1,4 @@
-import { baseballSave, saveBaseball } from '../../../core/baseballSave';
+import { baseballSave, saveBaseball } from './baseballSave';
 import { League } from './League';
 
 /** The baseball league: the same clubs and players on sale as in football, bought and beaten on their own. */

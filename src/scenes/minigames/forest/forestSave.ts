@@ -1,18 +1,16 @@
-import { WEAPONS, type WeaponId } from '../scenes/minigames/forest/weapons';
-import { readItem, readJson, writeJson } from './storage';
+import { WEAPONS, type WeaponId } from './weapons';
+import { readItem, readJson, writeJson, SAVE_KEYS } from '../../../core/storage';
 
 // What the forest game remembers between sessions: the weapons bought (with the shared wallet, see
 // `profile.ts`), the one in hand, the longest run and how many runs were started (the first ones teach the controls).
 
 export interface ForestSave { owned: WeaponId[]; weapon: WeaponId; best: number; runs: number }
 
-export const FOREST_KEY = 'forest-save';
-export const OLD_BEST_KEY = 'forest-best'; // the record used to be stored on its own
-const KEY = FOREST_KEY;
+const KEY = SAVE_KEYS.forest;
 
 function load(): ForestSave {
   const raw = readJson(KEY) as Partial<ForestSave> | null;
-  const oldBest = Number(readItem(OLD_BEST_KEY)) || 0;
+  const oldBest = Number(readItem(SAVE_KEYS.forestBest)) || 0;
   if (!raw || typeof raw !== 'object') return { owned: ['pistol'], weapon: 'pistol', best: oldBest, runs: 0 };
   const ids = WEAPONS.map((w) => w.id);
   const owned = (Array.isArray(raw.owned) ? raw.owned : []).filter((id): id is WeaponId => ids.includes(id));

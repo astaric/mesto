@@ -73,7 +73,7 @@ Tap a part: bubble with level, effect and price (`priceTag`, `pay()`). Tap an em
 
 ## Step 7: save, reset, stars
 
-`core/idleSave.ts` through `core/storage.ts`, a line in `resetProgress()` (`core/reset.ts`) and its test; star milestones through `bankStars()`; offline progress is a decision still open.
+`idle/idleSave.ts` through `core/storage.ts`, its key in `SAVE_KEYS`; star milestones through `bankStars()`; offline progress is a decision still open.
 
 ## Step 8: polish and docs
 

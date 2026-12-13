@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { W, H } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { Joystick } from '../../../core/Joystick';
-import { huntSave } from '../../../core/huntSave';
+import { huntSave } from './huntSave';
 import { earn, houndRunTexture, profile, type PetColor } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { starsFor } from '../../../core/stars';

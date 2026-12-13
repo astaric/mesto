@@ -33,8 +33,8 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
    `docs/minigames/<area>.md` (create it if the game is new).
 10. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`), commit.
 
-Other things a game may need: a saved value (a new module in `src/core/` using `storage.ts`, plus a line in `resetProgress()` in
-`core/reset.ts` and its test), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
+Other things a game may need: a saved value (a module in the game's folder using `core/storage.ts`, with its key in
+`SAVE_KEYS` there, which makes `resetProgress()` erase it), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
 `data` for reusing one scene with different settings (`Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do; `create()` then resets the rest).
 
 ## A sport in the stadium (a series with its own lobby)
@@ -127,4 +127,4 @@ Depth is set by hand; the ◀ button is at 9000 and the win banner at 8000, HUD 
 - A scene that reacts to taps and also has a `Joystick` must ask `joy.owns(p)` first.
 - Do not advance `progress.index` or call `scene.start` yourself to leave: use `win()` / `finish()` / the ◀ button, which route through
   `advanceFlow()` so hubs, series and the game list all work.
-- A new saved key must be added to `resetProgress()`.
+- A new saved key goes in `SAVE_KEYS` (`core/storage.ts`).

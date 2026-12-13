@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetProgress } from './reset';
 import { earn, profile, saveProfile } from './profile';
-import { forestSave, saveForest } from './forestSave';
-import { huntSave, saveHunt } from './huntSave';
-import { millSave, saveMill } from './millSave';
-import { idleSave, saveIdle } from './idleSave';
-import { footballSave, saveFootball } from './footballSave';
-import { baseballSave, saveBaseball } from './baseballSave';
-import { readItem, writeItem } from './storage';
+import { forestSave, saveForest } from '../scenes/minigames/forest/forestSave';
+import { huntSave, saveHunt } from '../scenes/minigames/hunt/huntSave';
+import { millSave, saveMill } from '../scenes/minigames/sawmill/millSave';
+import { idleSave, saveIdle } from '../scenes/minigames/idle/idleSave';
+import { footballSave, saveFootball } from '../scenes/minigames/stadium/footballSave';
+import { baseballSave, saveBaseball } from '../scenes/minigames/stadium/baseballSave';
+import { readItem, writeItem, SAVE_KEYS } from './storage';
 
 describe('resetProgress', () => {
   beforeEach(() => localStorage.clear());
@@ -39,5 +39,11 @@ describe('resetProgress', () => {
     expect(readItem('forest-save')).toBeNull();
     expect(readItem('forest-best')).toBeNull();
     expect(readItem('lang')).toBe('en');
+  });
+
+  it('erases every key the game can save under', () => {
+    for (const key of Object.values(SAVE_KEYS)) writeItem(key, '1');
+    resetProgress();
+    for (const key of Object.values(SAVE_KEYS)) expect(readItem(key), key).toBeNull();
   });
 });

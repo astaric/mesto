@@ -12,6 +12,10 @@ export const OVEN: Box = { x: 1770, y: 345, w: 460, h: 510 };
 /** The wooden shelf of the things that go on after baking. */
 export const SHELF: Box = { x: 1780, y: 1270, w: 480, h: 490 };
 export const BIN = { x: 130, y: 1410, r: 80 };
+/** Where letting go of the pizza throws it away: more generous than the bin's drawing. */
+const BIN_DROP: Box = { x: BIN.x, y: BIN.y, w: 320, h: 320 };
+/** The order ticket, hanging between the window and the oven. */
+export const TICKET: Box = { x: 990, y: 310, w: 400, h: 510 };
 
 /** How far from the middle of the board a dropped ingredient still lands on the pizza. */
 const DROP_RADIUS = 330;
@@ -34,13 +38,11 @@ const near = (x: number, y: number, r: number): boolean => Math.hypot(x - BOARD.
 export const tinAt = (x: number, y: number): Tin | undefined => TINS.find((tin) => inside(tin, x, y));
 export const onBoard = (x: number, y: number): boolean => near(x, y, DROP_RADIUS);
 export const onPizza = (x: number, y: number): boolean => near(x, y, GRAB_RADIUS);
+export const onTicket = (x: number, y: number): boolean => inside(TICKET, x, y);
 
 /** Where a dragged pizza was let go. */
-export function pizzaTarget(x: number, y: number): 'oven' | 'guest' | null {
+export function pizzaTarget(x: number, y: number): 'oven' | 'guest' | 'bin' | null {
   if (inside(OVEN, x, y)) return 'oven';
+  if (inside(BIN_DROP, x, y)) return 'bin';
   return inside(HATCH, x, y) ? 'guest' : null;
 }
-
-/** A tin is open when this order was given it and it is its turn: before or after the oven. */
-export const isTinOpen = (k: Ingredient, offered: readonly Ingredient[], baked: boolean): boolean =>
-  offered.includes(k) && isAfterBake(k) === baked;

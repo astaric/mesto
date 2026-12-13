@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { artKeys } from '../../test/art';
 import { en } from '../../i18n/en';
 import {
-  BUTTONS, INGREDIENTS, MAX_LAYERS, TIERS, buttonsFor, canAdd, check, hasBakedLook, isAfterBake, layerTexture, layersOf,
+  INGREDIENTS, MAX_LAYERS, TIERS, canAdd, check, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf,
   maxPieces, stackRank, type Ingredient, type Pizza,
 } from './pizzaData';
 
@@ -17,6 +17,7 @@ describe('pizza data', () => {
   it('every ingredient has an icon and art for every look and count', () => {
     expect(artKeys.has('pizza-dough')).toBe(true);
     for (const k of INGREDIENTS) {
+      expect(ingredientName(k) in en, k).toBe(true);
       expect(artKeys.has(`pizza-ico-${k}`), `pizza-ico-${k}`).toBe(true);
       for (let n = 1; n <= maxPieces(k); n++) {
         for (const baked of [false, true]) {
@@ -29,11 +30,8 @@ describe('pizza data', () => {
     }
   });
 
-  it('every order fits on a pizza and on the buttons', () => {
-    for (const p of all) {
-      expect(layersOf(p).length, p.id).toBeLessThanOrEqual(MAX_LAYERS);
-      expect(new Set([...p.base, ...p.toppings, 'sauce', 'cheese']).size, p.id).toBeLessThanOrEqual(BUTTONS);
-    }
+  it('every order fits on a pizza', () => {
+    for (const p of all) expect(layersOf(p).length, p.id).toBeLessThanOrEqual(MAX_LAYERS);
   });
 
   it('pizza ids are unique, and later tiers need at least as many toppings', () => {
@@ -95,18 +93,11 @@ describe('rules', () => {
     expect(layerTexture('rocket', true)).toBe('pizza-rocket');
   });
 
-  it('allows oven ingredients before baking and the others after', () => {
-    expect(canAdd('ham', [], false)).toBe(true);
-    expect(canAdd('ham', [], true)).toBe(false);
-    expect(canAdd('rocket', [], false)).toBe(false);
-    expect(canAdd('rocket', [], true)).toBe(true);
-  });
-
   it('limits peppers to three and the pizza to the layer limit', () => {
-    expect(canAdd('feferoni', ['feferoni', 'feferoni'], false)).toBe(true);
-    expect(canAdd('feferoni', ['feferoni', 'feferoni', 'feferoni'], false)).toBe(false);
-    expect(canAdd('ham', Array<Ingredient>(MAX_LAYERS - 1).fill('ham'), false)).toBe(true);
-    expect(canAdd('ham', Array<Ingredient>(MAX_LAYERS).fill('ham'), false)).toBe(false);
+    expect(canAdd('feferoni', ['feferoni', 'feferoni'])).toBe(true);
+    expect(canAdd('feferoni', ['feferoni', 'feferoni', 'feferoni'])).toBe(false);
+    expect(canAdd('ham', Array<Ingredient>(MAX_LAYERS - 1).fill('ham'))).toBe(true);
+    expect(canAdd('ham', Array<Ingredient>(MAX_LAYERS).fill('ham'))).toBe(false);
   });
 
   it('keeps the olive above the oven toppings, under what comes later', () => {
@@ -114,15 +105,10 @@ describe('rules', () => {
     expect(stackRank('olives')).toBeGreaterThan(stackRank('tuna'));
   });
 
-  it('offers nine buttons, in a fixed relative order, with everything the order needs', () => {
-    for (const p of [...all, test]) {
-      for (const random of [() => 0, () => 0.999, Math.random]) {
-        const buttons = buttonsFor(p, random);
-        expect(new Set(buttons).size).toBe(BUTTONS);
-        expect(buttons).toEqual(INGREDIENTS.filter((k) => buttons.includes(k)));
-        for (const k of ['sauce', 'cheese', ...p.toppings] as Ingredient[]) expect(buttons, p.id).toContain(k);
-      }
-    }
+  it('lists each ingredient once, with its count', () => {
+    expect(ingredientList(test)).toEqual([
+      { k: 'sauce', n: 1 }, { k: 'feferoni', n: 2 }, { k: 'garlic', n: 1 }, { k: 'olives', n: 1 }, { k: 'rocket', n: 1 },
+    ]);
   });
 
   it('counts repeats, and mozzarella on a pizza without it is wrong', () => {

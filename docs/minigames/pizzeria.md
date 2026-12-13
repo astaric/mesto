@@ -8,9 +8,9 @@ First person, from behind the counter: the guest's window top left, the order ti
 
 - an ingredient from its tin onto the pizza (let go elsewhere and it flies back);
 - the pizza into the oven, then the baked pizza to the window, which serves it;
-- the bin is a tap.
+- the pizza onto the bin throws it away (tapping the bin does the same).
 
-A glow marks where the pizza can go next. Every ingredient has one tin, always in the same place, so it can be learned; a tin that is not offered, or whose turn it is not, has its lid on and only goes *boing*.
+A glow marks where the pizza can go next. Every ingredient has one tin, always open and always in the same place, so it can be learned. Tapping the order ticket flips it between the picture and a list of the ingredients (icon, name from `ingredientName()`, count).
 
 ## Ingredients and pizzas
 
@@ -20,10 +20,10 @@ Each pizza has a `base` (sauce and mozzarella, or sauce only for Feta and Rocket
 
 ## Rules (`pizzaData.ts`)
 
-- Nine tins are open per customer: sauce, mozzarella, what the order needs, filled up with random others (`buttonsFor()`).
-- Sour cream, ajvar, rocket, tabasco and prosciutto go on after baking: their tins (the shelf) open only once the pizza is baked, and the others close then.
+- Every ingredient can go on at any time, before or after baking. The shelf only shows what normally goes on after; the verdict looks at what is on the pizza, not when it was added.
+- What is added to a baked pizza stays raw-looking, except prosciutto.
 - Every pizza is judged when it reaches the window. An unbaked one cannot be served, a baked one cannot be baked again.
 - Each hot pepper dropped adds one, at most 3.
-- A pizza takes at most 10 pieces (`MAX_LAYERS`). The bin starts it over.
+- A pizza takes at most 10 pieces (`MAX_LAYERS`). The bin starts it over, baked or not.
 - The olive is drawn above the other oven toppings whatever the order they were added in.
 - Prosciutto lands pink, then darkens over a second.

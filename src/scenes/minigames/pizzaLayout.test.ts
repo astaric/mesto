@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { H, W } from '../../core/layout';
 import { INGREDIENTS, isAfterBake } from './pizzaData';
-import { BIN, BOARD, HATCH, OVEN, SHELF, TINS, isTinOpen, onBoard, onPizza, pizzaTarget, tinAt, type Box } from './pizzaLayout';
+import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, onBoard, onPizza, onTicket, pizzaTarget, tinAt, type Box } from './pizzaLayout';
 
 const overlap = (a: Box, b: Box): boolean => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
 
@@ -33,11 +33,13 @@ describe('pizzeria layout', () => {
     expect(pizzaTarget(BOARD.x, BOARD.y)).toBeNull();
   });
 
-  it('opens a tin only when offered and in its turn', () => {
-    expect(isTinOpen('ham', ['ham'], false)).toBe(true);
-    expect(isTinOpen('ham', ['ham'], true)).toBe(false);
-    expect(isTinOpen('rocket', ['rocket'], false)).toBe(false);
-    expect(isTinOpen('rocket', ['rocket'], true)).toBe(true);
-    expect(isTinOpen('ham', [], false)).toBe(false);
+  it('throws the pizza away over the bin', () => {
+    expect(pizzaTarget(BIN.x, BIN.y)).toBe('bin');
+  });
+
+  it('keeps the ticket apart from the tins, the window and the oven', () => {
+    for (const b of [...TINS, HATCH, OVEN]) expect(overlap(b, TICKET)).toBe(false);
+    expect(onTicket(TICKET.x, TICKET.y)).toBe(true);
+    expect(onTicket(BOARD.x, BOARD.y)).toBe(false);
   });
 });

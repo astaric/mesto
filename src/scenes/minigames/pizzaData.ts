@@ -22,9 +22,8 @@ const BAKED_LOOK: ReadonlySet<Ingredient> = new Set<Ingredient>([
 /** Ingredients where every tap adds one more piece, up to this many (a drawing for each count). */
 const PIECES: Partial<Record<Ingredient, number>> = { feferoni: 3 };
 
-/** The most taps one pizza takes, and the number of tins open for a customer. */
+/** The most taps one pizza takes. */
 export const MAX_LAYERS = 10;
-export const BUTTONS = 9;
 
 export const isAfterBake = (k: Ingredient): boolean => AFTER_BAKE.has(k);
 export const hasBakedLook = (k: Ingredient): boolean => BAKED_LOOK.has(k);
@@ -40,9 +39,9 @@ export function layerTexture(k: Ingredient, baked: boolean, taps = 1): string {
 /** Layers are drawn from low to high rank, in tap order within a rank: the olive is never covered by another oven topping. */
 export const stackRank = (k: Ingredient): number => (isAfterBake(k) ? 2 : k === 'olives' ? 1 : 0);
 
-/** Whether a tap on `k` puts it on the pizza: oven things before baking, the others after, within the limits. */
-export function canAdd(k: Ingredient, order: Ingredient[], baked: boolean): boolean {
-  if (isAfterBake(k) !== baked || order.length >= MAX_LAYERS) return false;
+/** Whether one more `k` fits on the pizza (any ingredient can go on before or after baking). */
+export function canAdd(k: Ingredient, order: Ingredient[]): boolean {
+  if (order.length >= MAX_LAYERS) return false;
   return !(k in PIECES) || order.filter((o) => o === k).length < maxPieces(k);
 }
 
@@ -68,12 +67,14 @@ export const TIERS: Pizza[][] = [
 /** The ingredients the customer's picture shows, bottom to top. A repeated one is listed once per tap. */
 export const layersOf = (p: Pizza): Ingredient[] => [...p.base, ...p.toppings].sort((a, b) => stackRank(a) - stackRank(b));
 
-/** The tins open for one order: sauce, cheese and what it needs, filled up with random others, in `INGREDIENTS` order. */
-export function buttonsFor(p: Pizza, random: () => number = Math.random): Ingredient[] {
-  const chosen = new Set<Ingredient>(['sauce', 'cheese', ...p.base, ...p.toppings]);
-  const others = INGREDIENTS.filter((k) => !chosen.has(k));
-  while (chosen.size < BUTTONS) chosen.add(others.splice(Math.floor(random() * others.length), 1)[0]);
-  return INGREDIENTS.filter((k) => chosen.has(k));
+/** The translation key of an ingredient's name (keys cannot have hyphens). */
+export const ingredientName = (k: Ingredient): `ingredient.${Exclude<Ingredient, 'sour-cream'> | 'sourCream'}` =>
+  `ingredient.${k === 'sour-cream' ? 'sourCream' : k}`;
+
+/** What the order ticket lists: each ingredient of the pizza once, with how many pieces of it. */
+export function ingredientList(p: Pizza): { k: Ingredient; n: number }[] {
+  const all = layersOf(p);
+  return [...new Set(all)].map((k) => ({ k, n: all.filter((o) => o === k).length }));
 }
 
 /** Correct (the pizza is complete) = the pizza's base first, then exactly the toppings (any order, nothing missing or extra). */

@@ -72,7 +72,7 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'karate', scene: 'Karate', icon: 'karate-ready', label: 'stage.karate' },
       { id: 'hockey', scene: 'Hockey', icon: 'hockey-icon', label: 'stage.hockey' },
       { id: 'basketball', scene: 'Basketball', icon: 'ball-basket', label: 'stage.basketball' },
-      { id: 'baseball', scene: 'Baseball', icon: 'baseball', label: 'stage.baseball' },
+      { id: 'baseball', scene: 'BaseballLeague', icon: 'baseball', label: 'stage.baseball' },
     ],
   },
   farm: {

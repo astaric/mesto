@@ -16,7 +16,7 @@ numbers that matter are Phaser-free in `stadium/sportsLogic.ts`, `stadium/hoopsL
 | Martial arts (`Karate`): a free fight with health bars (`act`/`stepFight`): punch, chop or kick at any time (stronger = longer recovery), block when the opponent winds up; their raised guard stops a strike; out of health you get up again; both bow at the end | 👊 🦶 ✋ 🛡️ | opponent out of health | a blow not blocked |
 | Hockey (`Hockey`): from above, the stick stays in your half; the rink lies on its side (child on the left), the rules work in rink coordinates | drag the stick | 3 goals | a goal conceded |
 | Basketball (`Basketball`): two against two, see below; 3 stars for a win, 2 for a draw, 1 otherwise | tap: jump; tap again: throw | one minute on the clock | the other team's basket |
-| Baseball (`Baseball`, rules in `baseballLogic.ts`): first bat (ring turns green while a swing would hit; hit = one base, perfect = home run), then field: tap where the fielder runs, under the ring where the fly ball comes down | tap | 3 rounds of 4 runs, then 3 catches | a pitch missed or a ball dropped |
+| Baseball (`Baseball`, rules in `baseballLogic.ts`), reached through `BaseballLeague`: three rounds, bat (ring turns green while a swing would hit; hit = one base, perfect = home run), then field: a tap sends the nearest of three fielders under the ring where the fly ball comes down | tap | 6 pitches and 4 fly balls a round, more runs wins | 3 win, 2 draw, 1 loss |
 
 ## Basketball (`hoopsLogic.ts`)
 
@@ -45,7 +45,11 @@ shock), heart (full health), sparkles (shield). It goes through the opponent's g
 
 ## Football league (`League`, data in `leagueData.ts`, save in `core/footballSave.ts`)
 
-The football card opens the league: five clubs, each stronger than the one before (beating one opens the next, a win
-pays its `prize`), and a shop of players. A player has a size (`r`), `speed` and `power`; big ones are harder to rob.
+The football card opens the league: fifteen clubs, each stronger than the one before (five to a page) (beating one opens the next, a win
+pays its `prize`), and a shop of sixty players (ten to a page). A player has a size (`r`), `speed` and `power`; big ones are harder to rob.
 Bought players replace rookies automatically (`squadOf`, the dearest furthest forward). The match (`Football`, with
 `{ level }`) returns to the league.
+
+`BaseballLeague` is the same screen (`League` with another `LeagueSpec`) with its own save (`core/baseballSave.ts`).
+The clubs' speeds are `baseballClub(level)`; the players on sale are the football ones: `r` is size and catch radius,
+`speed` how fast they run, `power` how forgiving the swing is. Bought players join the line-up of three (`lineUp`).

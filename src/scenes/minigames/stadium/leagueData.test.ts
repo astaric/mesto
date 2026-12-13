@@ -31,4 +31,9 @@ describe('football league', () => {
     expect(isOpen(2, 0)).toBe(false);
     expect(isOpen(2, 1)).toBe(true);
   });
+
+  it('there are sixty different players and fifteen clubs', () => {
+    expect(new Set(FOOTBALLERS.map((f) => f.id)).size).toBe(60);
+    expect(new Set(CLUBS.map((c) => c.id)).size).toBe(15);
+  });
 });

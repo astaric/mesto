@@ -386,10 +386,22 @@ def sour_cream_icon():
     return svg(200, body + lid + spoonful + path('M80 122 q12 -10 30 0', w=5, stroke='#dbe6ee') + heart)
 
 
+def sausage_icon():
+    """A pair of klobasa as it is traditionally sold: two links still joined by the twisted casing."""
+    out = ''
+    for side in (1, -1):
+        x = lambda v: 100 - side * v
+        link = f'M{x(14)} 56 C{x(58)} 62 {x(68)} 116 {x(36)} 160'
+        out += (path(link, w=50, stroke=INK) + path(link, w=36, stroke='#b0462a')
+                + path(f'M{x(30)} 70 C{x(52)} 84 {x(56)} 112 {x(46)} 134', w=8, stroke='#e08a63')
+                + path(f'M{x(36)} 182 l{side * 5} 9', w=7))
+    knot = path('M86 54 Q100 40 114 54', w=9) + path('M100 46 L92 24 M100 46 L112 26', w=7)
+    return svg(200, out + knot)
+
+
 ICONS = {
     'salami': salami_icon(),
-    'sausage': svg(200, path('M46 62 C20 130 96 190 160 142 C172 132 184 140 176 154 C120 214 -6 178 20 62 C24 46 50 46 46 62Z', '#a9543a', 7)
-                   + path('M34 74 C24 130 80 176 140 154', w=7, stroke='#d98a68') + path('M33 50 l-4 -18 M168 147 l16 -10', w=7) + at(130, 68, sausage(False), 0, 1.45)),
+    'sausage': sausage_icon(),
     'pancetta': big(pancetta, 1.75, -20),
     'pork-neck': big(pork_neck, 2.0),
     'chicken': svg(200, path('M70 40 C118 12 184 62 168 112 C154 150 112 132 92 140 C50 156 22 118 32 90 C40 66 52 50 70 40Z', '#e9ab5c', 7)

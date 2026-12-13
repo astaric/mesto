@@ -1,9 +1,11 @@
 # Pizzeria: implementation plan for the new ingredients
 
-Status (2026-12-13): art agreed for the 11 ingredients, nothing in the game has changed yet. Confirmed by the user: ship 15 ingredients and 6 new pizzas; the gameplay changes below; the feta crumbles. Still open, before implementing:
+Status (2026-12-13): art agreed for the 11 ingredients, nothing in the game has changed yet. Confirmed by the user: ship 15 ingredients and 6 new pizzas; the gameplay changes below; the feta crumbles. Also confirmed: prosciutto goes on after baking, and ham, mushrooms, olives, frankfurter, onion and tuna get baked looks. No counting for existing ingredients.
 
-1. Whether the new rules should also apply to the ingredients already in the game (under discussion).
-2. Tabasco, basil, parmesan and rosemary: review one at a time.
+Still open, before implementing:
+
+1. Tabasco, basil, parmesan and rosemary: review one at a time.
+2. The six baked looks for existing toppings: draw, then review one at a time.
 
 ## Where the agreed designs are
 
@@ -50,7 +52,7 @@ Review those four first, then ship 15 ingredients and 6 new pizzas. Calzone (fol
 
 ## Gameplay changes
 
-1. **Added after baking** (sour cream, ajvar, rocket).
+1. **Added after baking** (sour cream, ajvar, rocket, prosciutto; so Kraška has a second step).
    - Before baking, their buttons only go *boing*. After baking, the oven ingredients do.
    - A pizza with none of them is judged right out of the oven, as today.
    - A pizza with some waits on the board with a **Serve!** button; the child adds them and taps it. It is judged then.
@@ -71,7 +73,7 @@ Review those four first, then ship 15 ingredients and 6 new pizzas. Calzone (fol
 
 Each is one commit with build and tests passing.
 
-1. **Art:** the sample script writes the approved drawings to `src/art`: `pizza-<id>.svg`, `pizza-<id>-baked.svg` where the oven changes it, `pizza-feferoni-2.svg`, `-3.svg`, `pizza-ico-<id>.svg`, and the new `pizza-ico-sauce.svg`.
+1. **Art:** the sample script writes the approved drawings to `src/art`: `pizza-<id>.svg`, `pizza-<id>-baked.svg` where the oven changes it (including ham, mushrooms, olives, frankfurter, onion, tuna), `pizza-feferoni-2.svg`, `-3.svg`, `pizza-ico-<id>.svg`, and the new `pizza-ico-sauce.svg`.
 2. **Rules** (`pizzaData.ts`, with tests): ingredients, which go after baking, per-pizza base, repeat limits, which 9 buttons to show, when a pizza is complete.
 3. **Scene** (`PizzaMaker.ts`): button subset, the two phases and Serve!, repeated feferoni, baked textures for every ingredient that has one.
 4. **Pizzas and text:** `TIERS`, names in `en.ts` and `sl.ts`, `pizzeria.md`, `TODO-pizzas.md`.

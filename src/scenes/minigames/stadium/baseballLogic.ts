@@ -11,7 +11,7 @@ export function judgeSwing(offset: number): Swing {
 }
 
 /** Time of a pitch: faster as runs come in, with a little surprise. */
-export const pitchMs = (runs: number, random: number): number => Math.max(850, 1450 - runs * 90) + random * 300;
+export const pitchMs = (runs: number, random: number): number => Math.max(850, 1450 - runs * 45) + random * 300;
 
 /** Runners on first, second and third. */
 export type Bases = [boolean, boolean, boolean];

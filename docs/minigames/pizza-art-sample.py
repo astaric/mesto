@@ -310,9 +310,15 @@ def drizzle(d, raw, done, w=16):
 
 
 def ajvar(b):
-    d = 'M-36 0 C-38 -26 -8 -30 6 -24 C30 -30 42 -6 32 8 C34 30 4 32 -10 24 C-30 30 -40 18 -36 0Z'
-    bits = ''.join(circ(x, y, 3.5, c(b, '#ffb03a', '#e8862a'), 0, 'none') for x, y in [(-16, 8), (10, -10), (18, 12), (-4, -2)])
-    return blob(d, c(b, '#e8541f', '#b8370f'), c(b, '#ff8a55', '#dd6a35')) + bits
+    """One spoonful on the right half, added after baking. Chunky: flecks of roasted pepper and seeds."""
+    d = ('M-90 -10 C-104 -48 -56 -66 -30 -54 C-8 -90 46 -84 52 -54 C92 -52 108 -8 82 14 C102 48 62 76 32 58 '
+         'C8 88 -42 80 -48 52 C-86 56 -108 22 -90 -10Z')
+    swirl = 'M-50 12 C-54 -30 6 -54 40 -24 C60 -2 42 32 10 32 C-16 32 -28 4 -8 -10 C4 -18 20 -10 16 2'
+    bits = ''.join(circ(x, y, r, fill, 0, 'none') for x, y, r, fill in
+                   [(-64, -14, 9, '#ff8a3d'), (-30, -46, 7, '#b32a0c'), (22, -58, 8, '#ff8a3d'), (68, -20, 9, '#b32a0c'), (58, 30, 8, '#ff8a3d'),
+                    (16, 54, 7, '#b32a0c'), (-34, 46, 9, '#ff8a3d'), (-70, 22, 7, '#b32a0c'), (-44, -26, 3.5, '#ffd97a'), (48, -36, 3.5, '#ffd97a'),
+                    (36, 42, 3.5, '#ffd97a'), (-14, 60, 3.5, '#ffd97a')])
+    return path(d, '#e04a16', 6) + path(swirl, w=13, stroke='#f4702f') + bits + path('M-70 -18 q8 -22 28 -30', w=9, stroke='#ff9a66')
 
 
 garlic_sauce = drizzle('M-42 8 C-24 -22 -6 -20 2 0 C10 20 28 20 42 -8', '#f7f4d8', '#eed79a', 13)
@@ -465,7 +471,7 @@ LAYERS = {
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),
     'rosemary': pieces(rosemary, 10, 39, 155), 'seeds': pieces(seed, 13, 40, 170), 'horseradish': pieces(horseradish, 10, 41, 165),
-    'ajvar': pieces(ajvar, 8, 42, 145), 'garlic-sauce': pieces(garlic_sauce_piece, 8, 43, 145),
+    'ajvar': lambda b: layer(at(340, 250, ajvar(b), 0, 0.7)), 'garlic-sauce': pieces(garlic_sauce_piece, 8, 43, 145),
     'tartar-sauce': pieces(tartar, 8, 44, 145), 'tabasco': pieces(tabasco, 11, 45, 165),
 }
 
@@ -478,14 +484,14 @@ EXISTING = [
 ]
 
 # Added to the baked pizza, not before the oven.
-AFTER = {'sour-cream'}
+AFTER = {'sour-cream', 'ajvar'}
 
 # (id, English, Slovene, menu pizzas that need it, what changes in the oven)
 GROUPS = [
     ('Unlock the most pizzas', 'a', [
         ('salami', 'Salami', 'Salama', 'Ogrska, Špica, Dr\'gačna, Pivska, Gozdarska, Pikantna, Kurišče', 'darker, crisp spots'),
         ('sour-cream', 'Sour cream', 'Kisla smetana', 'Ogrska, Špica, Sv. Ana, Calzone', 'not baked: one pile on one half, added after the oven'),
-        ('ajvar', 'Ajvar', 'Ajvar', 'Ogrska, Špica, Žerjavica', 'deeper red'),
+        ('ajvar', 'Ajvar', 'Ajvar', 'Ogrska, Špica, Žerjavica', 'not baked: one pile on the other half, added after the oven'),
         ('pancetta', 'Pancetta', 'Panceta', 'Kmečka, Pivska', 'turns into crispy bacon'),
         ('sausage', 'Sausage', 'Klobasa', 'Kmečka', 'browned'),
         ('garlic', 'Garlic', 'Česen', 'Mornarska, Pikantna, Feta, Pomladna', 'golden'),
@@ -667,7 +673,7 @@ def one(k):
            'figure{margin:0}.pie{position:relative;aspect-ratio:1}.pie img{position:absolute;inset:0;width:100%}'
            '.btn{aspect-ratio:1;background:#fff;border:5px solid #5a3a22;border-radius:50%;display:grid;place-items:center}.btn img{width:76%}')
     before = BASE_BAKED if k in AFTER else BASE_RAW + [uri(LAYERS[k](False))]
-    labels = ('out of the oven', 'sour cream added') if k == 'sour-cream' else ('assembling', 'baked')
+    labels = ('out of the oven', f'{row[1].lower()} added') if k in AFTER else ('assembling', 'baked')
     page = (f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{row[1]}</title><style>{css}</style>'
             f'<h1>{row[1]} / {row[2]}</h1><div class="row"><figure><div class="btn"><img src="{uri(ICONS[k])}" alt="button"></div><figcaption>button</figcaption></figure>'
             f'<figure>{stack(before)}<figcaption>{labels[0]}</figcaption></figure>'

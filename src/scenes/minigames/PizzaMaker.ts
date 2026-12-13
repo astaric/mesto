@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
+import { H, W } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
@@ -10,7 +10,8 @@ import {
 } from './pizzaData';
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
-import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, onBoard, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
+import { loadRotation, nextPizza, saveRotation, toggle } from './pizzaRotation';
+import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
 import { earn, lose } from '../../core/profile';
@@ -26,6 +27,7 @@ const ICON = 124;                       // the longer side of an ingredient in i
 const GHOST = 200;                      // ... and while it is dragged
 const LIFT = 70;                        // what is dragged rides above the finger, so it can be seen
 const TAP_SLOP = 30;                    // a finger that moved less than this tapped
+const HOLD_MS = 600;                    // a press on the guest this long opens the menu
 const DARKEN_MS = 1000;                 // prosciutto darkening from the heat of the pizza
 const MOUTH_AT = { x: HATCH.x, y: 355 };  // the guest's mouth
 const HOT: ReadonlySet<Ingredient> = new Set<Ingredient>(['feferoni', 'tabasco']);
@@ -59,7 +61,8 @@ type Drag =
  * Pizzeria, seen from behind the counter: customers come to the window one after another for as long as the player
  * stays (◀ leaves), each pays for a correct pizza, and their order hangs on a ticket. Tap a tin or drag from it onto the pizza (sauce, cheese, then toppings), then tap the pizza (or drag it)
  * into the oven, and again to the window. Every tin is always open, and a tap on the ticket lists what the order needs.
- * A wrong pizza means the same customer orders again; dragging it to the bin starts it over.
+ * A long press on the guest opens a menu to
+ * tick which pizzas customers order. A wrong pizza means the same customer orders again; dragging it to the bin starts it over.
  */
 export class PizzaMaker extends StageScene {
   private served = 0;                   // customers who got their pizza
@@ -69,10 +72,13 @@ export class PizzaMaker extends StageScene {
   private peeked = false;               // the list was looked up for this order (or it is already paid): it pays less
   private order: Ingredient[] = [];
   private want!: Pizza;
+  private rotation = loadRotation();     // the pizzas customers order
   private busy = true;
   private baked = false;
   private inOven = 0;                   // pieces that were on the pizza when it was baked
   private drag?: Drag;
+  private hold?: { id: number; timer: Phaser.Time.TimerEvent };
+  private menu?: Phaser.GameObjects.Container;
   private bubble?: Phaser.GameObjects.Container;
   private bubbleAt = 0;                 // when it opened: a tap right away is not an answer to it
   private pizza!: Phaser.GameObjects.Container;
@@ -87,6 +93,8 @@ export class PizzaMaker extends StageScene {
     this.served = 0; this.clean = 0; this.wrongOnce = false; this.order = [];
     this.busy = true; this.baked = false; this.drag = undefined;
     this.customer = undefined; this.ticket = undefined; this.bubble = undefined;
+    this.hold = undefined; this.menu = undefined;
+    this.rotation = loadRotation();
     this.backdrop(0xfff1c9);
     this.buildKitchen();
     this.wallet = coinCounter(this);
@@ -159,9 +167,15 @@ export class PizzaMaker extends StageScene {
 
   private grab(p: Phaser.Input.Pointer): void {
     if (this.leaving) return;
+    if (this.menu) { this.choose(p); return; }
     if (this.bubble) { this.closeBubble(); return; }
     if (this.ticket && onTicket(p.x, p.y)) { this.flipTicket(); return; } // reading is always allowed
     if (this.busy || this.drag) return;
+    if (onHatch(p.x, p.y)) {
+      this.endHold();
+      this.hold = { id: p.id, timer: this.time.delayedCall(HOLD_MS, () => this.openMenu()) };
+      return;
+    }
     const tin = tinAt(p.x, p.y);
     if (tin) {
       sfx.pop();
@@ -175,7 +189,13 @@ export class PizzaMaker extends StageScene {
     }
   }
 
+  private endHold(): void {
+    this.hold?.timer.remove();
+    this.hold = undefined;
+  }
+
   private carry(p: Phaser.Input.Pointer): void {
+    if (this.hold?.id === p.id && p.getDistance() >= TAP_SLOP) this.endHold();
     const d = this.drag;
     if (!d || d.id !== p.id) return;
     if (d.tin) d.ghost.setPosition(p.x, p.y - LIFT);
@@ -186,6 +206,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private drop(p: Phaser.Input.Pointer): void {
+    if (this.hold?.id === p.id) this.endHold();
     const d = this.drag;
     if (!d || d.id !== p.id) return;
     this.drag = undefined;
@@ -309,7 +330,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private nextCustomer(): void {
-    this.want = Phaser.Utils.Array.GetRandom(TIERS[this.served % TIERS.length]);
+    this.want = nextPizza(this.served, this.rotation);
     this.wrongOnce = false;
     this.peeked = false;
     this.busy = true;
@@ -323,6 +344,64 @@ export class PizzaMaker extends StageScene {
         this.refresh();
       },
     });
+  }
+
+  /** A long press on the guest: every pizza, to tick which ones customers order. */
+  private openMenu(): void {
+    this.hold = undefined;
+    if (this.busy || this.drag || this.leaving) return; // another finger got busy meanwhile
+    this.busy = true;
+    this.refresh();
+    sfx.pop();
+    const shade = this.add.rectangle(0, 0, W, H, INK, 0.75).setOrigin(0).setInteractive(); // blocks ◀ and the bin
+    const cards = TIERS.flat().map((pizza, i) => {
+      const { x, y, w, h } = menuCell(i);
+      const g = this.add.graphics().fillStyle(0xffffff).fillRoundedRect(-w / 2, -h / 2, w, h, 24);
+      const name = text(this, 0, 140, t(`pizza.${pizza.id}`), 44);
+      if (name.width > w - 20) name.setScale((w - 20) / name.width);
+      const face = this.add.container(0, 0, [g, buildPizza(this, 0, -30, 0.34, layersOf(pizza), 'baked'), name]).setName('face');
+      const tick = this.add.image(w / 2 - 55, -h / 2 + 55, 'pizza-check').setScale(0.25).setName('tick');
+      return this.add.container(x, y, [face, tick]).setName(pizza.id);
+    });
+    const done = menuCell(cards.length); // the free place after the last pizza closes the menu
+    const ok = this.add.image(done.x, done.y, 'pizza-check').setScale(0.8);
+    this.menu = this.add.container(0, 0, [shade, ...cards, ok]).setDepth(9500);
+    this.showTicks();
+  }
+
+  private showTicks(): void {
+    for (const { id } of TIERS.flat()) {
+      const card = this.menu!.getByName(id) as Phaser.GameObjects.Container;
+      const on = this.rotation.has(id);
+      (card.getByName('face') as Phaser.GameObjects.Container).setAlpha(on ? 1 : 0.35);
+      (card.getByName('tick') as Phaser.GameObjects.Image).setVisible(on);
+    }
+  }
+
+  /** A tap on a pizza in the menu ticks or unticks it; a tap on the big check closes the menu. */
+  private choose(p: Phaser.Input.Pointer): void {
+    const all = TIERS.flat();
+    const i = menuAt(p.x, p.y, all.length + 1);
+    if (i === undefined) return;
+    if (i === all.length) { this.closeMenu(); return; }
+    if (!toggle(this.rotation, all[i].id)) { sfx.boing(); return; }
+    sfx.pop();
+    saveRotation(this.rotation);
+    this.showTicks();
+  }
+
+  /** A guest whose pizza is no longer in the rotation orders another. */
+  private closeMenu(): void {
+    sfx.pop();
+    this.menu!.destroy();
+    this.menu = undefined;
+    this.busy = false;
+    this.refresh();
+    if (this.rotation.has(this.want.id)) return;
+    this.want = nextPizza(this.served, this.rotation);
+    this.tweens.killTweensOf(this.ticket!);
+    this.ticket!.destroy();
+    this.showOrder();
   }
 
   /** The ticket has two sides: the picture of the pizza, and the list of what goes on it. */

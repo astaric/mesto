@@ -10,6 +10,8 @@ First person, from behind the counter: the guest's window top left, the order ti
 - a tap on the pizza puts it into the oven, a tap on the baked pizza serves it; dragging it to the oven or the window does the same;
 - the pizza onto the bin throws it away (tapping the bin does the same).
 
+Holding a finger on the guest opens a menu of all the pizzas. A tap ticks one in or out of the rotation (at least one stays); the big check closes it. Customers order only ticked pizzas, taking turns through the tiers that have any (`pizzaRotation.ts`, saved as `pizza-menu`, erased by the reset). The waiting guest orders again only if their pizza was unticked; the pizza on the board stays.
+
 A glow marks where the pizza can go next. Every ingredient has one tin, always open and always in the same place, so it can be learned. Tapping the order ticket flips it between the picture and a list of the ingredients (icon, name from `ingredientName()`, count).
 
 ## Ingredients and pizzas

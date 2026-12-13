@@ -17,6 +17,9 @@ const BIN_DROP: Box = { x: BIN.x, y: BIN.y, w: 320, h: 320 };
 /** The order ticket, hanging between the window and the oven. */
 export const TICKET: Box = { x: 990, y: 310, w: 400, h: 510 };
 
+/** The cell of the `i`-th pizza in the menu that covers the screen: five to a row. */
+export const menuCell = (i: number): Box => ({ x: 244 + (i % 5) * 390, y: 188 + Math.floor(i / 5) * 386, w: 370, h: 366 });
+
 /** How far from the middle of the board a dropped ingredient still lands on the pizza. */
 const DROP_RADIUS = 330;
 /** How far from its middle the pizza can be picked up. */
@@ -43,6 +46,10 @@ export const tinAt = (x: number, y: number): Tin | undefined => TINS.find((tin) 
 export const onBoard = (x: number, y: number): boolean => near(x, y, DROP_RADIUS);
 export const onPizza = (x: number, y: number): boolean => near(x, y, GRAB_RADIUS);
 export const onTicket = (x: number, y: number): boolean => inside(TICKET, x, y);
+export const onHatch = (x: number, y: number): boolean => inside(HATCH, x, y);
+/** Which of the first `count` menu cells is under the finger. */
+export const menuAt = (x: number, y: number, count: number): number | undefined =>
+  Array.from({ length: count }, (_, i) => i).find((i) => inside(menuCell(i), x, y));
 
 /** Where a dragged pizza was let go. */
 export function pizzaTarget(x: number, y: number): 'oven' | 'guest' | 'bin' | null {

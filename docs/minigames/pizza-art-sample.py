@@ -234,12 +234,12 @@ def tomato(b):
 
 
 def artichoke(b):
-    """A quarter of an artichoke heart: a pale stem end, leaves fanning out to the tips, two cut sides."""
-    d = 'M-8 40 C-20 34 -34 8 -32 -18 L-22 -14 L-20 -36 L-8 -26 L2 -46 L10 -26 L24 -34 L22 -12 L32 -14 C32 10 20 34 6 40Z'
-    heart = path('M-6 36 C-18 26 -24 10 -20 2 C-10 10 -4 -2 0 -8 C6 0 12 10 22 2 C22 16 14 30 4 36Z', c(b, '#f6f0b8', '#efcf72'), 0, 'none')
-    leaves = path('M0 26 L-25 -13 M0 26 L-13 -28 M0 26 L2 -36 M0 26 L15 -27 M0 26 L26 -10', w=4, stroke=c(b, '#6f8a34', '#7a5c16'))
-    choke = path('M-14 4 q6 8 14 -6 q6 12 16 6', w=4, stroke=c(b, '#9a7fb0', '#8a5a4a'))
-    return path(d, c(b, '#b7c96a', '#c3a23c'), 0, 'none') + heart + leaves + choke + path(d, w=5)
+    """A quarter of an artichoke, cut side up: straight cut edge, round outer side, leaf layers nested around the heart."""
+    shell = ('M-18 -48 C-4 -42 8 -32 13 -20 L22 -24 C28 -14 31 -4 30 6 L38 4 C40 28 24 44 2 45 L2 54 L-14 54 L-16 44 '
+             'C-20 30 -20 -20 -18 -48Z')
+    nested = lambda k, fill: f'<g transform="translate(-13 36) scale({k}) translate(13 -36)">{path(shell, fill, 4 / k)}</g>'
+    return (path(shell, c(b, '#8fa84a', '#9a7a28'), 5) + nested(0.76, c(b, '#c9d77e', '#c9a543')) + nested(0.52, c(b, '#f4eeb4', '#ecca6c'))
+            + path('M-12 12 C-4 8 2 16 0 24 C-4 30 -10 30 -12 28', c(b, '#b79ac4', '#a8704e'), 3))
 
 
 def basil(b):
@@ -484,7 +484,7 @@ LAYERS = {
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 11, 22, 160),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
-    'artichoke': pieces(artichoke, 5, 29, 135, 1.25), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),
+    'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 9, 30, 155), 'porcini': pieces(porcini, 9, 31, 155),
     'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),

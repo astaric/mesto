@@ -24,7 +24,7 @@ export function advance(bases: Bases, swing: 'homerun' | 'hit'): { bases: Bases;
 
 // ---------- fielding ----------
 
-export const OUTS = 3; // catches that end the computer's turn
+export const OUTS = 6; // catches that end the computer's turn
 export const CATCH_R = 150;
 export const FIELD = { x0: 220, y0: 720, x1: 1830, y1: 1200 }; // where the computer's balls come down
 export const RUN_SPEED = 900;

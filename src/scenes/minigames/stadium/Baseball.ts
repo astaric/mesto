@@ -12,7 +12,7 @@ import {
   GOOD_MS, OUTS, RUN_SPEED, advance, caught, flightMs, judgeSwing, landing, pitchMs, type Bases, type Spot, type Swing,
 } from './baseballLogic';
 
-const RUNS = 5;
+const RUNS = 10;
 const MOUND = { x: W / 2, y: 700 };
 const PLATE = { x: W / 2, y: 1300 };
 const BATTER = { x: PLATE.x - 270, y: PLATE.y + 170 };
@@ -21,8 +21,8 @@ const REST = -30; // the bat over the shoulder
 const RING = { wait: 0xffd23f, now: 0x3ee05a };
 const DIAMOND = { x: 1730, y: 560, r: 170 };
 
-/** First the child bats (tap when the pitch is in the ring; runners go round the bases) until five runs, then fields:
- *  the computer hits fly balls and the child sends the fielder under them until three are caught. */
+/** First the child bats (tap when the pitch is in the ring; runners go round the bases) until ten runs, then fields:
+ *  the computer hits fly balls and the child sends the fielder under them until six are caught. */
 export class Baseball extends StageScene {
   private goal!: Counter;
   private ball!: Phaser.GameObjects.Image;

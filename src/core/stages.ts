@@ -159,6 +159,13 @@ export function leaveSeries(door: string): void {
   progress.building = door;
 }
 
+/** The ◀ button of the StageMap: a series goes back to where it was started from, a plain journey to the game list. */
+export function leaveMap(): SceneKey {
+  if (!progress.sub) return 'GameSelect';
+  endSeries();
+  return hubScene();
+}
+
 /** The scene that shows the journey's progress and starts its next stage. */
 export function hubScene(): SceneKey {
   if (progress.solo && !progress.sub) return 'GameSelect'; // a stage played alone returns to the list (a series still has its map)

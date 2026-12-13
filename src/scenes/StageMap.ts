@@ -1,5 +1,5 @@
 import { W } from '../core/layout';
-import { progress, currentJourney, endSeries, hubScene, advanceFlow, starsEarned } from '../core/stages';
+import { progress, currentJourney, leaveMap, advanceFlow, starsEarned } from '../core/stages';
 import { sfx } from '../core/sfx';
 import { text, tapButton } from '../core/touch';
 import { GameScene } from '../core/GameScene';
@@ -38,8 +38,7 @@ export class StageMap extends GameScene {
     });
     // Any journey can be left at any time: a series goes back to the hub, a plain journey to the game list.
     circleButton(this, '◀', () => {
-      if (progress.sub) endSeries();
-      this.fadeToScene(progress.sub ? hubScene() : 'GameSelect');
+      if (!this.leaving) this.fadeToScene(leaveMap());
     });
     const next = stages[progress.index];
     if (!next) { this.scene.start(advanceFlow()); return; }

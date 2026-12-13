@@ -1,5 +1,5 @@
-import Phaser from 'phaser';
 import { W, H } from '../core/layout';
+import { GameScene } from '../core/GameScene';
 import { unlockAudio, sfx } from '../core/sfx';
 import { text, tapButton } from '../core/touch';
 import { CREAM, INK, INK_CSS, FONT } from '../core/theme';
@@ -7,10 +7,11 @@ import { startJourney, hubScene } from '../core/stages';
 import { circleButton } from '../core/ui';
 import { t, getLang, setLang, LANGS } from '../i18n';
 
-export class Title extends Phaser.Scene {
+export class Title extends GameScene {
   constructor() { super('Title'); }
 
   create(): void {
+    this.resetExit();
     this.cameras.main.setBackgroundColor(CREAM);
     text(this, W / 2, 260, 'Mesto', 190);
     const skyline = this.add.image(W / 2, 590, 'city-icon').setScale(0.95);
@@ -23,6 +24,7 @@ export class Title extends Phaser.Scene {
     // Play goes straight into the city and is the one big button; the other journeys sit under a small "Minigames" pill.
     // Either tap unlocks iOS audio.
     const play = tapButton(this, W / 2, 1090, t('title.play'), () => {
+      if (!this.claimExit()) return;
       unlockAudio();
       startJourney('city');
       this.scene.start(hubScene());
@@ -40,7 +42,7 @@ export class Title extends Phaser.Scene {
     const c = this.add.container(x, y, [bg, label]).setSize(500, 150).setInteractive();
     let busy = false;
     c.on('pointerdown', () => {
-      if (busy) return;
+      if (busy || !this.claimExit()) return;
       busy = true;
       unlockAudio();
       sfx.pop();
@@ -51,6 +53,6 @@ export class Title extends Phaser.Scene {
   /** Small corner button that switches to the other language and rebuilds the screen. */
   private languageToggle(): void {
     const next = LANGS[(LANGS.indexOf(getLang()) + 1) % LANGS.length];
-    circleButton(this, next.toUpperCase(), () => { setLang(next); this.scene.restart(); }, { fontSize: 52 });
+    circleButton(this, next.toUpperCase(), () => { if (!this.claimExit()) return; setLang(next); this.scene.restart(); }, { fontSize: 52 });
   }
 }

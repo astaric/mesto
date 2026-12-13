@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { enterStage, startSolo, advanceFlow, bankStars, currentCatch, currentJourney, endSeries, hubScene, journeys, leaveSeries, progress, startJourney, startSeries, stageKey, starsEarned, totalStars, type JourneyId } from './stages';
+import { enterStage, startSolo, leaveMap, advanceFlow, bankStars, currentCatch, currentJourney, endSeries, hubScene, journeys, leaveSeries, progress, startJourney, startSeries, stageKey, starsEarned, totalStars, type JourneyId } from './stages';
 import { artKeys } from '../test/art';
 import { en } from '../i18n/en';
 
@@ -71,6 +71,19 @@ describe('flow', () => {
     leaveSeries('stadium');
     expect(hubScene()).toBe('CityHub');
     expect(progress.building).toBe('stadium');
+  });
+
+  it('the map\'s back button leaves a series for the town, or for the list it was started from', () => {
+    startJourney('city');
+    startSeries('farm');
+    expect(leaveMap()).toBe('CityHub');
+    expect(progress.sub).toBeNull();
+
+    startSolo(journeys.city.stages.find((s) => s.id === 'farm')!);
+    expect(leaveMap()).toBe('GameSelect');
+
+    startJourney('food');
+    expect(leaveMap()).toBe('GameSelect');
   });
 
   it('leaving a series early goes back to the hub journey', () => {

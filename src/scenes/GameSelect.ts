@@ -72,7 +72,11 @@ export class GameSelect extends GameScene {
       sfx.pop();
       this.tweens.add({
         targets: card, scale: 0.92, duration: 90, yoyo: true,
-        onComplete: () => { const to = startSolo(stage); this.fadeToScene(to.scene, to.data); },
+        onComplete: () => {
+          if (this.leaving) return;
+          const to = startSolo(stage);
+          this.fadeToScene(to.scene, to.data);
+        },
       });
     });
   }

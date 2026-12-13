@@ -18,7 +18,11 @@ export class Stadium extends GameScene {
   create(): void {
     this.fadeInScene(0xbfe6b8);
     text(this, W / 2, 140, t('journey.stadium'), 120);
-    circleButton(this, '◀', () => { leaveSeries('stadium'); this.fadeToScene(hubScene()); });
+    circleButton(this, '◀', () => {
+      if (this.leaving) return;
+      leaveSeries('stadium');
+      this.fadeToScene(hubScene());
+    });
     // two rows of three
     journeys.stadium.stages.forEach((st, i) => {
       this.addCard(st, i, W / 2 + (i % 3 - 1) * (CARD_W + 80), i < 3 ? 560 : 1150);
@@ -34,6 +38,7 @@ export class Stadium extends GameScene {
     const card = this.add.container(x, y, [bg, icon, ...stars, label]).setSize(CARD_W, CARD_H).setInteractive();
     this.tweens.add({ targets: icon, y: -60, duration: 600 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     card.on('pointerdown', guardedTap(this, () => {
+      if (this.leaving) return;
       sfx.whoosh();
       const to = enterStage(stage);
       this.fadeToScene(to.scene, to.data);

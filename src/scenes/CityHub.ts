@@ -23,15 +23,12 @@ export class CityHub extends GameScene {
   private walls: Rect[] = [];
   private doors: Door[] = [];
   private joy!: Joystick;
-  private entering = false;
   private rightHud: { o: Phaser.GameObjects.GameObject & { x: number }; fromRight: number }[] = [];
   private hint!: Phaser.GameObjects.Text;
 
   constructor() { super('CityHub'); }
 
   create(): void {
-    this.entering = false;
-
     this.fadeInScene(0x7fd69a);
     this.cameras.main.setBounds(0, -NORTH, WORLD_W, WORLD_H + NORTH);
 
@@ -100,7 +97,7 @@ export class CityHub extends GameScene {
   // ---------- per-frame ----------
 
   update(_t: number, delta: number): void {
-    if (this.entering || !this.player) return;
+    if (this.leaving || !this.player) return;
     const dt = Math.min(delta, 50) / 1000;
 
     const v = this.joy.read();
@@ -140,7 +137,6 @@ export class CityHub extends GameScene {
   }
 
   private enter(d: Door): void {
-    this.entering = true;
     const stage = d.stage;
     const target = enterStage(stage);
     sfx.whoosh();
@@ -150,8 +146,6 @@ export class CityHub extends GameScene {
   }
 
   private leaveTown(): void {
-    if (this.entering) return;
-    this.entering = true;
     this.fadeToScene('Title', undefined, 300);
   }
 }

@@ -22,9 +22,8 @@ export function toggle(on: Set<PizzaId>, id: PizzaId): boolean {
   return true;
 }
 
-/** The order of customer number `served`: they take turns through the tiers that have anything ticked. */
-export function nextPizza(served: number, on: ReadonlySet<PizzaId>, random = Math.random): Pizza {
-  const tiers = TIERS.map((tier) => tier.filter((p) => on.has(p.id))).filter((tier) => tier.length);
-  const tier = tiers[served % tiers.length];
-  return tier[Math.floor(random() * tier.length)];
+/** A customer's order: any ticked pizza, each as likely as the others. */
+export function randomPizza(on: ReadonlySet<PizzaId>, random = Math.random): Pizza {
+  const ticked = TIERS.flat().filter((p) => on.has(p.id));
+  return ticked[Math.floor(random() * ticked.length)];
 }

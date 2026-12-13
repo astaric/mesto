@@ -10,7 +10,7 @@ import {
 } from './pizzaData';
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
-import { loadRotation, nextPizza, saveRotation, toggle } from './pizzaRotation';
+import { loadRotation, randomPizza, saveRotation, toggle } from './pizzaRotation';
 import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
@@ -330,7 +330,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private nextCustomer(): void {
-    this.want = nextPizza(this.served, this.rotation);
+    this.want = randomPizza(this.rotation);
     this.wrongOnce = false;
     this.peeked = false;
     this.busy = true;
@@ -398,7 +398,7 @@ export class PizzaMaker extends StageScene {
     this.busy = false;
     this.refresh();
     if (this.rotation.has(this.want.id)) return;
-    this.want = nextPizza(this.served, this.rotation);
+    this.want = randomPizza(this.rotation);
     this.tweens.killTweensOf(this.ticket!);
     this.ticket!.destroy();
     this.showOrder();

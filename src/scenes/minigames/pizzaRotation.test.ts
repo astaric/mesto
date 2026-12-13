@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TIERS, type PizzaId } from './pizzaData';
-import { loadRotation, nextPizza, saveRotation, toggle } from './pizzaRotation';
+import { loadRotation, randomPizza, saveRotation, toggle } from './pizzaRotation';
 
 const all = TIERS.flat().map((p) => p.id);
 
@@ -22,8 +22,8 @@ describe('pizza rotation', () => {
     expect([...on]).toEqual(['tuna']);
   });
 
-  it('orders only ticked pizzas, taking turns through the tiers that have some', () => {
+  it('orders any ticked pizza, and only those', () => {
     const on = new Set<PizzaId>(['margherita', 'spicy']);
-    expect([0, 1, 2, 3].map((n) => nextPizza(n, on).id)).toEqual(['margherita', 'spicy', 'margherita', 'spicy']);
+    expect([0, 0.49, 0.5, 0.99].map((r) => randomPizza(on, () => r).id)).toEqual(['margherita', 'margherita', 'spicy', 'spicy']);
   });
 });

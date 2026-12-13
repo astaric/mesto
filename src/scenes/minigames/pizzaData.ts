@@ -61,7 +61,7 @@ const sauceOnly = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base
 /** Without tomato sauce. */
 const cheeseOnly = (id: PizzaId, ...toppings: Ingredient[]): Pizza => ({ id, base: ['cheese'], toppings });
 
-/** Easy -> hard: the customers take turns through the tiers, the first from tier 0, the fourth from tier 0 again. */
+/** Easy -> hard, which is the order the menu shows them in; customers order at random. */
 export const TIERS: Pizza[][] = [
   [pizza('margherita'), pizza('romana', 'ham'), pizza('mushroom', 'mushrooms')],
   [pizza('fourSeasons', 'ham', 'mushrooms'), pizza('tuna', 'tuna', 'onion'), pizza('frankfurter', 'frankfurter', 'mushrooms', 'olives'),

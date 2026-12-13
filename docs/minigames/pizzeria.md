@@ -20,7 +20,7 @@ Each pizza has a `base` (sauce and mozzarella, or sauce only for Feta and Rocket
 
 ## Pay and stars
 
-Each correct pizza is paid at once, a coin for every two pieces on it, rounded up (`priceOf()`: Margherita 1, Spicy 5). A wrong one pays nothing until the guest gets the right one. There is no win screen: each pizza right at the first try is one star, banked at once (at most 3), because the hunt rifles need a total of stars.
+Each correct pizza is paid at once, 7 coins plus one for every two pieces on it, rounded up (`priceOf()`: Margherita 8, Spicy 12). A wrong one pays nothing until the guest gets the right one. There is no win screen: each pizza right at the first try is one star, banked at once (at most 3), because the hunt rifles need a total of stars.
 
 ## A wrong pizza
 

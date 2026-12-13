@@ -46,9 +46,9 @@ describe('pizza data', () => {
 
   it('charges more for a pizza with more on it', () => {
     const price = (id: string) => priceOf(all.find((p) => p.id === id)!);
-    expect(price('margherita')).toBe(1);
-    expect(price('harlekin')).toBe(3);
-    expect(price('spicy')).toBe(5);
+    expect(price('margherita')).toBe(8);
+    expect(price('harlekin')).toBe(10);
+    expect(price('spicy')).toBe(12);
   });
 
   it('layersOf shows the base, then the toppings', () => {

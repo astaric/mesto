@@ -67,8 +67,8 @@ export const TIERS: Pizza[][] = [
 /** The ingredients the customer's picture shows, bottom to top. A repeated one is listed once per tap. */
 export const layersOf = (p: Pizza): Ingredient[] => [...p.base, ...p.toppings].sort((a, b) => stackRank(a) - stackRank(b));
 
-/** Coins the guest pays for the pizza: the more goes on it, the more (a coin for every two pieces). */
-export const priceOf = (p: Pizza): number => Math.ceil((p.base.length + p.toppings.length) / 2);
+/** Coins the guest pays for the pizza: the more goes on it, the more (8 for the plainest: 7, and a coin for every two pieces). */
+export const priceOf = (p: Pizza): number => 7 + Math.ceil((p.base.length + p.toppings.length) / 2);
 
 /** The translation key of an ingredient's name (keys cannot have hyphens). */
 export const ingredientName = (k: Ingredient): `ingredient.${Exclude<Ingredient, 'sour-cream'> | 'sourCream'}` =>

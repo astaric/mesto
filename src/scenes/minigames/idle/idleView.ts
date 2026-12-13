@@ -7,6 +7,7 @@ import { CAP, PLANKS_PER_LOG, TUNING, cutterChopS, type StockId } from './idleDa
 import { MACHINE_COLOR, PAD_H, PILE_PAD_X, PIECE_COLOR, PIECE_D, PIECE_L, drawBox, drawMachine, drawPiece, drawPieces, lumberjack, rectDepth, stump, tree, type PieceKind } from './idleDraw';
 import { DEPTH as DEB_DEPTH, OUT_Y, RING_Y0, RING_Y1, TRUNK_X, buildDebarker, drawBlades, trunkY } from './idleDebarker';
 import { drawForklift } from './idleForklift';
+import { BAKED_SCALE, Bakery, type Box } from './idleBake';
 import { X_OUT } from './idleSawPose';
 import { sawBladesAt } from './idleSawPose';
 import { drawSawBase, drawSawRest, drawSawnLog, drawSawWorking, type SawParts } from './idleSaw';
@@ -15,7 +16,7 @@ import { plankPose, bladesAt } from './idlePlankPose';
 import { buildBridge, bridgeKey, destroyBridge, type Bridge } from './idleBridge';
 import { TRANSFER_SPEED, routeLength, routePoint, transferRoute } from './idleTransfer';
 import { drawTruck } from './idleTruck';
-import { toWorld, type Point, type Tile } from './idleIso';
+import { TILE_W, toWorld, type Point, type Tile } from './idleIso';
 import { DEBARKER, LANDING, PILE, LOADING_YARD, ROW_IDS, STORAGE, centre, slotRect, type RowId, type SlotIndex, type TileRect } from './idleLayout';
 import { hasForkliftManager, hasManager, hasTruckManager, haulerHasJob, lastRow, machineItem, offer, planterHasJob, slotOffer, workerHasJob, type UpgradeItem, type Hauler, type Machine, type MachineId, type IdleState, type Plot, type Truck } from './idleLogic';
 
@@ -33,6 +34,16 @@ const PLUS_COLOR = 0x58c46a;
 const BAR_W = 150;
 const PLANTER_SHIRT = 0x3f7fcf;
 
+// what the baked pictures cover (idleBake.ts): around the foot of a tree, around the place of a vehicle
+const TREE_BOX: Box = { x: -52, y: -144, w: 104, h: 148 };
+const FORKLIFT_BOX: Box = { x: -200, y: -200, w: 400, h: 320 };
+const TRUCK_BOX: Box = { x: -400, y: -320, w: 800, h: 540 };
+/** A pile's pad on the screen, with room above for the layers. */
+function pileBox(r: TileRect): Box {
+  const left = toWorld(r.gx0, r.gy1 + 1).x, right = toWorld(r.gx1 + 1, r.gy0).x, top = toWorld(r.gx0, r.gy0).y - 3 * TILE_W / 2, bottom = toWorld(r.gx1 + 1, r.gy1 + 1).y;
+  return { x: left - 40, y: top, w: right - left + 80, h: bottom - top + 20 };
+}
+
 /** The piece a machine works on and the one it has finished. */
 const PIECES: Record<MachineId, { working: PieceKind; done: PieceKind }> = {
   debarker: { working: 'trunk', done: 'peeled' },
@@ -49,8 +60,8 @@ const STACKS: readonly { id: StockId; rect: TileRect; kind: PieceKind; pad: numb
 ];
 
 /** A thing that drives: its Graphics, the way it faces and what it was last drawn as. */
-interface Mover { g: Phaser.GameObjects.Graphics; last: Tile; dx: number; dy: number; key: string }
-const mover = (g: Phaser.GameObjects.Graphics, p: Tile, dx: number, dy: number): Mover => ({ g, last: { gx: p.gx, gy: p.gy }, dx, dy, key: '' });
+interface Mover { g: Phaser.GameObjects.Image; last: Tile; dx: number; dy: number; key: string }
+const mover = (g: Phaser.GameObjects.Image, p: Tile, dx: number, dy: number): Mover => ({ g, last: { gx: p.gx, gy: p.gy }, dx, dy, key: '' });
 /** Turns the mover the way it has just moved along its axis. */
 function face(m: Mover, pos: Tile, axis: 'x' | 'y'): void {
   const d = axis === 'x' ? pos.gx - m.last.gx : pos.gy - m.last.gy;
@@ -77,7 +88,7 @@ interface MachineView {
 /** An empty lot for a machine: the plus (and the price) shown while it can be bought. */
 interface LotView { row: RowId; slot: SlotIndex; rect: TileRect; at: Point; plus: Phaser.GameObjects.Graphics | null; tag: Phaser.GameObjects.Container | null; tagPrice: number; shown: boolean }
 
-interface PlotView { tree: Phaser.GameObjects.Graphics; stump: Phaser.GameObjects.Graphics; at: Point; phase: Plot['phase'] }
+interface PlotView { tree: Phaser.GameObjects.Image; stump: Phaser.GameObjects.Image; at: Point; phase: Plot['phase'] }
 /** A bar that follows a vehicle and shows how long it will still work. */
 interface ActiveBar { g: Phaser.GameObjects.Graphics; step: number }
 const HINT_HAULER = 0;
@@ -110,20 +121,27 @@ export class IdleView {
   private readonly addHauler: () => void;
   /** The logging truck first, then the exit trucks (more come as the exit trucks' levels buy them). */
   private readonly trucks: Mover[];
-  private readonly stacks = new Map<StockId, { g: Phaser.GameObjects.Graphics; key: string }>();
+  private readonly stacks = new Map<StockId, { texture: string; box: Box; key: string }>();
+  private readonly bakery: Bakery;
 
   constructor(scene: Phaser.Scene, world: Phaser.GameObjects.Layer, s: IdleState) {
     this.scene = scene;
     this.world = world;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { world.add(o); return o; };
 
+    const bakery = this.bakery = new Bakery(scene);
+    // a forklift has few looks: they are kept (updateHauler swaps them); every truck has a texture of its own, painted when its load changes
+    const forklift = (): Phaser.GameObjects.Image => add(bakery.show(bakery.picture('empty', FORKLIFT_BOX, () => {}), FORKLIFT_BOX));
+
     // every tree of the forest is a plot: a tree and a stump each (the stump shows when the tree is gone), same size, on the grid
+    // all trees look the same, and so do all stumps: one picture each
+    const treeKey = bakery.texture(TREE_BOX), stumpKey = bakery.texture(TREE_BOX);
+    bakery.paint(treeKey, TREE_BOX, (g) => tree(g, { x: 0, y: 0 }));
+    bakery.paint(stumpKey, TREE_BOX, (g) => stump(g, { x: 0, y: 0 }));
     this.plots = s.plots.map((plot) => {
       const at = toWorld(plot.tree.gx, plot.tree.gy);
-      const tr = add(scene.add.graphics().setPosition(at.x, at.y).setDepth(plot.tree.gx + plot.tree.gy + 0.2));
-      const st = add(scene.add.graphics().setPosition(at.x, at.y).setDepth(plot.tree.gx + plot.tree.gy + 0.1));
-      tree(tr, { x: 0, y: 0 });
-      stump(st, { x: 0, y: 0 });
+      const tr = add(bakery.show(treeKey, TREE_BOX).setPosition(at.x, at.y).setDepth(plot.tree.gx + plot.tree.gy + 0.2));
+      const st = add(bakery.show(stumpKey, TREE_BOX).setPosition(at.x, at.y).setDepth(plot.tree.gx + plot.tree.gy + 0.1));
       st.setVisible(false);
       return { tree: tr, stump: st, at, phase: plot.phase };
     });
@@ -138,14 +156,24 @@ export class IdleView {
     this.factoryBadge = add(text(scene, 0, 0, '⬆️', HINT_SIZE).setDepth(5001).setVisible(false));
     this.badge = add(text(scene, this.landingAt.x, this.landingAt.y - 150, '⬆️', HINT_SIZE).setDepth(5001).setVisible(false));
 
-    this.haulers = s.haulers.map((h) => mover(add(scene.add.graphics()), h.pos, h.id === 'f2' ? -1 : 1, 0)); // F2 waits at the belt's output end, facing the machine
-    this.addHauler = () => this.haulers.push(mover(add(scene.add.graphics()), s.haulers[this.haulers.length].pos, 1, 0));
+    this.haulers = s.haulers.map((h) => mover(forklift(), h.pos, h.id === 'f2' ? -1 : 1, 0)); // F2 waits at the belt's output end, facing the machine
+    this.addHauler = () => this.haulers.push(mover(forklift(), s.haulers[this.haulers.length].pos, 1, 0));
     // the logging truck stands facing up the road (it drives its loop from there); the delivery truck faces down
-    this.trucks = s.trucks.map((truck) => mover(add(scene.add.graphics().setVisible(false)), truck.pos, 0, truck.id === 'logging' ? -1 : 1));
+    this.trucks = s.trucks.map((truck) => mover(this.addTruck(), truck.pos, 0, truck.id === 'logging' ? -1 : 1));
 
-    for (const st of STACKS) this.stacks.set(st.id, { g: add(scene.add.graphics().setDepth(st.rect.gx1 + 1 - st.pad + st.rect.gy1 + 1 - st.pad + 0.5)), key: '' });
+    for (const st of STACKS) {
+      const box = pileBox(st.rect), texture = bakery.texture(box); // drawn in world coordinates
+      add(bakery.show(texture, box)).setDepth(st.rect.gx1 + 1 - st.pad + st.rect.gy1 + 1 - st.pad + 0.5);
+      this.stacks.set(st.id, { texture, box, key: '' });
+    }
     this.hints = [0, 1, 2, 3, 4].map(() => add(text(scene, 0, 0, '👆', HINT_SIZE).setDepth(5001).setVisible(false)));
     this.activeBars = [0, 1, 2, 3, 4].map(() => ({ g: add(scene.add.graphics().setDepth(5000)), step: -1 }));
+  }
+
+  private addTruck(): Phaser.GameObjects.Image {
+    const image = this.bakery.show(this.bakery.texture(TRUCK_BOX), TRUCK_BOX).setVisible(false);
+    this.world.add(image);
+    return image;
   }
 
   private drawCutter(c: { g: Phaser.GameObjects.Graphics; carry: boolean }, carrying: boolean): void {
@@ -196,9 +224,7 @@ export class IdleView {
     while (this.haulers.length < s.haulers.length) this.addHauler(); // F3 joins at forklift level 40
     s.haulers.forEach((h, i) => this.updateHauler(h, this.haulers[i], i, s, ms));
     while (this.trucks.length < s.trucks.length) { // a new exit truck
-      const g = this.scene.add.graphics().setVisible(false);
-      this.world.add(g);
-      this.trucks.push(mover(g, s.trucks[this.trucks.length].pos, 0, 1));
+      this.trucks.push(mover(this.addTruck(), s.trucks[this.trucks.length].pos, 0, 1));
     }
     s.trucks.forEach((tr, i) => this.updateTruck(tr, this.trucks[i], s, ms));
     for (const st of STACKS) this.updateStack(st, s.stock[st.id], st.id === 'yard' ? PRODUCT_KIND[lastRow(s)] : st.kind);
@@ -293,7 +319,7 @@ export class IdleView {
       default: treeShown = false;
     }
     v.phase = p.phase;
-    v.tree.setVisible(treeShown).setScale(scale).setAngle(angle);
+    v.tree.setVisible(treeShown).setScale(scale * BAKED_SCALE).setAngle(angle);
     v.stump.setVisible(!treeShown || p.phase === 'chopping');
   }
 
@@ -360,7 +386,11 @@ export class IdleView {
     if (h.path.length === 0 && h.at.startsWith('out1')) { m.dx = -1; m.dy = 0; }
     const kind: PieceKind = h.id === 'f1' ? 'trunk' : h.id === 'f2' ? 'peeled' : PRODUCT_KIND[lastRow(s)];
     const key = `${m.dx},${m.dy},${h.carrying},${kind}`;
-    if (key !== m.key) { m.key = key; drawForklift(m.g, m.dx, m.dy, Math.min(h.carrying, 4), kind); }
+    if (key !== m.key) {
+      m.key = key;
+      const cargo = Math.min(h.carrying, 4);
+      m.g.setTexture(this.bakery.picture(cargo ? `${m.dx},${m.dy},${cargo},${kind}` : `${m.dx},${m.dy}`, FORKLIFT_BOX, (g) => drawForklift(g, m.dx, m.dy, cargo, kind)));
+    }
     const w = toWorld(h.pos.gx, h.pos.gy);
     // a forklift is always drawn above the log saw it works at (its trunk, disc and frame), wherever it stands round it
     const sawDepth = s.machines.reduce((d, mc) => {
@@ -380,7 +410,7 @@ export class IdleView {
     face(m, tr.pos, tr.axis);
     const kind: PieceKind = tr.id === 'logging' ? 'trunk' : PRODUCT_KIND[lastRow(s)];
     const key = `${m.dx},${m.dy},${tr.cargo},${kind}`;
-    if (key !== m.key) { m.key = key; drawTruck(m.g, m.dx, m.dy, TRUCK_COLOR[tr.id], kind, tr.cargo); }
+    if (key !== m.key) { m.key = key; this.bakery.paint(m.g.texture.key, TRUCK_BOX, (g) => drawTruck(g, m.dx, m.dy, TRUCK_COLOR[tr.id], kind, tr.cargo)); }
     const w = toWorld(tr.pos.gx, tr.pos.gy);
     m.g.setPosition(w.x, w.y).setDepth(tr.pos.gx + tr.pos.gy + 1.5);
     if (tr.id === 'logging') {
@@ -394,12 +424,11 @@ export class IdleView {
     const o = this.stacks.get(st.id)!, key = `${n},${kind}`;
     if (o.key === key) return;
     o.key = key;
-    o.g.clear();
     const px = st.padX ?? st.pad, r = st.rect, w = r.gx1 - r.gx0 + 1 - 2 * px, d = r.gy1 - r.gy0 + 1 - 2 * st.pad;
     const axis = w >= PIECE_L ? 'x' : 'y', cw = axis === 'x' ? PIECE_L : PIECE_D, cd = axis === 'x' ? PIECE_D : PIECE_L;
     const nx = Math.max(1, Math.floor(w / cw)), ny = Math.max(1, Math.floor(d / cd));
     const x0 = r.gx0 + px + (w - nx * cw) / 2, y0 = r.gy0 + st.pad + (d - ny * cd) / 2;
-    drawPieces(o.g, toWorld, kind, Math.min(n, CAP[st.id] * PLANKS_PER_LOG), x0, y0, PAD_H, nx, ny, axis); // the yard holds more of them where the line makes boards
+    this.bakery.paint(o.texture, o.box, (g) => drawPieces(g, toWorld, kind, Math.min(n, CAP[st.id] * PLANKS_PER_LOG), x0, y0, PAD_H, nx, ny, axis)); // the yard holds more of them where the line makes boards
   }
 
   /** The debarker: a trunk slides along the belt into the ring (the dark half behind it) and out of it peeled (in front) while the blades turn and chips fall. */

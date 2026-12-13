@@ -14,3 +14,9 @@ The log saw (saw 1; design: `docs/minigames/idle-logsaw-levels-sample.svg`, vers
 The debarker is turned so that its belt runs along gy (input end north, output end south), which lets the forklifts, whose load lies across their forks, put a trunk on it and take one off from the side: F1 drives in along gx from the west to `STATIONS.debarkerIn` (gy `LANE_GY - 1.3`), F2 from the east to `debarkerOut` (gy `LANE_GY + 1.5`); a station may have an `approach` waypoint between its `via` (on the lane) and its `pos`, so the last leg is along gx. The peeled trunk waits on the belt's output end.
 
 **Machine progress bars:** the debarker and the log saw (saw 1) are animated and show their state by the animation, so they have no progress bar; the plank saw and the planer (flat blocks for now) still show a bar.
+
+## Baked pictures (`idleBake.ts`)
+
+Trees, stumps, stock piles, trucks and forklifts are not left on screen as `Graphics` (Phaser re-processes those every frame): their drawing functions paint into textures on the GPU, shown as `Image`s. A truck or pile is painted again only when what it shows changes; trees and stumps share one texture each; forklift looks are kept and swapped. Each kind has a fixed box in `idleView.ts` (`TREE_BOX`, `TRUCK_BOX`, ...): **whatever is drawn outside its box is cut off**, so widen the box when a drawing grows. Machines and their animations are still `Graphics`.
+
+To measure frame time, time the game's real loop (`prestep` to `postrender`). Calling `game.step()` back to back counts waiting for the GPU as CPU time.

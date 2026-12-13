@@ -164,8 +164,21 @@ def sour_cream(b):
 
 
 def parmesan(b):
-    d = 'M-30 -4 C-14 -22 12 -18 30 -8 C20 4 8 2 2 12 C-8 20 -24 14 -30 -4Z'
-    return path(d, c(b, '#fbe9a6', '#e9b650'), 4) + path('M-18 -3 q14 -9 32 -3', w=3, stroke=c(b, '#fff8d8', '#ffe093'))
+    """A thin shaving, curled over at one end."""
+    d = 'M-34 6 C-26 -14 -4 -20 12 -16 C16 -8 24 -12 34 -6 C30 8 16 4 8 12 C-6 8 -20 18 -34 6Z'
+    curl = 'M12 -16 C30 -24 44 -8 34 -6 C26 -5 16 -8 12 -16Z'
+    return path(d, '#fdf0b8', 3.5) + path(curl, '#e9cd74', 3.5) + path('M-24 4 C-12 -6 0 -8 10 -7', w=2.5, stroke='#fffbe4')
+
+
+def parmesan_baked():
+    """The shavings have melted into the cheese: a faint trace of each, and many brown spots."""
+    melted = ''.join(oval(x, y, 22, 13, '#fbe8a8', 0, 'none', r) for x, y, r in spots(11, 19, 150))
+    brown = ''
+    for i, (x, y, r) in enumerate(spots(30, 61, 165)):
+        k = (1.0, 0.65, 0.45, 0.8, 0.55)[i % 5]
+        brown += at(x, y, path('M-15 -2 C-13 -13 2 -12 8 -9 C18 -8 17 6 8 9 C0 15 -12 10 -15 -2Z', '#dfa246', 0, 'none')
+                    + oval(1, 0, 7, 5, '#b9742a', 0, 'none'), r, k)
+    return melted + brown
 
 
 def gouda(b):
@@ -531,7 +544,7 @@ LAYERS = {
     'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 7, 13, 150),
     'pork-neck': pieces(pork_neck, 9, 14, 155), 'chicken': pieces(chicken, 11, 15, 160),
     'anchovies': pieces(anchovy, 8, 16, 145), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
-    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': pieces(parmesan, 17, 19, 170),
+    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked()) if b else pieces(parmesan, 14, 19, 160)(b),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
     'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 9, 27, 140), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
@@ -587,7 +600,7 @@ GROUPS = [
         ('seafood', 'Seafood mix', 'Morski sadeži', 'Morski sadeži', 'prawn turns pink, rings golden'),
     ]),
     ('Cheeses', 'b', [
-        ('parmesan', 'Parmesan', 'Parmezan', 'Sv. Ana, Gamberi, Štirje siri, Rukola', 'golden'),
+        ('parmesan', 'Parmesan', 'Parmezan', 'Sv. Ana, Gamberi, Štirje siri, Rukola', 'melts in, more brown spots'),
         ('gouda', 'Gouda', 'Gauda', 'Štirje siri', 'wedges melt into puddles'),
         ('gorgonzola', 'Gorgonzola', 'Gorgonzola', 'Štirje siri', 'crumbles melt, mould stays'),
         ('nacho-cheese', 'Nacho cheese', 'Nacho sir', 'Kurišče', 'strips melt'),

@@ -414,6 +414,14 @@ def sausage_icon():
     return svg(200, joins + one + f'<g transform="translate(200 0) scale(-1 1)">{one}</g>')
 
 
+def sauce_icon():
+    """Replaces the whole tomato of pizza-ico-sauce, which looked like the fresh tomato: a bowl of sauce with a ladle."""
+    swirl = path('M52 102 C66 90 96 92 92 104 C88 114 66 110 72 101', w=6, stroke='#ff8a7a')
+    handle = 'M118 104 L160 42 C166 32 178 34 180 44'
+    ladle = path(handle, w=20, stroke=INK) + path(handle, w=9, stroke='#cfd6dd') + oval(114, 106, 24, 11, '#cfd6dd', 6) + oval(114, 105, 15, 5, '#c22f27', 0, 'none')
+    return svg(200, bowl('#e5483f', swirl + ladle))
+
+
 ICONS = {
     'salami': salami_icon(),
     'sausage': sausage_icon(),
@@ -597,7 +605,7 @@ def card(title, sub, icon, raw, baked, note='', labels=('assembling', 'baked')):
 
 
 def existing_card(k, en, sl):
-    icon = art(f'pizza-ico-{k}')
+    icon = uri(sauce_icon()) if k == 'sauce' else art(f'pizza-ico-{k}')
     if k == 'sauce':
         raw = baked = BASE_RAW[:2]
     elif k == 'cheese':

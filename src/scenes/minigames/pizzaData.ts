@@ -77,13 +77,40 @@ export function ingredientList(p: Pizza): { k: Ingredient; n: number }[] {
   return [...new Set(all)].map((k) => ({ k, n: all.filter((o) => o === k).length }));
 }
 
-/** Correct (the pizza is complete) = the pizza's base first, then exactly the toppings (any order, nothing missing or extra).
+/** One thing wrong with a served pizza. */
+export type Mistake =
+  | { kind: 'missing'; k: Ingredient; n: number }
+  | { kind: 'extra'; k: Ingredient }
+  | { kind: 'raw'; k: Ingredient }        // an oven ingredient added after baking
+  | { kind: 'baked'; k: Ingredient }      // an after-baking ingredient that went into the oven
+  | { kind: 'order'; first: Ingredient; then: Ingredient };
+
+/** Everything wrong with the pizza, none if it is right: the pizza's base first, then exactly the toppings (any order).
  *  `inOven` is how many of the pieces were on it when it was baked: each must be an oven ingredient, and what came later an after-baking one. */
-export function check(order: Ingredient[], p: Pizza, inOven: number): boolean {
-  if (order.length !== p.base.length + p.toppings.length) return false;
-  if (!order.every((k, i) => isAfterBake(k) === i >= inOven)) return false;
-  if (!p.base.every((b, i) => order[i] === b)) return false;
-  const rest = order.slice(p.base.length).sort();
-  const want = [...p.toppings].sort();
-  return rest.every((k, i) => k === want[i]);
+export function mistakes(order: Ingredient[], p: Pizza, inOven: number): Mistake[] {
+  const want = [...p.base, ...p.toppings];
+  const count = (list: Ingredient[], k: Ingredient): number => list.filter((o) => o === k).length;
+  const missing: Mistake[] = [...new Set(want)].flatMap((k) => {
+    const n = count(want, k) - count(order, k);
+    return n > 0 ? [{ kind: 'missing', k, n }] : [];
+  });
+  const extra: Mistake[] = [...new Set(order)].filter((k) => count(order, k) > count(want, k)).map((k) => ({ kind: 'extra', k }));
+  // Timing and order only matter for what the pizza should have: an extra is already wrong as it is.
+  const phase = new Map<Ingredient, Mistake>();
+  order.forEach((k, i) => {
+    if (want.includes(k) && count(order, k) <= count(want, k) && isAfterBake(k) !== i >= inOven) phase.set(k, { kind: isAfterBake(k) ? 'baked' : 'raw', k });
+  });
+  return [...missing, ...extra, ...phase.values(), ...misplacedBase(order, p)];
 }
+
+/** The first base ingredient that something which belongs above it got under. */
+function misplacedBase(order: Ingredient[], p: Pizza): Mistake[] {
+  for (const [rank, first] of p.base.entries()) {
+    const at = order.indexOf(first);
+    const then = order.slice(0, Math.max(at, 0)).find((k) => p.base.indexOf(k) > rank || p.toppings.includes(k));
+    if (then) return [{ kind: 'order', first, then }];
+  }
+  return [];
+}
+
+export const check = (order: Ingredient[], p: Pizza, inOven: number): boolean => mistakes(order, p, inOven).length === 0;

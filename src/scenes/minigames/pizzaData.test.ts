@@ -3,7 +3,7 @@ import { artKeys } from '../../test/art';
 import { en } from '../../i18n/en';
 import {
   INGREDIENTS, MAX_LAYERS, TIERS, canAdd, check, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf,
-  maxPieces, stackRank, type Ingredient, type Pizza,
+  maxPieces, mistakes, stackRank, type Ingredient, type Pizza,
 } from './pizzaData';
 
 const all = TIERS.flat();
@@ -127,5 +127,29 @@ describe('rules', () => {
     expect(served([...order, 'feferoni'], test)).toBe(false);
     expect(served(order.filter((k) => k !== 'feferoni'), test)).toBe(false);
     expect(served(['sauce', 'cheese', ...order.slice(1)], test)).toBe(false);
+  });
+});
+
+describe('mistakes', () => {
+  const right: Ingredient[] = ['sauce', 'garlic', 'feferoni', 'olives', 'feferoni', 'rocket'];
+
+  it('finds nothing wrong with a right pizza', () => expect(mistakes(right, test, 5)).toEqual([]));
+
+  it('names what is missing, with how many, and what is extra', () => {
+    expect(mistakes(['sauce', 'cheese', 'garlic', 'olives', 'rocket'], test, 4)).toEqual([
+      { kind: 'missing', k: 'feferoni', n: 2 }, { kind: 'extra', k: 'cheese' },
+    ]);
+    expect(mistakes([...right, 'feferoni'], test, 5)).toEqual([{ kind: 'extra', k: 'feferoni' }]);
+  });
+
+  it('tells which side of the oven each ingredient belongs on, once each', () => {
+    expect(mistakes(right, test, 2)).toEqual([{ kind: 'raw', k: 'feferoni' }, { kind: 'raw', k: 'olives' }]);
+    expect(mistakes(right, test, 6)).toEqual([{ kind: 'baked', k: 'rocket' }]);
+  });
+
+  it('shows one pair for a base that went on too late', () => {
+    const romana = all.find((p) => p.id === 'romana')!;
+    expect(mistakes(['cheese', 'sauce', 'ham'], romana, 3)).toEqual([{ kind: 'order', first: 'sauce', then: 'cheese' }]);
+    expect(mistakes(['sauce', 'ham', 'cheese'], romana, 3)).toEqual([{ kind: 'order', first: 'cheese', then: 'ham' }]);
   });
 });

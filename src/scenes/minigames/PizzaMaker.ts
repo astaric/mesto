@@ -5,9 +5,10 @@ import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
 import { puff, tiledWall } from './kitchen';
 import {
-  TIERS, canAdd, check, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, stackRank,
-  type Ingredient, type Pizza,
+  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, stackRank,
+  type Ingredient, type Mistake, type Pizza,
 } from './pizzaData';
+import { mistakeBubble } from './pizzaBubble';
 import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, onBoard, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
@@ -22,6 +23,8 @@ const ICON = 124;                       // the longer side of an ingredient in i
 const GHOST = 200;                      // ... and while it is dragged
 const LIFT = 70;                        // what is dragged rides above the finger, so it can be seen
 const DARKEN_MS = 1000;                 // prosciutto darkening from the heat of the pizza
+const MOUTH_AT = { x: HATCH.x, y: 355 };  // the guest's mouth
+const HOT: ReadonlySet<Ingredient> = new Set<Ingredient>(['feferoni', 'tabasco']);
 
 const taps = (order: Ingredient[], k: Ingredient): number => order.filter((o) => o === k).length;
 const fit = (img: Phaser.GameObjects.Image, size: number): Phaser.GameObjects.Image => img.setScale(size / Math.max(img.width, img.height));
@@ -55,6 +58,8 @@ export class PizzaMaker extends StageScene {
   private baked = false;
   private inOven = 0;                   // pieces that were on the pizza when it was baked
   private drag?: Drag;
+  private bubble?: Phaser.GameObjects.Container;
+  private bubbleAt = 0;                 // when it opened: a tap right away is not an answer to it
   private pizza!: Phaser.GameObjects.Container;
   private customer?: Phaser.GameObjects.Image;
   private ticket?: Phaser.GameObjects.Container;
@@ -66,7 +71,7 @@ export class PizzaMaker extends StageScene {
   create(): void {
     this.idx = 0; this.stars = 0; this.wrongOnce = false; this.order = [];
     this.busy = true; this.baked = false; this.drag = undefined;
-    this.customer = undefined; this.ticket = undefined;
+    this.customer = undefined; this.ticket = undefined; this.bubble = undefined;
     this.backdrop(0xfff1c9);
     this.buildKitchen();
     this.pizza = buildPizza(this, BOARD.x, BOARD.y, PS, []).setDepth(4);
@@ -137,6 +142,7 @@ export class PizzaMaker extends StageScene {
 
   private grab(p: Phaser.Input.Pointer): void {
     if (this.leaving) return;
+    if (this.bubble) { this.closeBubble(); return; }
     if (this.ticket && onTicket(p.x, p.y)) { this.flipTicket(); return; } // reading is always allowed
     if (this.busy || this.drag) return;
     const tin = tinAt(p.x, p.y);
@@ -377,7 +383,8 @@ export class PizzaMaker extends StageScene {
   }
 
   private verdict(): void {
-    const ok = check(this.order, this.want, this.inOven);
+    const wrong = mistakes(this.order, this.want, this.inOven);
+    const ok = !wrong.length;
     const mark = this.add.image(HATCH.x, HATCH.y, ok ? 'pizza-check' : 'pizza-cross').setDepth(20).setScale(0);
     this.tweens.add({ targets: mark, scale: 0.6, duration: 350, ease: 'Back.out' });
     if (ok) {
@@ -389,10 +396,45 @@ export class PizzaMaker extends StageScene {
       sfx.hurt();
       this.wrongOnce = true;
       this.tweens.add({ targets: this.customer, x: HATCH.x + 30, duration: 90, yoyo: true, repeat: 5 });
-      this.time.delayedCall(1400, () => {
+      this.time.delayedCall(900, () => {
         mark.destroy();
-        this.resetPizza();
-        this.busy = false;
+        this.complain(wrong);
+      });
+    }
+  }
+
+  /** The guest says what was wrong. The pizza waits on the board until a tap, then the same order starts over. */
+  private complain(wrong: Mistake[]): void {
+    this.tweens.add({ targets: this.pizza, x: BOARD.x, y: BOARD.y, scale: 1, duration: 300 });
+    this.customer!.setX(HATCH.x);
+    if (wrong.some((m) => m.kind === 'extra' && HOT.has(m.k))) this.breatheFire();
+    this.bubble = mistakeBubble(this, wrong).setAlpha(0);
+    this.bubbleAt = this.time.now;
+    this.tweens.add({ targets: this.bubble, alpha: 1, duration: 200 });
+    sfx.pop();
+  }
+
+  private closeBubble(): void {
+    if (this.time.now - this.bubbleAt < 700) return;
+    sfx.pop();
+    this.bubble!.destroy();
+    this.bubble = undefined;
+    this.resetPizza();
+    this.busy = false;
+  }
+
+  /** Too hot: the guest turns red and blows flames. */
+  private breatheFire(): void {
+    const customer = this.customer!;
+    sfx.sizzle();
+    customer.setTint(0xff8a7a);
+    this.time.delayedCall(1600, () => customer.clearTint());
+    for (let i = 0; i < 14; i++) {
+      const flame = this.add.image(MOUTH_AT.x, MOUTH_AT.y, 'pizza-flame').setOrigin(0, 0.5).setDepth(14).setScale(0.2).setVisible(false);
+      this.tweens.add({
+        targets: flame, delay: i * 90, duration: 420, scale: 1.1, alpha: { from: 1, to: 0 }, ease: 'Sine.in',
+        x: MOUTH_AT.x + Phaser.Math.Between(90, 170), y: MOUTH_AT.y + Phaser.Math.Between(-60, 60),
+        onStart: () => flame.setVisible(true), onComplete: () => flame.destroy(),
       });
     }
   }

@@ -6,7 +6,7 @@ card per sport with its best stars) is where every sport returns. ◀ in the lob
 puts the player back at the stadium's door (or in the minigame list, when started from there). The building shows the
 average stars of the six sports.
 
-All six are played against the computer and pay coins by stars on `win`. Table tennis, martial arts and hockey cannot be lost
+Every sport can be played against the computer (one child, or two: see the end) and pay coins by stars on `win`. Table tennis, martial arts and hockey cannot be lost
 (the game ends when the child reaches the goal, stars are `starsFor(misses)`). Football, basketball and baseball can: 3 stars for
 a win, 2 for a draw, 1 otherwise. Rules and
 numbers that matter are Phaser-free in `stadium/sportsLogic.ts`, `stadium/hoopsLogic.ts` and `stadium/footballLogic.ts` (tested).
@@ -55,3 +55,13 @@ Bought players replace rookies automatically (`squadOf`, the dearest furthest fo
 `BaseballLeague` is the same screen (`League` with another `LeagueSpec`) with its own save (`stadium/baseballSave.ts`).
 The clubs' speeds are `baseballClub(level)`; the players on sale are the football ones: `r` is size and catch radius,
 `speed` how fast they run, `power` how forgiving the swing is. Bought players join the line-up of three (`lineUp`).
+
+## Two players on one iPad (`versus` in `sport.ts`)
+
+The 👤 / 👥 button (`modeButton`, top right in the lobby, and next to the title in the football league) flips
+`versus.two`; the four sports read it in `create()`. Red is team 0 / the lower or left player, blue the other. A two-player
+game gives no stars or coins (`win(0, { message: verdict(red, blue) })`) and ends with who won.
+
+- Table tennis, hockey: a finger on each half moves that half's paddle/stick (the computer's `think` is off); first to 5 points / 3 goals.
+- Basketball: the computer is off (`step(c, dt, random, false)`); a red and a blue JUMP button (`tap(court, team)`) at the bottom, no taps on the court. With one child there is one JUMP button, and a tap anywhere still jumps.
+- Football: both teams are rookies, four buttons (PASS, SHOOT per team, `pass/shoot(m, team)`, `step(..., [0, 1])`), no taps on the pitch; each team's ring and pale buttons follow `active(m, team)`.

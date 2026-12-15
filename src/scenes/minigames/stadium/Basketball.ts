@@ -6,7 +6,7 @@ import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { hudTitle, outlined } from '../../../core/ui';
 import { t } from '../../../i18n';
-import { shout } from './sport';
+import { shout, verdict, versus } from './sport';
 import { BALL_R, FLOOR, HOOP_X, RIM_HALF, RIM_Y, dropBall, newCourt, step, tap, type Court, type CourtEvent } from './hoopsLogic';
 
 const SECONDS = 60;
@@ -22,11 +22,13 @@ export class Basketball extends StageScene {
   private ball!: Phaser.GameObjects.Image;
   private live = false;
   private done = false;
+  private two = false;
 
   constructor() { super('Basketball'); }
 
   create(): void {
     this.court = newCourt();
+    this.two = versus.two;
     this.live = true; this.done = false; this.points = [0, 0]; this.left = SECONDS;
     this.backdrop(0xcfeaff);
     this.drawCourt();
@@ -37,10 +39,15 @@ export class Basketball extends StageScene {
     this.score = outlined(text(this, W / 2, 240, '0 : 0', 100));
     this.clock = outlined(text(this, W - 220, 240, `⏱ ${SECONDS}`, 90));
     hudTitle(this, t('basketball.title'), { fade: true });
+    // a tap anywhere also jumps when one child plays; with two, each has a button of their own colour
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (!this.live || (p.x < 220 && p.y < 220)) return;
+      if (this.two || !this.live || (p.x < 220 && p.y < 220)) return;
       this.react(tap(this.court, 0, Math.random));
     });
+    if (this.two) {
+      this.addButton(W / 2 - 520, 0xe8453c, 0);
+      this.addButton(W / 2 + 520, 0x3fa7ff, 1);
+    } else this.addButton(W / 2, 0xe8453c, 0);
     this.show();
   }
 
@@ -50,8 +57,20 @@ export class Basketball extends StageScene {
     this.left -= Math.min(delta, 33) / 1000;
     this.clock.setText(`⏱ ${Math.max(0, Math.ceil(this.left))}`);
     if (this.left <= 0) { this.finishMatch(); return; }
-    this.react(step(this.court, Math.min(delta, 33) / 1000, Math.random));
+    this.react(step(this.court, Math.min(delta, 33) / 1000, Math.random, !this.two));
     this.show();
+  }
+
+  /** The JUMP button of a team (jump, then jump again or throw), on the floor below the court. */
+  private addButton(x: number, color: number, team: 0 | 1): void {
+    const bg = this.add.rectangle(0, 0, 760, 150, color).setStrokeStyle(12, INK);
+    const caption = outlined(text(this, 0, 0, t('basketball.jump'), 80));
+    const c = this.add.container(x, 1440, [bg, caption]).setSize(760, 150).setInteractive().setDepth(10);
+    c.on('pointerdown', () => {
+      if (!this.live) return;
+      this.tweens.add({ targets: c, scale: 0.92, duration: 70, yoyo: true });
+      this.react(tap(this.court, team, Math.random));
+    });
   }
 
   private drawCourt(): void {
@@ -109,6 +128,7 @@ export class Basketball extends StageScene {
     sfx.whistle();
     const [mine, theirs] = this.points;
     const stars = mine > theirs ? 3 : mine === theirs ? 2 : 1;
-    this.time.delayedCall(900, () => this.win(stars, { pay: true }));
+    if (this.two) this.time.delayedCall(900, () => this.win(0, { message: verdict(mine, theirs) }));
+    else this.time.delayedCall(900, () => this.win(stars, { pay: true }));
   }
 }

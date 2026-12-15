@@ -81,7 +81,8 @@ function hop(c: Court, i: number, random: () => number): CourtEvent[] {
   return ['shot'];
 }
 
-export function step(c: Court, dt: number, random: () => number): CourtEvent[] {
+/** `ai`: team 1 plays by itself (off when a second child plays it with `tap(c, 1, …)`). */
+export function step(c: Court, dt: number, random: () => number, ai = true): CourtEvent[] {
   const events: CourtEvent[] = [];
   const b = c.ball;
   c.players.forEach((p, i) => {
@@ -96,7 +97,7 @@ export function step(c: Court, dt: number, random: () => number): CourtEvent[] {
       p.x += Math.sin(p.phase) * 230 * dt;
     }
     p.x = Math.max(MIN_X, Math.min(MAX_X, p.x));
-    if (p.team === 1) events.push(...think(c, i, dt, random));
+    if (ai && p.team === 1) events.push(...think(c, i, dt, random));
   });
 
   // teammates keep a little apart, so both can be seen

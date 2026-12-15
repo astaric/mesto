@@ -94,4 +94,15 @@ describe('football from above', () => {
     step(m, 0.5, half);
     expect(m.players[KICKER[0]].x - slow).toBeCloseTo(330 * 0.5 * 0.5);
   });
+
+  it('a second child plays the other team: pass and shoot work for team 1 and the computer leaves it alone', () => {
+    const m = kickOff(1);
+    expect(pass(m, 0)).toEqual([]);
+    expect(shoot(m, 1)).toEqual(['shot']);
+    expect(m.ball.vx).toBeLessThan(0);
+    const n = kickOff(1);
+    for (let t = 0; t < 4; t += 0.016) step(n, 0.016, half, [0, 1]);
+    // nobody passed or shot for team 1 (a human's holder only gives up the ball after a keeper's 2.5 s)
+    expect(n.ball.holder === null || n.players[n.ball.holder].team === 1 || n.held < 1).toBe(true);
+  });
 });

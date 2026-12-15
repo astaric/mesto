@@ -7,7 +7,7 @@ import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { counter, hudTitle, outlined, type Counter } from '../../../core/ui';
 import { t } from '../../../i18n';
-import { shout } from './sport';
+import { shout, verdict, versus } from './sport';
 import { bounceSides, clamp, follow, paddleHit, type Body } from './sportsLogic';
 
 const POINTS = 5;
@@ -28,6 +28,8 @@ export class TableTennis extends StageScene {
   private dot!: Phaser.GameObjects.Arc;
   private ball: Body = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
   private target = W / 2;
+  private target2 = W / 2; // the second child's paddle (two players)
+  private two = false;
   private live = false;
   private done = false;
   private misses = 0;
@@ -35,16 +37,21 @@ export class TableTennis extends StageScene {
   constructor() { super('TableTennis'); }
 
   create(): void {
-    this.target = W / 2; this.live = false; this.done = false; this.misses = 0;
+    this.two = versus.two;
+    this.target = W / 2; this.target2 = W / 2; this.live = false; this.done = false; this.misses = 0;
     this.backdrop(0xffe1c4);
     this.drawTable();
     this.his = this.addPaddle(HIS_Y, 0x3fa7ff, -1);
     this.mine = this.addPaddle(MY_Y, 0xe8453c, 1);
     this.dot = this.add.circle(W / 2, H / 2, R, 0xffffff).setStrokeStyle(6, INK).setDepth(5);
     this.goal = counter(this, POINTS);
-    this.lost = outlined(text(this, W - 200, 240, '🤖 0', 80), '#3fa7ff');
+    this.lost = outlined(text(this, W - 200, 240, this.two ? `0 / ${POINTS}` : '🤖 0', 80), '#3fa7ff');
     hudTitle(this, t('tennis.title'), { fade: true });
-    const aim = (p: Phaser.Input.Pointer): void => { this.target = clamp(p.x, TABLE.x0 + HALF, TABLE.x1 - HALF); };
+    // with two players each moves the paddle on their own half of the table
+    const aim = (p: Phaser.Input.Pointer): void => {
+      const x = clamp(p.x, TABLE.x0 + HALF, TABLE.x1 - HALF);
+      if (this.two && p.y < H / 2) this.target2 = x; else this.target = x;
+    };
     this.input.on('pointerdown', aim);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => { if (p.isDown) aim(p); });
     this.serve(1);
@@ -76,7 +83,8 @@ export class TableTennis extends StageScene {
     const dt = Math.min(delta, 33) / 1000;
     this.mine.x = follow(this.mine.x, this.target, 3000 * dt);
     const b = this.ball;
-    this.his.x = follow(this.his.x, clamp(b.vy < 0 ? b.x : W / 2, TABLE.x0 + HALF, TABLE.x1 - HALF), HIS_SPEED * dt);
+    if (this.two) this.his.x = follow(this.his.x, this.target2, 3000 * dt);
+    else this.his.x = follow(this.his.x, clamp(b.vy < 0 ? b.x : W / 2, TABLE.x0 + HALF, TABLE.x1 - HALF), HIS_SPEED * dt);
     if (!this.live || this.done) return;
     const prevY = b.y;
     b.x += b.vx * dt;
@@ -96,8 +104,13 @@ export class TableTennis extends StageScene {
       shout(this, '👏', '#ffd23f', 800);
     } else {
       this.misses++;
-      this.lost.setText(`🤖 ${this.misses}`);
+      this.lost.setText(this.two ? `${this.misses} / ${POINTS}` : `🤖 ${this.misses}`);
       sfx.burp();
+    }
+    if (this.two && (this.goal.reached || this.misses >= POINTS)) {
+      this.done = true;
+      this.time.delayedCall(700, () => this.win(0, { message: verdict(this.goal.value, this.misses) }));
+      return;
     }
     if (this.goal.reached) {
       this.done = true;

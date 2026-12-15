@@ -52,11 +52,11 @@ export function kickOff(to: Team, mine: Spec[] = ROOKIES, theirs: Spec[] = ROOKI
   return { players, ball: { x: MID.x, y: MID.y, vx: 0, vy: 0, holder, kicker: null, free: 0 }, held: 0, order: null };
 }
 
-/** The player of the child's team who does what the next tap says: the holder, else the one closest to the ball. */
-export function active(m: Match): number {
+/** The player of a human team who does what the next tap says: the holder, else the one closest to the ball. */
+export function active(m: Match, team: Team = 0): number {
   const h = m.ball.holder;
-  if (h !== null && m.players[h].team === 0) return h;
-  return nearest(m, 0, m.ball);
+  if (h !== null && m.players[h].team === team) return h;
+  return nearest(m, team, m.ball);
 }
 
 function nearest(m: Match, team: Team, to: Point): number {
@@ -91,20 +91,20 @@ function offLine(o: Point, a: Point, b: Point): number {
 }
 
 /** The PASS button: to the best teammate. Nothing without the ball. */
-export function pass(m: Match): MatchEvent[] {
+export function pass(m: Match, team: Team = 0): MatchEvent[] {
   const h = m.ball.holder;
-  if (h === null || m.players[h].team !== 0) return [];
+  if (h === null || m.players[h].team !== team) return [];
   kick(m, m.players[bestMate(m, h)], PASS_SPEED);
   return ['pass'];
 }
 
 /** The SHOOT button: at the corner of the goal the keeper is further from. */
-export function shoot(m: Match): MatchEvent[] {
+export function shoot(m: Match, team: Team = 0): MatchEvent[] {
   const h = m.ball.holder;
-  if (h === null || m.players[h].team !== 0) return [];
-  const keeper = m.players.find(p => p.team === 1 && p.keeper);
+  if (h === null || m.players[h].team !== team) return [];
+  const keeper = m.players.find(p => p.team !== team && p.keeper);
   const side = keeper && keeper.y > MID.y ? -1 : 1;
-  kick(m, { x: PITCH.x1 + 60, y: MID.y + side * (MOUTH / 2 - BALL_R * 2) }, SHOT_SPEED);
+  kick(m, { x: team === 0 ? PITCH.x1 + 60 : PITCH.x0 - 60, y: MID.y + side * (MOUTH / 2 - BALL_R * 2) }, SHOT_SPEED);
   return ['shot'];
 }
 
@@ -146,12 +146,13 @@ function run(p: Footballer, to: Point, speed: number, dt: number): void {
   p.y = clamp(p.y + p.face.y * s, PITCH.y0 + p.r, PITCH.y1 - p.r);
 }
 
-export function step(m: Match, dt: number, random: () => number): MatchEvent[] {
+/** `humans`: the teams played by a child (the other plays by itself); two players on one iPad: both. */
+export function step(m: Match, dt: number, random: () => number, humans: readonly Team[] = [0]): MatchEvent[] {
   const events: MatchEvent[] = [];
   const b = m.ball;
   const holder = b.holder === null ? null : m.players[b.holder];
   if (holder) m.held += dt;
-  const mine = active(m), his = nearest(m, 1, b);
+  const act = [active(m, 0), active(m, 1)];
 
   m.players.forEach((p, i) => {
     p.stun = Math.max(0, p.stun - dt);
@@ -161,20 +162,21 @@ export function step(m: Match, dt: number, random: () => number): MatchEvent[] {
       if (i === b.holder) return;
       const x = p.team === 0 ? PITCH.x0 + 70 : PITCH.x1 - 70;
       run(p, { x, y: clamp(b.y, MID.y - MOUTH / 2, MID.y + MOUTH / 2) }, SPEED.keeper[p.team], dt);
-    } else if (p.team === 0 && i === mine && m.order) {
+    } else if (p.team === 0 && i === act[0] && m.order) {
       run(p, m.order, i === b.holder ? SPEED.mineBall : SPEED.mine, dt);
       if (dist(p, m.order) < 10) m.order = null;
     } else if (i === b.holder) {
       // a holder who was not sent anywhere dribbles towards the other goal
       const goalX = p.team === 0 ? PITCH.x1 - 300 : PITCH.x0 + 250;
-      run(p, { x: goalX, y: MID.y + (p.home.y - MID.y) * 0.4 }, p.team === 0 ? SPEED.mineBall : SPEED.hisBall, dt);
-    } else if (holder?.team !== p.team && (i === (p.team === 0 ? mine : his) || (p.team === 1 && dist(p, b) < PRESS))) {
-      run(p, b, p.team === 0 ? SPEED.mine : SPEED.his, dt);
+      run(p, { x: goalX, y: MID.y + (p.home.y - MID.y) * 0.4 }, humans.includes(p.team) ? SPEED.mineBall : SPEED.hisBall, dt);
+    } else if (holder?.team !== p.team && (i === act[p.team] || (p.team === 1 && !humans.includes(1) && dist(p, b) < PRESS))) {
+      run(p, b, humans.includes(p.team) ? SPEED.mine : SPEED.his, dt);
     } else {
       // hold the shape, moving up and down the pitch with the ball; the team that has it pushes up
       const owner = holder ?? (b.kicker === null ? null : m.players[b.kicker]);
-      const push = owner?.team === p.team ? (p.team === 0 ? 420 : -300) : 0;
-      run(p, { x: p.home.x + (b.x - MID.x) * 0.5 + push, y: p.home.y + (b.y - MID.y) * 0.2 }, p.team === 0 ? 260 : 210, dt);
+      const human = humans.includes(p.team);
+      const push = owner?.team === p.team ? (p.team === 0 ? 420 : human ? -420 : -300) : 0;
+      run(p, { x: p.home.x + (b.x - MID.x) * 0.5 + push, y: p.home.y + (b.y - MID.y) * 0.2 }, human ? 260 : 210, dt);
     }
   });
 
@@ -187,7 +189,7 @@ export function step(m: Match, dt: number, random: () => number): MatchEvent[] {
       p.stun = STUN;
       b.holder = thief; m.held = 0; m.order = null;
       events.push('steal');
-    } else events.push(...decide(m, random));
+    } else events.push(...decide(m, random, humans));
     return events;
   }
 
@@ -219,10 +221,10 @@ export function step(m: Match, dt: number, random: () => number): MatchEvent[] {
 }
 
 /** What a holder does without being told: the computer passes and shoots; the child's keeper does not keep the ball for ever. */
-function decide(m: Match, random: () => number): MatchEvent[] {
+function decide(m: Match, random: () => number, humans: readonly Team[]): MatchEvent[] {
   const i = m.ball.holder!;
   const p = m.players[i];
-  if (p.team === 0) {
+  if (humans.includes(p.team)) {
     if (!p.keeper || m.held < 2.5) return [];
     kick(m, m.players[bestMate(m, i)], PASS_SPEED);
     return ['pass'];

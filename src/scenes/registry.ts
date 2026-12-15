@@ -27,6 +27,8 @@ import { RabbitFeed } from './minigames/barnyard/RabbitFeed';
 import { FishingBoat } from './minigames/fishing/FishingBoat';
 import { Sawmill } from './minigames/sawmill/Sawmill';
 import { IdleMill } from './minigames/idle/IdleMill';
+import { Airport } from './minigames/airport/Airport';
+import { SeaIsland } from './minigames/airport/SeaIsland';
 import { Stadium } from './minigames/stadium/Stadium';
 import { Football } from './minigames/stadium/Football';
 import { TableTennis } from './minigames/stadium/TableTennis';
@@ -43,7 +45,7 @@ export const scenes = {
   Boot, Title, GameSelect, StageMap, CrumbCatch, Transform, FeedMonster, CityHub, Checkout, PetShop, FarmShoot,
   SweetShop, FishShop, EggCollect, FishCut, OctopusCatch, Cook, ForestShop, ForestRun, PizzaMaker,
   CowMilk, SheepShear, PigFeed, RabbitFeed, HuntShop, HuntLookout,
-  FishingBoat, Sawmill, IdleMill,
+  FishingBoat, Sawmill, IdleMill, Airport, SeaIsland,
   Stadium, Football, TableTennis, Karate, Hockey, Basketball, Baseball, League, BaseballLeague,
 };
 

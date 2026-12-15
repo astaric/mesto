@@ -43,6 +43,7 @@ export const sl: Record<Key, string> = {
   'stage.boat': 'Ladja!',
   'stage.mill': 'Žaga!',
   'stage.idle': 'Žagarski imperij!',
+  'stage.airport': 'Letališče!',
 
 
   'crumbs.title': 'Ujemi drobtine!',
@@ -244,6 +245,10 @@ export const sl: Record<Key, string> = {
   'mill.worker.seller': 'Prodajalec',
 
   // Idle sawmill
+  'airport.title': 'Poleti na morski otok!',
+  'airport.buy': 'Kupi vozovnico',
+  'airport.pet': 'Leti zraven',
+  'island.title': 'Poišči morske zaklade!',
   'idle.title': 'Razširi žago!',
   'idle.factory.title': 'Tovarna',
   'idle.factory.forklift': 'Viličarji',

@@ -46,6 +46,7 @@ export const spots: Spot[] = [
   { id: 'sheep', x: 5750, base: BOTTOM_BASE, w: 460, wall: 0xf4efe2, roof: 0x8b8fa3, gable: true },  // farm: sheep pen (shearing)
   { id: 'rabbits', x: 6550, base: BOTTOM_BASE, w: 460, wall: 0xd9f0c4, roof: 0xff9a3c, gable: true }, // farm: rabbit hutch (carrots)
   { id: 'boat', x: 3420, base: 1950, w: 0, wall: 0, roof: 0, kind: 'ship' },                  // fishing boat, moored in a pond south-east of the town
+  { id: 'airport', x: 4400, base: BOTTOM_BASE, w: 460, wall: 0xe9f1f7, roof: 0xe0463c },    // airport, on the country road (a ticket is 100 coins, 1000 with a pet)
   { id: 'food', x: 380, base: BOTTOM_BASE, w: 440, wall: 0xdfd3ff, roof: 0x7a6bd6 },       // funny food (monster) house
 ];
 

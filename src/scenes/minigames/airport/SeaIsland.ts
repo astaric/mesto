@@ -1,0 +1,68 @@
+import Phaser from 'phaser';
+import { H, W } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { sfx } from '../../../core/sfx';
+import { counter, hudTitle, type Counter } from '../../../core/ui';
+import { t } from '../../../i18n';
+import { ISLAND_GOAL, nextThing, type SeaThing } from './airportLogic';
+
+const SPOTS = [
+  { x: 330, y: 1040 }, { x: 760, y: 1180 }, { x: 1250, y: 1090 }, { x: 1700, y: 1200 }, { x: 560, y: 1330 }, { x: 1480, y: 1380 },
+  { x: 250, y: 1330 }, { x: 1830, y: 1040 },
+];
+
+/** The sea island the plane lands on: everything on it comes from the sea. Tap the crabs, shells, starfish, fish and
+ *  octopuses as they turn up on the beach. Nothing can go wrong here, so it is always 3 stars. */
+export class SeaIsland extends StageScene {
+  private goal!: Counter;
+  private found = 0;
+  private done = false;
+  private last: SeaThing | null = null;
+  private busy = new Set<number>();
+
+  constructor() { super('SeaIsland'); }
+
+  create(): void {
+    this.found = 0; this.done = false; this.last = null; this.busy = new Set();
+    this.backdrop(0x6ec6ff);
+    this.add.rectangle(0, 0, W, 760, 0xbfe8ff).setOrigin(0);
+    this.add.image(W * 0.25, 260, 'cloud').setScale(1.3).setAlpha(0.9);
+    this.add.image(W * 0.75, 340, 'cloud').setScale(1).setAlpha(0.9);
+    this.add.rectangle(0, 700, W, 160, 0x3fa7ff).setOrigin(0);
+    this.add.ellipse(W / 2, H - 330, W + 400, 1000, 0xffe29a).setStrokeStyle(10, 0xe0b85a);
+    this.add.image(W * 0.78, 640, 'boat').setScale(0.7).setDepth(1);
+    this.add.image(W * 0.15, 660, 'fish').setScale(0.5).setAlpha(0.8).setDepth(1);
+    this.goal = counter(this, ISLAND_GOAL);
+    hudTitle(this, t('island.title'));
+    this.spawn();
+    this.time.delayedCall(450, () => this.spawn());
+  }
+
+  private spawn(): void {
+    if (this.done) return;
+    const free = SPOTS.map((_, i) => i).filter((i) => !this.busy.has(i));
+    const i = free[Math.floor(Math.random() * free.length)];
+    this.busy.add(i);
+    const kind = nextThing(this.last, Math.random());
+    this.last = kind;
+    const { x, y } = SPOTS[i];
+    const img = this.add.image(x, y, kind).setScale(0).setDepth(5).setInteractive();
+    const size = kind === 'octopus' ? 0.45 : kind === 'sea-fish-small' ? 0.9 : 1.1;
+    sfx.pop();
+    this.tweens.add({ targets: img, scale: size, duration: 250, ease: 'Back.out' });
+    img.once('pointerdown', () => {
+      img.disableInteractive();
+      this.busy.delete(i);
+      this.collect(img);
+    });
+  }
+
+  private collect(img: Phaser.GameObjects.Image): void {
+    this.found++;
+    this.goal.set(this.found);
+    sfx.coin();
+    this.tweens.add({ targets: img, y: img.y - 140, scale: img.scale * 1.4, alpha: 0, duration: 350, onComplete: () => img.destroy() });
+    if (this.found >= ISLAND_GOAL) { this.done = true; this.time.delayedCall(400, () => this.win(3)); return; }
+    this.time.delayedCall(350, () => this.spawn());
+  }
+}

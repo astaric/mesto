@@ -246,6 +246,7 @@ export const sl: Record<Key, string> = {
 
   // Idle sawmill
   'airport.title': 'Poleti na morski otok!',
+  'airport.sign': 'Letališče',
   'airport.buy': 'Kupi vozovnico',
   'airport.pet': 'Leti zraven',
   'island.title': 'Poišči morske zaklade!',

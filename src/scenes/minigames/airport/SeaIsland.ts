@@ -7,8 +7,8 @@ import { t } from '../../../i18n';
 import { ISLAND_GOAL, nextThing, type SeaThing } from './airportLogic';
 
 const SPOTS = [
-  { x: 330, y: 1040 }, { x: 760, y: 1180 }, { x: 1250, y: 1090 }, { x: 1700, y: 1200 }, { x: 560, y: 1330 }, { x: 1480, y: 1380 },
-  { x: 250, y: 1330 }, { x: 1830, y: 1040 },
+  { x: 380, y: 980 }, { x: 760, y: 1100 }, { x: 1250, y: 990 }, { x: 1700, y: 1110 }, { x: 560, y: 1280 }, { x: 1480, y: 1330 },
+  { x: 250, y: 1250 }, { x: 1830, y: 960 }, { x: 1020, y: 1230 }, { x: 1020, y: 880 },
 ];
 
 /** The sea island the plane lands on: everything on it comes from the sea. Tap the crabs, shells, starfish, fish and
@@ -25,13 +25,21 @@ export class SeaIsland extends StageScene {
   create(): void {
     this.found = 0; this.done = false; this.last = null; this.busy = new Set();
     this.backdrop(0x6ec6ff);
-    this.add.rectangle(0, 0, W, 760, 0xbfe8ff).setOrigin(0);
-    this.add.image(W * 0.25, 260, 'cloud').setScale(1.3).setAlpha(0.9);
-    this.add.image(W * 0.75, 340, 'cloud').setScale(1).setAlpha(0.9);
-    this.add.rectangle(0, 700, W, 160, 0x3fa7ff).setOrigin(0);
-    this.add.ellipse(W / 2, H - 330, W + 400, 1000, 0xffe29a).setStrokeStyle(10, 0xe0b85a);
-    this.add.image(W * 0.78, 640, 'boat').setScale(0.7).setDepth(1);
-    this.add.image(W * 0.15, 660, 'fish').setScale(0.5).setAlpha(0.8).setDepth(1);
+    this.add.rectangle(0, 0, W, 560, 0xbfe8ff).setOrigin(0);
+    this.add.image(W * 0.25, 220, 'cloud').setScale(1.3).setAlpha(0.9);
+    this.add.image(W * 0.75, 300, 'cloud').setScale(1).setAlpha(0.9);
+    // the sea all around, with white wave crests, and a big island in the middle of it
+    this.add.rectangle(0, 540, W, H - 540, 0x3fa7ff).setOrigin(0);
+    const waves = this.add.graphics().lineStyle(8, 0xffffff, 0.7);
+    for (let y = 620; y < H; y += 150) for (let x = (y / 150 % 2) * 120; x < W; x += 340) waves.beginPath().arc(x + 80, y, 60, Math.PI * 1.15, Math.PI * 1.85).strokePath();
+    this.add.ellipse(W / 2, 1120, 1960, 840, 0xe0b85a);                       // wet sand edge
+    this.add.ellipse(W / 2, 1110, 1880, 780, 0xffe29a);                       // the island
+    this.add.ellipse(W / 2, 1110, 2060, 880).setStrokeStyle(10, 0xffffff, 0.6);        // foam ring
+    this.add.ellipse(W / 2, 1000, 760, 200, 0xffeeb8, 0.8);                           // a pale dune
+    for (const [x, y, sc] of [[300, 880, 0.62], [1750, 860, 0.7], [1000, 800, 0.5]] as const) this.add.image(x, y, 'palm').setOrigin(0.5, 1).setScale(sc).setDepth(y);
+    this.add.image(W * 0.9, 640, 'boat').setScale(0.4).setDepth(1);
+    const swimmer = this.add.image(120, 680, 'fish').setScale(0.4).setAlpha(0.85).setDepth(1);
+    this.tweens.add({ targets: swimmer, x: W - 120, duration: 9000, yoyo: true, repeat: -1, onYoyo: () => swimmer.toggleFlipX() });
     this.goal = counter(this, ISLAND_GOAL);
     hudTitle(this, t('island.title'));
     this.spawn();

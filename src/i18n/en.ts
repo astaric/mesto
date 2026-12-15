@@ -254,6 +254,7 @@ export const en = {
 
   // Idle sawmill
   'airport.title': 'Fly to the sea island!',
+  'airport.sign': 'Airport',
   'airport.buy': 'Buy a ticket',
   'airport.pet': 'Flies along',
   'island.title': 'Find the sea treasures!',

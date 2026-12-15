@@ -60,7 +60,7 @@ The clubs' speeds are `baseballClub(level)`; the players on sale are the footbal
 
 The 👤 / 👥 button (`modeButton`, top right in the lobby, and next to the title in the football league) flips
 `versus.two`; the four sports read it in `create()`. Red is team 0 / the lower or left player, blue the other. A two-player
-game gives no stars or coins (`win(0, { message: verdict(red, blue) })`) and ends with who won.
+game gives no stars or coins (`win(0, { noStars: true, message: verdict(red, blue) })`) and ends with who won.
 
 - Table tennis, hockey: a finger on each half moves that half's paddle/stick (the computer's `think` is off); first to 5 points / 3 goals.
 - Basketball: the computer is off (`step(c, dt, random, false)`); a red and a blue JUMP button (`tap(court, team)`) at the bottom, no taps on the court. With one child there is one JUMP button, and a tap anywhere still jumps.

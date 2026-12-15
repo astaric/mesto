@@ -128,7 +128,7 @@ export class Basketball extends StageScene {
     sfx.whistle();
     const [mine, theirs] = this.points;
     const stars = mine > theirs ? 3 : mine === theirs ? 2 : 1;
-    if (this.two) this.time.delayedCall(900, () => this.win(0, { message: verdict(mine, theirs) }));
+    if (this.two) this.time.delayedCall(900, () => this.win(0, { noStars: true, message: verdict(mine, theirs) }));
     else this.time.delayedCall(900, () => this.win(stars, { pay: true }));
   }
 }

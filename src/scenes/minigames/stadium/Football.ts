@@ -173,7 +173,7 @@ export class Football extends StageScene {
     sfx.whistle();
     const [mine, theirs] = this.goals;
     if (this.two) {
-      this.time.delayedCall(900, () => this.win(0, { message: verdict(mine, theirs) }));
+      this.time.delayedCall(900, () => this.win(0, { noStars: true, message: verdict(mine, theirs) }));
       return;
     }
     const stars = mine > theirs ? 3 : mine === theirs ? 2 : 1;

@@ -166,7 +166,7 @@ export class Hockey extends StageScene {
     }
     if (this.two && (this.goal.reached || this.misses >= GOALS)) {
       this.done = true;
-      this.time.delayedCall(800, () => this.win(0, { message: verdict(this.goal.value, this.misses) }));
+      this.time.delayedCall(800, () => this.win(0, { noStars: true, message: verdict(this.goal.value, this.misses) }));
       return;
     }
     if (this.goal.reached) {

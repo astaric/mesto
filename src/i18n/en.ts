@@ -257,6 +257,7 @@ export const en = {
   'airport.sign': 'Airport',
   'airport.buy': 'Buy a ticket',
   'airport.pet': 'Flies along',
+  'island.home': 'Fly home',
   'island.title': 'Find the sea treasures!',
   'idle.title': 'Grow your sawmill!',
   'idle.factory.title': 'Factory',

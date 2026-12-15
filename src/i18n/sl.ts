@@ -249,6 +249,7 @@ export const sl: Record<Key, string> = {
   'airport.sign': 'Letališče',
   'airport.buy': 'Kupi vozovnico',
   'airport.pet': 'Leti zraven',
+  'island.home': 'Poleti domov',
   'island.title': 'Poišči morske zaklade!',
   'idle.title': 'Razširi žago!',
   'idle.factory.title': 'Tovarna',

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { H, W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
+import { tapButton } from '../../../core/touch';
 import { counter, hudTitle, type Counter } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { ISLAND_GOAL, nextThing, type SeaThing } from './airportLogic';
@@ -19,11 +20,13 @@ export class SeaIsland extends StageScene {
   private done = false;
   private last: SeaThing | null = null;
   private busy = new Set<number>();
+  private homeBtn!: Phaser.GameObjects.Container;
+  private flyingHome = false;
 
   constructor() { super('SeaIsland'); }
 
   create(): void {
-    this.found = 0; this.done = false; this.last = null; this.busy = new Set();
+    this.found = 0; this.done = false; this.flyingHome = false; this.last = null; this.busy = new Set();
     this.backdrop(0x6ec6ff);
     this.add.rectangle(0, 0, W, 560, 0xbfe8ff).setOrigin(0);
     this.add.image(W * 0.25, 220, 'cloud').setScale(1.3).setAlpha(0.9);
@@ -42,6 +45,7 @@ export class SeaIsland extends StageScene {
     this.tweens.add({ targets: swimmer, x: W - 120, duration: 9000, yoyo: true, repeat: -1, onYoyo: () => swimmer.toggleFlipX() });
     this.goal = counter(this, ISLAND_GOAL);
     hudTitle(this, t('island.title'));
+    this.homeBtn = tapButton(this, W / 2, 1390, t('island.home'), () => this.flyHome()).setDepth(900);
     this.spawn();
     this.time.delayedCall(450, () => this.spawn());
   }
@@ -70,7 +74,26 @@ export class SeaIsland extends StageScene {
     this.goal.set(this.found);
     sfx.coin();
     this.tweens.add({ targets: img, y: img.y - 140, scale: img.scale * 1.4, alpha: 0, duration: 350, onComplete: () => img.destroy() });
-    if (this.found >= ISLAND_GOAL) { this.done = true; this.time.delayedCall(400, () => this.win(3)); return; }
+    if (this.found >= ISLAND_GOAL) {
+      // everything is found: the home button pulses and takes the stars along
+      this.done = true;
+      sfx.yay();
+      this.tweens.add({ targets: this.homeBtn, scale: 1.12, duration: 400, yoyo: true, repeat: -1 });
+      return;
+    }
     this.time.delayedCall(350, () => this.spawn());
+  }
+
+  /** The plane takes you home: with everything found that is a win, earlier it is the same as ◀. */
+  private flyHome(): void {
+    if (this.flyingHome) return;
+    this.flyingHome = true;
+    sfx.whoosh();
+    this.tweens.killTweensOf(this.homeBtn);
+    const plane = this.add.image(-400, 1200, 'plane').setScale(1.3).setDepth(950).setAngle(-8);
+    this.tweens.add({
+      targets: plane, x: W + 500, y: 300, duration: 1600, ease: 'Quad.in',
+      onComplete: () => (this.found >= ISLAND_GOAL ? this.win(3) : this.onBack()),
+    });
   }
 }

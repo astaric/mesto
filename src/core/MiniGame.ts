@@ -24,12 +24,13 @@ export abstract class StageScene extends GameScene {
   }
 
   /** The one way to celebrate: a banner and the earned stars, one jingle, then `finish()`. */
-  protected win(stars: number, opts: { message?: Key; ms?: number; pay?: boolean } = {}): void {
-    const { message = 'common.bravo', ms = WIN_MS, pay = false } = opts;
+  protected win(stars: number, opts: { message?: Key; ms?: number; pay?: boolean; noStars?: boolean } = {}): void {
+    const { message = 'common.bravo', ms = WIN_MS, pay = false, noStars = false } = opts;
     sfx.yay();
     const banner = outlined(text(this, W / 2, H * 0.3, t(message), 130).setDepth(8000), '#ffffff', 16).setScale(0);
     this.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.out' });
-    starRow(this, W / 2, H * 0.3 + 230, stars).forEach((s, i) => {
+    // `noStars`: a game with no result to bank (two children playing each other) shows only the banner
+    if (!noStars) starRow(this, W / 2, H * 0.3 + 230, stars).forEach((s, i) => {
       s.setDepth(8000).setScale(0);
       this.tweens.add({ targets: s, scale: 0.9, duration: 300, delay: 250 + i * 150, ease: 'Back.out', onStart: () => { if (i < stars) sfx.coin(); } });
     });

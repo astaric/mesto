@@ -24,7 +24,7 @@ export abstract class StageScene extends GameScene {
   }
 
   /** The one way to celebrate: a banner and the earned stars, one jingle, then `finish()`. */
-  protected win(stars: number, opts: { message?: Key; ms?: number; pay?: boolean } = {}): void {
+  protected win(stars: number, opts: { message?: Key; ms?: number; pay?: boolean | number } = {}): void {
     const { message = 'common.bravo', ms = WIN_MS, pay = false } = opts;
     sfx.yay();
     const banner = outlined(text(this, W / 2, H * 0.3, t(message), 130).setDepth(8000), '#ffffff', 16).setScale(0);
@@ -33,8 +33,8 @@ export abstract class StageScene extends GameScene {
       s.setDepth(8000).setScale(0);
       this.tweens.add({ targets: s, scale: 0.9, duration: 300, delay: 250 + i * 150, ease: 'Back.out', onStart: () => { if (i < stars) sfx.coin(); } });
     });
-    // `pay`: the stage pays coins for its stars, shown under them.
-    const coins = pay ? payoutFor(stars) : 0;
+    // `pay`: the stage pays coins for its stars (`true`: 2/4/6, a number: exactly that many), shown under them.
+    const coins = typeof pay === 'number' ? pay : pay ? payoutFor(stars) : 0;
     if (coins > 0) {
       earn(coins);
       const y = H * 0.3 + 230 + 190;

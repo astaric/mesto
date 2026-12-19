@@ -27,6 +27,8 @@ import { RabbitFeed } from './minigames/barnyard/RabbitFeed';
 import { FishingBoat } from './minigames/fishing/FishingBoat';
 import { Sawmill } from './minigames/sawmill/Sawmill';
 import { IdleMill } from './minigames/idle/IdleMill';
+import { School } from './minigames/school/School';
+import { FirstLetter } from './minigames/school/grades/grade1/slovene/FirstLetter';
 import { Stadium } from './minigames/stadium/Stadium';
 import { Football } from './minigames/stadium/Football';
 import { TableTennis } from './minigames/stadium/TableTennis';
@@ -44,6 +46,7 @@ export const scenes = {
   SweetShop, FishShop, EggCollect, FishCut, OctopusCatch, Cook, ForestShop, ForestRun, PizzaMaker,
   CowMilk, SheepShear, PigFeed, RabbitFeed, HuntShop, HuntLookout,
   FishingBoat, Sawmill, IdleMill,
+  School, FirstLetter,
   Stadium, Football, TableTennis, Karate, Hockey, Basketball, Baseball, League, BaseballLeague,
 };
 

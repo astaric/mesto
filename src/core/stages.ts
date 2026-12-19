@@ -2,13 +2,14 @@ import type { Key } from '../i18n';
 import type { SceneKey } from '../scenes/registry';
 import type { Pet } from './profile';
 import { forestSave } from '../scenes/minigames/forest/forestSave';
+import { allExercises } from '../scenes/minigames/school/curriculum';
 
 /** `id` is unique within its journey (a hub places its buildings by it).
  *  `series`: entering this stage opens the journey `series` nested inside the town. Its `scene` is 'StageMap' (stages played in order, then back to
  *  the hub) or, when that journey has a `hub` of its own (the stadium), that hub, where any stage is picked until the player leaves. */
 export interface Stage { id: string; scene: SceneKey; icon: string; label: Key; data?: object; series?: JourneyId }
 
-export type JourneyId = 'food' | 'city' | 'farm' | 'octopus' | 'stadium';
+export type JourneyId = 'food' | 'city' | 'farm' | 'octopus' | 'stadium' | 'school';
 export type { Pet };
 
 /** `hub`: a free-roaming scene that replaces the StageMap for this journey. It launches the stages itself,
@@ -41,6 +42,8 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'pizza', scene: 'PizzaMaker', icon: 'pizza-icon', label: 'stage.pizza' },
       // Where the street ends: the stadium, with its own lobby of sports (journeys.stadium)
       { id: 'stadium', scene: 'Stadium', icon: 'stadium-icon', label: 'stage.stadium', series: 'stadium' },
+      // The school (bottom row, west): grades, courses and exercises (journeys.school, src/scenes/minigames/school/)
+      { id: 'school', scene: 'School', icon: 'school-icon', label: 'stage.school', series: 'school' },
       // Up the path north of the town:
       { id: 'forest', scene: 'ForestRun', icon: 'forest-icon', label: 'stage.forest' },
       // In the clearing by the path: the hunting lookout (it opens its rifle shop first, see enterStage)
@@ -74,6 +77,12 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'basketball', scene: 'Basketball', icon: 'ball-basket', label: 'stage.basketball' },
       { id: 'baseball', scene: 'BaseballLeague', icon: 'baseball', label: 'stage.baseball' },
     ],
+  },
+  // Every exercise of every grade and course (src/scenes/minigames/school/curriculum.ts); the lobby is the School scene.
+  school: {
+    title: 'journey.school',
+    hub: 'School',
+    stages: allExercises(),
   },
   farm: {
     title: 'journey.farm',

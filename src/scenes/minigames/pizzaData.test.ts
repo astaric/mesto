@@ -102,7 +102,7 @@ const test: Pizza = { id: 'margherita', base: ['sauce'], toppings: ['olives', 'f
 
 describe('rules', () => {
   it('knows what goes on after baking', () => {
-    expect(INGREDIENTS.filter(isAfterBake).sort()).toEqual(['ajvar', 'parmesan', 'prosciutto', 'rocket', 'sour-cream', 'tabasco']);
+    expect(INGREDIENTS.filter(isAfterBake).sort()).toEqual(['ajvar', 'horseradish', 'parmesan', 'prosciutto', 'rocket', 'sour-cream', 'tabasco', 'trieste-sauce']);
   });
 
   it('names textures by count and look', () => {

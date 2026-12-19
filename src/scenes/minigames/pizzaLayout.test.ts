@@ -46,7 +46,8 @@ describe('pizzeria layout', () => {
       expect(a.x + a.w / 2).toBeLessThanOrEqual(W);
       expect(a.y - a.h / 2).toBeGreaterThanOrEqual(MENU_BAR.h);
       for (const b of cells.slice(i + 1)) expect(overlap(a, b)).toBe(false);
-      expect(menuAt(a.x, Math.min(a.y, H - 1), n)).toBe(i);
+      const scroll = Math.max(0, a.y + a.h / 2 - H); // as far as it takes to see this card
+      expect(menuAt(a.x, a.y - scroll, n, scroll)).toBe(i);
     });
     const last = menuCell(n - 1, end);
     expect(last.y + last.h / 2).toBeLessThanOrEqual(H);

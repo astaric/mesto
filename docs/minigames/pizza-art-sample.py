@@ -157,9 +157,17 @@ def seafood(b, seed=7):
 
 
 def egg(b):
+    """One cracked egg. Raw it is a runny, see-through puddle round a wet orange yolk; baked the white sets."""
+    if not b:
+        puddle = ('M-58 4 C-66 -26 -38 -38 -20 -46 C4 -62 26 -42 40 -36 C68 -30 56 -6 62 10 C74 36 44 40 36 46 '
+                  'C24 66 4 46 -12 50 C-30 68 -52 46 -46 30 C-54 22 -54 16 -58 4Z')
+        thick = 'M-34 -4 C-34 -28 -8 -34 10 -28 C36 -26 38 -2 34 12 C28 34 4 32 -12 30 C-34 28 -36 14 -34 -4Z'
+        return (path(puddle, '#ffffff', 3, '#c9a77a', 'fill-opacity=".5"') + path(thick, '#fff6c9', 0, 'none', 'fill-opacity=".65"')
+                + circ(3, 0, 23, '#ff9410', 4) + oval(-5, -9, 9, 6, '#ffe27a', 0, 'none', -30) + circ(11, 8, 3, '#ffd05a', 0, 'none')
+                + path('M-46 0 C-46 -16 -36 -26 -24 -32', w=5, stroke='#ffffff') + path('M22 40 C32 38 40 32 44 26', w=5, stroke='#ffffff')
+                + circ(46, -12, 4, '#ffffff', 2, '#c9a77a') + circ(-30, 36, 3, '#ffffff', 2, '#c9a77a'))
     white = 'M-52 -8 C-58 -42 -12 -60 14 -46 C48 -46 62 -10 46 14 C46 46 8 56 -16 44 C-48 46 -62 16 -52 -8Z'
-    crisp = path(white, 'none', 9, '#d99a4e') if b else ''
-    return (path(white, c(b, '#f4f1e4', '#fffdf6'), 5) + crisp + circ(4, -2, 21, c(b, '#ff9d1f', '#ffc21f'), 5)
+    return (path(white, '#fffdf6', 5) + path(white, 'none', 9, '#d99a4e') + circ(4, -2, 21, '#ffc21f', 5)
             + path('M-6 -10 q5 -7 13 -7', w=5, stroke='#ffe9a0'))
 
 
@@ -260,9 +268,18 @@ def feferoni(b):
 
 
 def chilli(b):
-    flakes = [(-16, -10, 20), (6, -14, -30), (14, 8, 45), (-8, 12, -10), (0, 0, 70)]
-    return (''.join(rect(x - 7, y - 4.5, 14, 9, 3, c(b, '#e02b20', '#8f1c14'), 2.5) for x, y, _ in flakes)
-            + circ(-20, 6, 4, '#ffd97a', 2) + circ(19, -5, 4, '#ffd97a', 2))
+    """Single flakes and seeds strewn evenly over the whole pizza: a jittered grid, no clumps."""
+    rnd = random.Random(26)
+    body = ''
+    for row in range(-5, 6):
+        for col in range(-5, 6):
+            x = 250 + col * 40 + (row % 2) * 20 + rnd.uniform(-7, 7)
+            y = 250 + row * 35 + rnd.uniform(-7, 7)
+            if math.hypot(x - 250, y - 250) < 168:
+                piece = (circ(0, 0, 4, '#ffd97a', 2) if (col + 2 * row) % 4 == 0
+                         else rect(-7, -4.5, 14, 9, 3, c(b, '#e02b20', '#8f1c14'), 2.5))
+                body += at(x, y, piece, rnd.randrange(360))
+    return body
 
 
 def rocket(b):
@@ -319,10 +336,29 @@ def caper(b):
     return one(-12, -2, 13) + one(12, 6, 11) + one(4, -15, 9)
 
 
+def capers_coat(b):
+    """Single capers strewn evenly over the whole pizza: a jittered grid, no groups."""
+    rnd = random.Random(32)
+    body = ''
+    for row in range(-4, 5):
+        for col in range(-4, 5):
+            x = 250 + col * 56 + (row % 2) * 28 + rnd.uniform(-8, 8)
+            y = 250 + row * 50 + rnd.uniform(-8, 8)
+            if math.hypot(x - 250, y - 250) < 165:
+                body += at(x, y, circ(0, 0, rnd.choice((9, 10, 11)), c(b, '#6f8b2f', '#575f22'), 4) + circ(-3, -3, 2.5, '#b9cf6c', 0, 'none'))
+    return body
+
+
 def asparagus(b):
-    g, tip = c(b, '#72b544', '#6e8a2c'), c(b, '#8d6fae', '#5d4a58')
-    return (rect(-52, -8, 82, 16, 8, g, 4) + path('M24 -10 C36 -16 50 -8 58 0 C50 8 36 16 24 10Z', tip, 4)
-            + path('M-28 -8 l10 8 M-2 8 l10 -8', w=4) + (path('M-40 -8 l8 16 M10 -8 l8 16', w=4, stroke='#4d3a12') if b else ''))
+    """A spear: a ridged stalk with little triangular scales, and a tight green tip of overlapping buds."""
+    g, hi, dark = c(b, '#72b544', '#7c8f30'), c(b, '#a9d97a', '#b3b352'), c(b, '#3f7a2c', '#4d4a16')
+    stalk = rect(-54, -10, 84, 20, 9, g, 4) + path('M-46 -4 L18 -4', w=3, stroke=hi) + path('M-44 4 L14 4', w=2, stroke=dark)
+    scales = ''.join(path(f'M{x} {y * 10} L{x + 16} {y * 3} L{x + 3} {y}Z', c(b, '#8cc456', '#858c34'), 2.5) for x, y in [(-38, -1), (-16, 1), (6, -1)])
+    head = path('M24 -12 C38 -19 54 -10 62 0 C54 10 38 19 24 12Z', g, 4)
+    buds = ''.join(path(f'M{x} {y} q10 {d} 17 {d * 0.3}', w=3.5, stroke=dark) for x, y, d in [(26, -9, 8), (26, 9, -8), (36, -5, 8), (37, 6, -8), (46, -2, 5)])
+    tint = circ(56, 0, 3.5, c(b, '#7d6a86', '#564640'), 0, 'none') + circ(44, -10, 2.5, c(b, '#7d6a86', '#564640'), 0, 'none')
+    grill = path('M-30 -10 l9 20 M-6 -10 l9 20 M16 -10 l9 20', w=4, stroke='#4d3a12') if b else ''
+    return stalk + scales + head + buds + tint + grill
 
 
 def corn(b):
@@ -382,6 +418,49 @@ def seed(b):
 def horseradish(b):
     shred = lambda x, y, a: at(x, y, path('M-18 2 q9 -10 18 0 q8 8 18 -2', w=10, stroke=INK) + path('M-18 2 q9 -10 18 0 q8 8 18 -2', w=5, stroke=c(b, '#fffdf0', '#f1d9a0')), a)
     return shred(-6, -14, 20) + shred(4, 0, -40) + shred(-4, 14, 60)
+
+
+def horseradish_coat(b):
+    """Single shreds strewn evenly over the whole pizza: a jittered grid, no groups."""
+    rnd = random.Random(41)
+    body = ''
+    for row in range(-4, 5):
+        for col in range(-4, 5):
+            x = 250 + col * 56 + (row % 2) * 28 + rnd.uniform(-7, 7)
+            y = 250 + row * 49 + rnd.uniform(-7, 7)
+            if math.hypot(x - 250, y - 250) < 162:
+                d = 'M-18 2 q9 -10 18 0 q8 8 18 -2'
+                body += at(x, y, path(d, w=10, stroke=INK) + path(d, w=5, stroke=c(b, '#fffdf0', '#f1d9a0')), rnd.randrange(360))
+    return body
+
+
+def chopped(rnd, rx, ry, n, garlic_n):
+    """Finely chopped parsley with little cubes of garlic, filling an ellipse round 0,0."""
+    body = ''
+    kinds = ['p'] * n + ['g'] * garlic_n
+    rnd.shuffle(kinds)
+    for i, kind in enumerate(kinds):
+        r, a = math.sqrt((i + 0.5) / len(kinds)), i * 2.4
+        x, y = math.cos(a) * r * rx + rnd.uniform(-2, 2), math.sin(a) * r * ry + rnd.uniform(-2, 2)
+        if kind == 'g':
+            piece = rect(-4, -3.5, 8, 7, 2, '#f8f3d2', 1.5, '#8a8a3a')
+        else:
+            piece = path('M-7 0 L-3 -5 L1 -2 L6 -4 L5 3 L0 5 L-4 3Z', rnd.choice(('#2f6b1f', '#3f8a28', '#57a032')), 1.5, '#1f4a14')
+        body += at(x, y, piece, rnd.randrange(360))
+    return body
+
+
+def trieste_coat(b):
+    """A few teaspoons of the sauce, spooned on after baking: puddles of oil heaped with parsley and garlic."""
+    rnd = random.Random(43)
+    puddle = ('M-48 4 C-54 -22 -30 -36 -10 -34 C6 -46 34 -38 38 -22 C58 -16 56 10 42 18 C40 38 12 44 -2 36 '
+              'C-24 46 -46 28 -48 4Z')
+    body = ''
+    for x, y, r in [(192, 192, -20), (326, 236, 70), (222, 326, 160)]:  # three tablespoons
+        oil = (path(puddle, '#b9b12a', 0, 'none', 'fill-opacity=".8"') + path(puddle, 'none', 3, '#7d7a1c')
+               + path('M-38 -6 C-36 -20 -26 -26 -14 -28', w=5, stroke='#f6ee8c'))
+        body += at(x, y, oil + chopped(rnd, 36, 28, 26, 7) + circ(24, 24, 4, '#f6ee8c', 0, 'none'), r, 0.95)
+    return body
 
 
 def drizzle(d, raw, done, w=16):
@@ -460,6 +539,23 @@ def jar(fill, label, lid):
 def bowl(sauce, extra):
     return (path('M24 100 C28 164 66 178 100 178 C134 178 172 164 176 100Z', '#5aa9d6') + oval(100, 100, 76, 26, sauce)
             + extra + path('M46 122 C52 146 66 158 82 162', w=8, stroke='#bfe4f7'))
+
+
+def trieste_icon():
+    """A clear glass jar: chopped parsley and garlic settled in olive oil, a layer of oil on top."""
+    jar_shape = 'M58 56 L142 56 C142 66 156 70 156 88 L156 160 C156 174 146 180 132 180 L68 180 C54 180 44 174 44 160 L44 88 C44 70 58 66 58 56Z'
+    oil = 'M48 80 C70 74 130 86 152 78 L152 160 C152 171 144 176 132 176 L68 176 C56 176 48 171 48 160Z'
+    rnd = random.Random(44)
+    bits = ''
+    for row in range(7):
+        for col in range(7):
+            x = 57 + col * 14 + (row % 2) * 5 + rnd.uniform(-2, 2)
+            y = 92 + row * 13 + rnd.uniform(-2, 2)
+            piece = (rect(-4, -3.5, 8, 7, 2, '#f8f3d2', 1.5, '#8a8a3a') if (col + 2 * row) % 4 == 0
+                     else path('M-7 0 L-3 -5 L1 -2 L6 -4 L5 3 L0 5 L-4 3Z', rnd.choice(('#2f6b1f', '#3f8a28', '#57a032')), 1.5, '#1f4a14'))
+            bits += at(x, y, piece, rnd.randrange(360))
+    return svg(200, path(jar_shape, '#e8f6fb', 0, 'none', 'fill-opacity=".8"') + path(oil, '#d7bc24', 0, 'none', 'fill-opacity=".9"') + bits
+               + path(jar_shape, 'none', 7) + oval(100, 56, 44, 11, '#e8f6fb', 7) + path('M57 92 L57 156', w=8, stroke='#ffffff', extra='opacity=".75"'))
 
 
 def salami_icon():
@@ -557,7 +653,7 @@ ICONS = {
     'horseradish': svg(200, path('M40 54 C70 36 108 62 132 100 C148 126 168 146 176 172 C146 166 126 160 104 140 C76 116 34 90 40 54Z', '#e3c48e', 7)
                        + path('M62 66 l22 -6 M82 98 l24 -8 M112 126 l20 -8', w=5, stroke='#a98650') + path('M44 52 C20 48 20 26 30 18 M48 46 C46 26 58 16 70 16 M42 50 C32 34 40 22 44 18', w=9, stroke='#4f9a2c')),
     'ajvar': svg(200, jar('#e8541f', at(100, 122, pepper(False), 0, 0.6), '#f2c14e')),
-    'garlic-sauce': svg(200, bowl('#f7f4d8', ''.join(circ(x, y, 5, '#3f9a3a', 0, 'none') for x, y in [(62, 98), (92, 110), (128, 94), (146, 104), (104, 88)]) + at(100, 56, garlic(False), -20, 1.6))),
+    'trieste-sauce': trieste_icon(),
     'tartar-sauce': svg(200, bowl('#f7eeb4', ''.join(rect(x, y, 13, 11, 3, fill, 0, 'none') for x, y, fill in [(60, 92, '#5f8f2f'), (92, 104, '#c9d96a'), (120, 90, '#5f8f2f'), (140, 102, '#e8a23a'), (88, 84, '#5f8f2f')])
                                                  + path('M112 92 L160 30', w=20, stroke=INK) + path('M112 92 L160 30', w=9, stroke='#cfd6dd'))),
     'tabasco': svg(200, path('M84 56 L84 76 C68 88 66 96 66 110 L66 170 C66 184 134 184 134 170 L134 110 C134 96 132 88 116 76 L116 56Z', '#d92c1a', 7)
@@ -579,16 +675,16 @@ LAYERS = {
     'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 7, 13, 150),
     'pork-neck': pieces(pork_neck, 7, 14, 145), 'chicken': pieces(chicken, 11, 15, 160),
     'anchovies': pieces(anchovy, 8, 16, 135, 1.25), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
-    'egg': pieces(egg, 3, 56, 110), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked() if b else parmesan_coat()),
+    'egg': pieces(egg, 1, 56, 110, 1.2), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked() if b else parmesan_coat()),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
-    'chilli': pieces(chilli, 11, 26, 165), 'rocket': pieces(rocket, 22, 27, 138), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
+    'chilli': lambda b: layer(chilli(b)), 'rocket': pieces(rocket, 22, 27, 138), 'tomato': pieces(tomato, 5, 28, 130, 1.3),
     'artichoke': pieces(artichoke, 5, 29, 135, 1.3), 'basil': pieces(basil, 5, 30, 132, 1.15), 'porcini': pieces(porcini, 9, 31, 155),
-    'capers': pieces(caper, 14, 32, 170), 'asparagus': pieces(asparagus, 9, 33, 145), 'corn': pieces(corn, 15, 34, 170),
+    'capers': lambda b: layer(capers_coat(b)), 'asparagus': pieces(asparagus, 5, 33, 130, 1.2), 'corn': pieces(corn, 15, 34, 170),
     'pepper': lambda b: layer(''.join(at(x, y, (pepper if i % 2 else pepper_green)(b), r, 0.85) for i, (x, y, r) in enumerate(spots(10, 35, 155)))),
     'cabbage': pieces(cabbage, 13, 36, 150), 'radicchio': pieces(radicchio, 11, 37, 155), 'beans': pieces(bean, 11, 38, 165),
-    'rosemary': lambda b: layer(needles(b)), 'seeds': pieces(seed, 13, 40, 170), 'horseradish': pieces(horseradish, 10, 41, 165),
-    'ajvar': lambda b: layer(at(340, 250, ajvar(b), 0, 0.7)), 'garlic-sauce': pieces(garlic_sauce_piece, 8, 43, 145),
+    'rosemary': lambda b: layer(needles(b)), 'seeds': pieces(seed, 13, 40, 170), 'horseradish': lambda b: layer(horseradish_coat(b)),
+    'ajvar': lambda b: layer(at(340, 250, ajvar(b), 0, 0.7)), 'trieste-sauce': lambda b: layer(trieste_coat(b)),
     'tartar-sauce': pieces(tartar, 8, 44, 145), 'tabasco': lambda b: layer(tabasco(b)),
 }
 
@@ -609,7 +705,7 @@ EXISTING = [
 ]
 
 # Added to the baked pizza, not before the oven.
-AFTER = {'sour-cream', 'ajvar', 'rocket', 'prosciutto', 'tabasco', 'parmesan'}
+AFTER = {'sour-cream', 'ajvar', 'rocket', 'prosciutto', 'tabasco', 'parmesan', 'horseradish', 'trieste-sauce'}
 
 # (id, English, Slovene, menu pizzas that need it, what changes in the oven)
 GROUPS = [
@@ -655,7 +751,7 @@ GROUPS = [
         ('seeds', 'Sunflower and pumpkin seeds', 'Semena', 'Pomladna', 'toasted'),
     ]),
     ('Sauces and extras', 'b', [
-        ('garlic-sauce', 'Trieste sauce (garlic and parsley)', 'Tržaška omaka', 'Špica, Morski sadeži', 'golden'),
+        ('trieste-sauce', 'Trieste sauce (garlic and parsley)', 'Tržaška omaka', 'Špica, Morski sadeži', 'golden'),
         ('tartar-sauce', 'Tartar sauce', 'Tatarska omaka', 'Dr\'gačna', 'warmer yellow'),
         ('horseradish', 'Horseradish', 'Hren', 'Gozdarska', 'lightly golden'),
         ('tabasco', 'Tabasco', 'Tabasco', 'Pikantna', 'not baked: splashed over after the oven'),
@@ -760,6 +856,8 @@ BURNT_MARKS = {  # in the coordinates of one piece (tabasco: of the whole pizza)
     'rocket': _char((-3, -46, 8), (14, 0, 6), (-16, -22, 5), (-6, 22, 7)),
     'parmesan': _char((2, -2, 3)),
     'prosciutto': _char((-46, 4, 11), (8, -12, 8), (44, 8, 12), (-8, 16, 5)),
+    'horseradish': _char((-8, 0, 4), (9, 3, 3.5)),
+    'trieste-sauce': _char((186, 188, 13), (212, 204, 8), (322, 228, 11), (338, 254, 8), (214, 322, 12), (240, 338, 8)),
     'tabasco': _char((150, 160, 9), (262, 165, 12), (205, 262, 8), (318, 268, 11), (232, 352, 9), (352, 140, 8), (125, 300, 7)),
 }
 
@@ -773,7 +871,7 @@ def charred(colour):
 
 def burnt_art(k):
     text = re.sub(r'#[0-9a-fA-F]{6}', lambda m: charred(m[0]), (ART / f'pizza-{k}.svg').read_text())
-    if k == 'tabasco':
+    if k in ('tabasco', 'trieste-sauce'):  # marks placed on the whole pizza, not on each piece
         head, tail = text.rsplit('</g>', 1)
         return head + BURNT_MARKS[k] + '</g>' + tail
     text, n = re.subn(r'(<g transform=.*?)</g>', lambda m: m[1] + BURNT_MARKS[k] + '</g>', text, flags=re.S)
@@ -828,7 +926,7 @@ MENU = [
     ('Klasi\u010dne', [
         ('Ogrska', ['ham', 'salami', 'mushrooms', 'sour-cream', 'ajvar'], SC),
         ('Kme\u010dka', ['pancetta', 'onion', 'mushrooms', 'sausage'], SC),
-        ('Pica \u0160pica', ['ham', 'salami', 'mushrooms', 'frankfurter', 'feferoni', 'garlic-sauce', 'prosciutto', 'ajvar', 'sour-cream'], SC),
+        ('Pica \u0160pica', ['ham', 'salami', 'mushrooms', 'frankfurter', 'feferoni', 'trieste-sauce', 'prosciutto', 'ajvar', 'sour-cream'], SC),
         ("T' dr'ga\u010dna", ['ham', 'salami', 'mushrooms', 'frankfurter', 'cabbage', 'radicchio', 'beans', 'tuna', 'tartar-sauce'], SC),
     ]),
     ('Hi\u0161ne', [
@@ -839,7 +937,7 @@ MENU = [
     ]),
     ('Morske', [
         ('Mornarska', ['anchovies', 'garlic'], SC), ('Gamberi', ['prawns', 'rocket', 'parmesan'], SC),
-        ('Morski sade\u017ei', ['seafood', 'olives', 'garlic-sauce'], SC),
+        ('Morski sade\u017ei', ['seafood', 'olives', 'trieste-sauce'], SC),
     ]),
     ('Pikantne', [
         ('Pikantna', ['salami', 'tabasco', 'mushrooms', 'feferoni-3', 'garlic'], SC),
@@ -940,7 +1038,8 @@ def one(k):
 
 NEW_IDS = ['salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'feferoni', 'rocket', 'tomato', 'artichoke',
            'feta', 'tabasco', 'basil', 'parmesan', 'rosemary',
-           'pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies']
+           'pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies',
+           'egg', 'chilli', 'asparagus', 'capers', 'horseradish', 'trieste-sauce']
 
 
 def export():

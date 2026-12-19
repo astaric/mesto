@@ -4,30 +4,32 @@
 export const INGREDIENTS = [
   'sauce', 'cheese', 'feta',                                                                     // base and cheese
   'ham', 'frankfurter', 'salami', 'pancetta', 'sausage', 'pork-neck', 'chicken',                 // meat
-  'mushrooms', 'porcini', 'onion', 'garlic', 'tomato', 'artichoke', 'olives', 'feferoni',        // vegetables
+  'mushrooms', 'porcini', 'onion', 'garlic', 'tomato', 'artichoke', 'asparagus', 'olives', 'capers', // vegetables
   'tuna', 'prawns', 'anchovies',                                                                 // from the sea
-  'basil', 'rosemary',                                                                           // herbs
-  'prosciutto', 'parmesan', 'sour-cream', 'ajvar', 'tabasco', 'rocket',                          // after baking
+  'basil', 'rosemary', 'egg',                                                                    // herbs and egg
+  'feferoni', 'chilli',                                                                          // hot
+  'prosciutto', 'parmesan', 'sour-cream', 'ajvar', 'tabasco', 'rocket', 'horseradish', 'trieste-sauce', // after baking
 ] as const;
 export type Ingredient = typeof INGREDIENTS[number];
 export type PizzaId = 'margherita' | 'romana' | 'mushroom' | 'fourSeasons' | 'tuna' | 'frankfurter' | 'karst' | 'harlekin'
-  | 'hungarian' | 'farmer' | 'spicy' | 'feta' | 'rocket' | 'mediterranean' | 'beer' | 'ribnica' | 'stAnne' | 'prawn' | 'sailor';
+  | 'hungarian' | 'farmer' | 'spicy' | 'feta' | 'rocket' | 'mediterranean' | 'beer' | 'ribnica' | 'stAnne' | 'prawn' | 'sailor'
+  | 'light' | 'ember' | 'forester' | 'peak';
 
 export interface Pizza { id: PizzaId; base: Ingredient[]; toppings: Ingredient[] }
 
 /** Added to the pizza after it comes out of the oven; everything else goes on before. */
-const AFTER_BAKE: ReadonlySet<Ingredient> = new Set<Ingredient>(['sour-cream', 'ajvar', 'rocket', 'tabasco', 'prosciutto', 'parmesan']);
+const AFTER_BAKE: ReadonlySet<Ingredient> = new Set<Ingredient>(['sour-cream', 'ajvar', 'rocket', 'tabasco', 'prosciutto', 'parmesan', 'horseradish', 'trieste-sauce']);
 /** These have a second drawing, `-baked`. Prosciutto goes on after baking, but the heat of the pizza darkens it. */
 const BAKED_LOOK: ReadonlySet<Ingredient> = new Set<Ingredient>([
   'cheese', 'ham', 'mushrooms', 'olives', 'frankfurter', 'prosciutto', 'onion', 'tuna', 'salami', 'pancetta',
   'sausage', 'garlic', 'feferoni', 'tomato', 'artichoke', 'feta', 'basil', 'rosemary', 'pork-neck', 'porcini',
-  'chicken', 'prawns', 'anchovies',
+  'chicken', 'prawns', 'anchovies', 'egg', 'chilli', 'asparagus', 'capers',
 ]);
 /** Ingredients where every tap adds one more piece, up to this many (a drawing for each count). */
 const PIECES: Partial<Record<Ingredient, number>> = { feferoni: 3 };
 
 /** The most taps one pizza takes. */
-export const MAX_LAYERS = 10;
+export const MAX_LAYERS = 11;
 
 export const isAfterBake = (k: Ingredient): boolean => AFTER_BAKE.has(k);
 export const hasBakedLook = (k: Ingredient): boolean => BAKED_LOOK.has(k);
@@ -71,13 +73,16 @@ export const TIERS: Pizza[][] = [
     pizza('farmer', 'pancetta', 'onion', 'mushrooms', 'sausage'), sauceOnly('rocket', 'tomato', 'mushrooms', 'rocket', 'parmesan'),
     pizza('mediterranean', 'tomato', 'artichoke', 'feta', 'rosemary'),
     pizza('sailor', 'anchovies', 'garlic'), pizza('prawn', 'prawns', 'rocket', 'parmesan'),
-    pizza('ribnica', 'pork-neck', 'tomato', 'porcini', 'basil')],
+    pizza('ribnica', 'pork-neck', 'tomato', 'porcini', 'basil'), pizza('light', 'asparagus', 'capers', 'olives')],
   [pizza('karst', 'mushrooms', 'olives', 'prosciutto'), pizza('harlekin', 'ham', 'mushrooms', 'frankfurter', 'olives'),
     pizza('hungarian', 'ham', 'salami', 'mushrooms', 'sour-cream', 'ajvar'),
     pizza('spicy', 'salami', 'tabasco', 'mushrooms', 'feferoni', 'feferoni', 'feferoni', 'garlic'),
     sauceOnly('feta', 'basil', 'olives', 'garlic', 'artichoke', 'feta'),
     cheeseOnly('beer', 'pancetta', 'pork-neck', 'prosciutto', 'salami'),
-    pizza('stAnne', 'chicken', 'rocket', 'sour-cream', 'parmesan')],
+    pizza('stAnne', 'chicken', 'rocket', 'sour-cream', 'parmesan'),
+    pizza('ember', 'chilli', 'pork-neck', 'feferoni', 'egg', 'ajvar'),
+    pizza('forester', 'pork-neck', 'salami', 'porcini', 'egg', 'horseradish'),
+    pizza('peak', 'ham', 'salami', 'mushrooms', 'frankfurter', 'feferoni', 'prosciutto', 'ajvar', 'sour-cream', 'trieste-sauce')],
 ];
 
 /** The ingredients the customer's picture shows, bottom to top. A repeated one is listed once per tap. */

@@ -4,7 +4,7 @@
 
 ## The screen
 
-First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a smaller block on the left above the bin, the marble board with the pizza, the after-baking tins ("after baking" written under them, three by three, three places free) bottom right and the bin at the bottom, just left of the board. Tins stand by kind: top row base, cheese and meat; second row vegetables; left block fish, then herbs. One thing at a time, by tapping or by drag and drop:
+First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a block on the left around the bin, the marble board with the pizza, the after-baking tins ("after baking" written under them, three by three, one place free) bottom right and the bin at the bottom, just left of the board. Tins stand by kind: top row base, cheese and meat; second row vegetables; left block fish, then herbs and egg, then hot peppers and chilli. One thing at a time, by tapping or by drag and drop:
 
 - a tap on a tin puts the ingredient on the pizza; so does dragging it there (let go elsewhere and it flies back);
 - a tap on the pizza puts it into the oven, a tap on the baked pizza serves it; dragging it to the oven or the window does the same;
@@ -23,7 +23,7 @@ Each pizza has a `base` (sauce and mozzarella, or sauce only for Feta and Rocket
 
 ## Where the toppings lie (`pizzaScatter.ts`)
 
-Most toppings are not shown as their whole 500×500 layer: each drop puts a few of its pieces (`PER_DROP`) into the next free places of one layout shared by all toppings (`SLOTS`, each as far as possible from the ones before), so they lie side by side. Pieces already on the pizza never move, and the ticket picture uses the same layout. Pieces keep the size they have in the layer; to thin a crowded pizza, lower a count. `Boot` cuts the pieces out of the layer drawing (the first `PER_DROP` `<g transform="translate(…)">` groups of its top group), so the art stays one layer per ingredient, and a scattered drawing must be built that way. Sauce, cheese, sour cream, ajvar, olive, peppers, tabasco, parmesan, rosemary and rocket (a heap over the whole pizza) are one drawing each.
+Most toppings are not shown as their whole 500×500 layer: each drop puts a few of its pieces (`PER_DROP`) into the next free places of one layout shared by all toppings (`SLOTS`, each as far as possible from the ones before), so they lie side by side. Pieces already on the pizza never move, and the ticket picture uses the same layout. Pieces keep the size they have in the layer; to thin a crowded pizza, lower a count. `Boot` cuts the pieces out of the layer drawing (the first `PER_DROP` `<g transform="translate(…)">` groups of its top group), so the art stays one layer per ingredient, and a scattered drawing must be built that way. The egg is one piece a drop. Sauce, cheese, sour cream, ajvar, olive, peppers, tabasco, parmesan, rosemary, chilli, capers, horseradish, Trieste sauce and rocket (a heap over the whole pizza) are one drawing each.
 
 ## Pay and stars
 
@@ -38,6 +38,6 @@ The guest says what was wrong in a speech bubble with no words, up to 3 mistakes
 - Every ingredient can go on at any time. Each must go on in its phase, or the pizza is wrong: oven ingredients before baking (added later they stay raw), shelf ingredients after (baked, they burn). Parmesan is one of them, and on a pizza with rocket it goes on after the rocket.
 - Every pizza is judged when it reaches the window. An unbaked one cannot be served, a baked one cannot be baked again.
 - Each hot pepper dropped adds one, at most 3.
-- A pizza takes at most 10 pieces (`MAX_LAYERS`). The bin starts it over, baked or not.
+- A pizza takes at most 11 pieces (`MAX_LAYERS`). The bin starts it over, baked or not.
 - The olive is drawn above the other oven toppings whatever the order they were added in.
 - Prosciutto lands pink, then darkens over a second.

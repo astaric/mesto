@@ -32,8 +32,8 @@ const DROP_RADIUS = 330;
 /** How far from its middle the pizza can be picked up. */
 const GRAB_RADIUS = 260;
 
-/** The oven things that do not stand above the board but on the left, over the bin: fish in one row, herbs below. */
-const LEFT: ReadonlySet<Ingredient> = new Set<Ingredient>(['tuna', 'prawns', 'anchovies', 'basil', 'rosemary']);
+/** The oven things that do not stand above the board but on the left, over the bin: fish in one row, herbs and egg below, then the hot ones. */
+const LEFT: ReadonlySet<Ingredient> = new Set<Ingredient>(['tuna', 'prawns', 'anchovies', 'basil', 'rosemary', 'egg', 'feferoni', 'chilli']);
 const oven = INGREDIENTS.filter((k) => !isAfterBake(k) && !LEFT.has(k));
 const left = INGREDIENTS.filter((k) => LEFT.has(k));
 const late = INGREDIENTS.filter(isAfterBake);
@@ -42,7 +42,7 @@ const late = INGREDIENTS.filter(isAfterBake);
  *  the board and a block left of it, the others right of it. */
 export const TINS: Tin[] = [
   ...oven.map((k, i) => ({ k, x: 129 + (i % 10) * 200 + (i >= 10 ? 100 : 0), y: i < 10 ? 715 : 915, w: 190, h: 180 })),
-  ...left.map((k, i) => ({ k, x: 129 + (i % 3) * 200, y: i < 3 ? 1095 : 1240, w: 190, h: 135 })),
+  ...left.map((k, i) => ({ k, x: 129 + (i % 3) * 200, y: 1095 + Math.floor(i / 3) * 145, w: 190, h: 135 })),
   ...late.map((k, i) => ({ k, x: 1519 + (i % 3) * 200, y: 1095 + Math.floor(i / 3) * 145, w: 190, h: 135 })),
 ];
 

@@ -31,7 +31,7 @@ describe('pizza shelf arrangement', () => {
   it('ignores a save that is not a permutation of the ingredients', () => {
     saveArrangement([...INGREDIENTS.slice(1), INGREDIENTS[1]]);
     expect(loadArrangement()).toEqual(TINS.map((t) => t.k));
-    localStorage.setItem('pizza-shelf', '"junk"');
+    localStorage.setItem('pizza-tins', '"junk"');
     expect(loadArrangement()).toEqual(TINS.map((t) => t.k));
   });
 });

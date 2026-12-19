@@ -1,10 +1,13 @@
 /** Pizza ingredients, orders and rules. The pizzas are real ones from the Harlekin inn menu (see TODO-pizzas.md for those not added yet). Every ingredient has a 500x500 layer texture (`layerTexture`) that stacks on `pizza-dough`, and an icon `pizza-ico-${k}`. */
 
-/** In the order the tins stand in. */
+/** In the order the tins stand in, by kind: each group is side by side on the counter (`pizzaLayout.ts`). */
 export const INGREDIENTS = [
-  'sauce', 'cheese', 'ham', 'mushrooms', 'olives', 'frankfurter', 'prosciutto', 'onion', 'tuna',
-  'salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'feferoni', 'rocket', 'tomato',
-  'artichoke', 'feta', 'tabasco', 'basil', 'parmesan', 'rosemary', 'pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies',
+  'sauce', 'cheese', 'feta',                                                                     // base and cheese
+  'ham', 'frankfurter', 'salami', 'pancetta', 'sausage', 'pork-neck', 'chicken',                 // meat
+  'mushrooms', 'porcini', 'onion', 'garlic', 'tomato', 'artichoke', 'olives', 'feferoni',        // vegetables
+  'tuna', 'prawns', 'anchovies',                                                                 // from the sea
+  'basil', 'rosemary',                                                                           // herbs
+  'prosciutto', 'parmesan', 'sour-cream', 'ajvar', 'tabasco', 'rocket',                          // after baking
 ] as const;
 export type Ingredient = typeof INGREDIENTS[number];
 export type PizzaId = 'margherita' | 'romana' | 'mushroom' | 'fourSeasons' | 'tuna' | 'frankfurter' | 'karst' | 'harlekin'

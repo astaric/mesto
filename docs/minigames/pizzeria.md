@@ -4,11 +4,11 @@
 
 ## The screen
 
-First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a third block of tins on the left above the bin (pork neck, porcini, chicken, prawns, anchovies; one slot is free), the marble board with the pizza, the shelf of after-baking tins bottom right and the bin bottom left. One thing at a time, by tapping or by drag and drop:
+First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a smaller block on the left above the bin, the marble board with the pizza, the after-baking tins ("after baking" written under them, three by three, three places free) bottom right and the bin bottom left. Tins stand by kind: top row base, cheese and meat; second row vegetables; left block fish, then herbs. One thing at a time, by tapping or by drag and drop:
 
 - a tap on a tin puts the ingredient on the pizza; so does dragging it there (let go elsewhere and it flies back);
 - a tap on the pizza puts it into the oven, a tap on the baked pizza serves it; dragging it to the oven or the window does the same;
-- dragging a tin onto another tin swaps the two ingredients; the arrangement is saved (`pizzaShelf.ts`, `pizza-shelf`, erased by the reset; a save that no longer fits the ingredients is ignored);
+- dragging a tin onto another tin swaps the two ingredients; the arrangement is saved (`pizzaShelf.ts`, `pizza-tins`, erased by the reset; a save that no longer fits the ingredients is ignored);
 - the pizza onto the bin throws it away (tapping the bin does the same).
 
 Holding a finger on the guest opens a menu of all the pizzas. A tap ticks one in or out of the rotation (at least one stays); the big check closes it. Customers order only ticked pizzas (`pizzaRotation.ts`, saved as `pizza-menu`, erased by the reset). The waiting guest orders again only if their pizza was unticked; the pizza on the board stays.

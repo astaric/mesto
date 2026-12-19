@@ -12,7 +12,7 @@ export const SAVE_KEYS = {
   football: 'football-save',
   baseball: 'baseball-save',
   pizzaMenu: 'pizza-menu',
-  pizzaShelf: 'pizza-shelf',
+  pizzaShelf: 'pizza-tins',
   rome: 'rome-save',
   jail: 'jail-save',
 } as const;

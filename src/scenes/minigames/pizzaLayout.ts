@@ -9,8 +9,8 @@ export const BOARD = { x: 1024, y: 1275 };
 /** The guest's window, top left, and the oven, top right. */
 export const HATCH: Box = { x: 280, y: 385, w: 480, h: 410 };
 export const OVEN: Box = { x: 1770, y: 345, w: 460, h: 510 };
-/** The wooden shelf of the things that go on after baking. */
-export const SHELF: Box = { x: 1780, y: 1270, w: 480, h: 490 };
+/** The part of the counter for the things that go on after baking: three tins by three. */
+export const SHELF: Box = { x: 1719, y: 1240, w: 600, h: 430 };
 export const BIN = { x: 130, y: 1410, r: 80 };
 /** Where letting go of the pizza throws it away: more generous than the bin's drawing. */
 const BIN_DROP: Box = { x: BIN.x, y: BIN.y, w: 320, h: 320 };
@@ -25,18 +25,18 @@ const DROP_RADIUS = 330;
 /** How far from its middle the pizza can be picked up. */
 const GRAB_RADIUS = 260;
 
-/** The oven things that do not fit above the board: they stand on the left, over the bin. */
-const LEFT: ReadonlySet<Ingredient> = new Set<Ingredient>(['pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies']);
+/** The oven things that do not stand above the board but on the left, over the bin: fish in one row, herbs below. */
+const LEFT: ReadonlySet<Ingredient> = new Set<Ingredient>(['tuna', 'prawns', 'anchovies', 'basil', 'rosemary']);
 const oven = INGREDIENTS.filter((k) => !isAfterBake(k) && !LEFT.has(k));
 const left = INGREDIENTS.filter((k) => LEFT.has(k));
 const late = INGREDIENTS.filter(isAfterBake);
 
 /** One tin for every ingredient, always in the same place (`x`, `y` is the middle): oven things in two rows above
- *  the board and a block left of it, the others on the shelf. */
+ *  the board and a block left of it, the others right of it. */
 export const TINS: Tin[] = [
   ...oven.map((k, i) => ({ k, x: 129 + (i % 10) * 200 + (i >= 10 ? 100 : 0), y: i < 10 ? 715 : 915, w: 190, h: 180 })),
   ...left.map((k, i) => ({ k, x: 129 + (i % 3) * 200, y: i < 3 ? 1095 : 1240, w: 190, h: 135 })),
-  ...late.map((k, i) => ({ k, x: 1670 + (i % 2) * 220, y: 1109 + Math.floor(i / 2) * 135, w: 190, h: 128 })),
+  ...late.map((k, i) => ({ k, x: 1519 + (i % 3) * 200, y: 1095 + Math.floor(i / 3) * 145, w: 190, h: 135 })),
 ];
 
 const inside = (b: Box, x: number, y: number): boolean => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2;

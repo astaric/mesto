@@ -1,24 +1,9 @@
-// The rules of the Wild West games (gold, oil, bandits, bank). No Phaser in here. `rand` gives numbers in [0, 1).
+// The rules of the Wild West games (oil, bandits, bank; the gold mine has `goldLogic.ts`). No Phaser in here. `rand` gives numbers in [0, 1).
 
 const pick = (n: number, count: number, rand: () => number): number[] => {
   const all = Array.from({ length: n }, (_, i) => i);
   return Array.from({ length: count }, () => all.splice(Math.floor(rand() * all.length), 1)[0]);
 };
-
-// ---------- gold ----------
-
-export const MINE = { cols: 6, rows: 4 };
-export const NUGGETS = 8;
-export const ROCK_HITS = 3;
-
-export interface Rock { hits: number; gold: boolean }
-
-/** A wall of rocks, `NUGGETS` of them hiding gold; each takes 2 to `ROCK_HITS` blows. */
-export function newMine(rand: () => number): Rock[] {
-  const n = MINE.cols * MINE.rows;
-  const gold = new Set(pick(n, NUGGETS, rand));
-  return Array.from({ length: n }, (_, i) => ({ hits: 2 + Math.floor(rand() * (ROCK_HITS - 1)), gold: gold.has(i) }));
-}
 
 // ---------- oil ----------
 

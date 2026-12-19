@@ -42,7 +42,11 @@ import { Forge } from './minigames/rome/Forge';
 import { Battlefield } from './minigames/rome/Battlefield';
 import { TimePortal } from './minigames/time/TimePortal';
 import { WestTown } from './minigames/west/WestTown';
-import { GoldMine } from './minigames/west/GoldMine';
+import { GoldMine } from './minigames/west/gold/GoldMine';
+import { GoldDig } from './minigames/west/gold/GoldDig';
+import { GoldCart } from './minigames/west/gold/GoldCart';
+import { GoldPan } from './minigames/west/gold/GoldPan';
+import { GoldClaw } from './minigames/west/gold/GoldClaw';
 import { OilField } from './minigames/west/OilField';
 import { Bandits } from './minigames/west/Bandits';
 import { BankRobbery } from './minigames/west/BankRobbery';
@@ -65,7 +69,7 @@ export const scenes = {
   FishingBoat, Sawmill, IdleMill, Airport, SeaIsland,
   School, FirstLetter, SyllableCount, BinSort, SyllableMatch, WordChain, SchoolSupplies,
   RomeCamp, Pottery, Forge, Battlefield,
-  TimePortal, WestTown, GoldMine, OilField, Bandits, BankRobbery,
+  TimePortal, WestTown, GoldMine, GoldDig, GoldCart, GoldPan, GoldClaw, OilField, Bandits, BankRobbery,
   Stadium, Football, TableTennis, Karate, Hockey, Basketball, Baseball, League, BaseballLeague,
 };
 

@@ -1,18 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FIELD, MINE, NUGGETS, ROCK_HITS, WELLS, heat, hideOil, lockOpens, newMine, nextGuard } from './westLogic';
+import { FIELD, WELLS, heat, hideOil, lockOpens, nextGuard } from './westLogic';
 
 const seq = () => { let n = 0; return () => { n = (n + 0.37) % 1; return n; }; };
 
 describe('wild west', () => {
-  it('the mine hides exactly the nuggets to be found', () => {
-    for (const rand of [() => 0, () => 0.999, seq()]) {
-      const mine = newMine(rand);
-      expect(mine).toHaveLength(MINE.cols * MINE.rows);
-      expect(mine.filter((r) => r.gold)).toHaveLength(NUGGETS);
-      for (const r of mine) { expect(r.hits).toBeGreaterThanOrEqual(2); expect(r.hits).toBeLessThanOrEqual(ROCK_HITS); }
-    }
-  });
-
   it('oil is in different places, and a dry hole says how close it is', () => {
     const wells = hideOil(seq());
     expect(new Set(wells).size).toBe(WELLS);

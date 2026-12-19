@@ -479,12 +479,22 @@ export const en = {
   'stage.bank': 'Bank job',
   'time.title': 'Where to?',
   'time.home': 'Home',
-  'gold.title': 'Break the rocks and find the gold',
   'oil.title': 'Drill for oil: red is close, blue is far',
   'bandits.title': 'Catch the bandits, not the lady!',
   'bank.title': 'Rob the bank',
   'bank.lock': 'Tap the safe when the needle is on green',
   'bank.grab': 'Take the bags while the guard sleeps!',
+  'gold.dig': 'Digging',
+  'gold.cart': 'Mine cart',
+  'gold.pan': 'Panning',
+  'gold.claw': 'The claw',
+  'dig.title': 'Hold where to dig. Carry the gold up!',
+  'cart.title': 'Tap above or below: take gold, miss rocks',
+  'pan.title': 'Pan for gold',
+  'pan.scoop': 'Tap the river to scoop sand',
+  'pan.shake': 'Shake left and right!',
+  'pan.pick': 'Pick up the gold!',
+  'claw.title': 'Tap to drop the claw',
 } as const;
 
 export type Key = keyof typeof en;

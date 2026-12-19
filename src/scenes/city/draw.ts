@@ -4,7 +4,7 @@ import { text } from '../../core/touch';
 import { buildingStars, type Stage } from '../../core/stages';
 import { starRow } from '../../core/ui';
 import { t } from '../../i18n';
-import { addPortal } from '../minigames/rome/portal';
+import { addPortal } from '../minigames/time/portal';
 import {
   BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOUNTAIN, NORTH, PATH, PATH_X, ROAD_Y, ROOF_D, SOUTH_BASE, SOUTH_ROAD_END, STREET2_E, TOP_BASE, TOWN_E,
   WALL_H, WORLD_H, WORLD_W, MAX_Y, YARD_END, YARD_WALK, spots, type Rect, type Spot,

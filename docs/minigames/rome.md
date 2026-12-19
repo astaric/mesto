@@ -1,8 +1,7 @@
 # Ancient Rome (the time portal)
 
-The city stage `portal` (a `kind: 'portal'` spot in the south row, west of the school) is a series into `journeys.rome`, whose hub is `RomeCamp`:
-one screen with three houses walked into with the joystick, and a portal home (also ◀; both call `leaveSeries('portal')`).
-All files are in `src/scenes/minigames/rome/`; `portal.ts` draws the portal both in the town and in the camp.
+Reached through the time portal (`docs/minigames/west.md` describes it). The hub is `RomeCamp` (an `EraCamp`):
+three houses walked into with the joystick, and a portal home. All files are in `src/scenes/minigames/rome/`.
 
 - **Pottery** (`Pottery.ts`, `potteryLogic.ts`): the pot is a stack of slices; drag a side until it meets the dash, where it snaps and stays.
   Three shapes (`POTS`), then fired. Cannot be played badly: 3 stars, paid by stars.

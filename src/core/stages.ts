@@ -7,9 +7,9 @@ import { allExercises } from '../scenes/minigames/school/curriculum';
 /** `id` is unique within its journey (a hub places its buildings by it).
  *  `series`: entering this stage opens the journey `series` nested inside the town. Its `scene` is 'StageMap' (stages played in order, then back to
  *  the hub) or, when that journey has a `hub` of its own (the stadium), that hub, where any stage is picked until the player leaves. */
-export interface Stage { id: string; scene: SceneKey; icon: string; label: Key; data?: object; series?: JourneyId }
+export interface Stage { id: string; scene: SceneKey; icon: string; label: Key; data?: object; series?: JourneyId; eras?: JourneyId[] }
 
-export type JourneyId = 'food' | 'city' | 'farm' | 'octopus' | 'stadium' | 'school' | 'rome';
+export type JourneyId = 'food' | 'city' | 'farm' | 'octopus' | 'stadium' | 'school' | 'rome' | 'west';
 export type { Pet };
 
 /** `hub`: a free-roaming scene that replaces the StageMap for this journey. It launches the stages itself,
@@ -44,8 +44,8 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'stadium', scene: 'Stadium', icon: 'stadium-icon', label: 'stage.stadium', series: 'stadium' },
       // The school (bottom row, west): grades, courses and exercises (journeys.school, src/scenes/minigames/school/)
       { id: 'school', scene: 'School', icon: 'school-icon', label: 'stage.school', series: 'school' },
-      // The time portal (south row, west) to the Roman camp (journeys.rome, src/scenes/minigames/rome/)
-      { id: 'portal', scene: 'RomeCamp', icon: 'portal-icon', label: 'stage.portal', series: 'rome' },
+      // The time portal (south row, west): TimePortal asks where to go, to one of `eras` (journeys.rome, journeys.west)
+      { id: 'portal', scene: 'TimePortal', icon: 'portal-icon', label: 'stage.portal', eras: ['rome', 'west'] },
       // Up the path north of the town:
       { id: 'forest', scene: 'ForestRun', icon: 'forest-icon', label: 'stage.forest' },
       // In the clearing by the path: the hunting lookout (it opens its rifle shop first, see enterStage)
@@ -95,6 +95,16 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'pottery', scene: 'Pottery', icon: 'amphora', label: 'stage.pottery' },
       { id: 'forge', scene: 'Forge', icon: 'roman-sword', label: 'stage.forge' },
       { id: 'army', scene: 'Battlefield', icon: 'roman-helmet', label: 'stage.army' },
+    ],
+  },
+  west: {
+    title: 'journey.west',
+    hub: 'WestTown',
+    stages: [
+      { id: 'gold', scene: 'GoldMine', icon: 'gold-nugget', label: 'stage.gold' },
+      { id: 'oil', scene: 'OilField', icon: 'oil-derrick', label: 'stage.oil' },
+      { id: 'bandits', scene: 'Bandits', icon: 'west-bandit', label: 'stage.bandits' },
+      { id: 'bank', scene: 'BankRobbery', icon: 'money-bag', label: 'stage.bank' },
     ],
   },
   farm: {
@@ -147,12 +157,17 @@ export function bankStars(stars: number): void {
 
 export function starsEarned(journey: JourneyId, stageId: string): number { return progress.earned[stageKeyOf(journey, stageId)] ?? 0; }
 
-/** Stars shown over a hub building (0-3): the best won in its stage, or, for a series, the average over the series' stages. */
+/** The average stars over a journey's stages: what a series is worth as a whole. */
+export function eraStars(id: JourneyId): number {
+  const inner = journeys[id].stages;
+  return Math.round(inner.reduce((a, st) => a + starsEarned(id, st.id), 0) / inner.length);
+}
+
+/** Stars shown over a hub building (0-3): the best won in its stage, or, for a series (or the portal's `eras`), the average. */
 export function buildingStars(stage: Stage): number {
-  if (!stage.series) return starsEarned('city', stage.id);
-  const inner = journeys[stage.series].stages;
-  const sum = inner.reduce((a, st) => a + starsEarned(stage.series!, st.id), 0);
-  return Math.round(sum / inner.length);
+  const series = stage.eras ?? (stage.series ? [stage.series] : []);
+  if (series.length === 0) return starsEarned('city', stage.id);
+  return Math.round(series.reduce((a, id) => a + eraStars(id), 0) / series.length);
 }
 
 export function totalStars(): number { return Object.values(progress.earned).reduce((a, b) => a + b, 0); }

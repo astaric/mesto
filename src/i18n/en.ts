@@ -463,7 +463,6 @@ export const en = {
   'stage.pottery': 'Pottery',
   'stage.forge': 'Smithy',
   'stage.army': 'Army',
-  'rome.home': 'Home',
   'pottery.title': 'Shape the clay to the lines',
   'forge.title': 'Forge the swords',
   'forge.heat': 'Tap the fire to heat the iron',
@@ -473,6 +472,19 @@ export const en = {
   'battle.tooStrong': 'They have {n} soldiers. Get more first!',
   'battle.joined': '+{n} soldiers joined you!',
   'battle.won': 'All armies beaten!',
+  'journey.west': '🤠 Wild West',
+  'stage.gold': 'Gold mine',
+  'stage.oil': 'Oil field',
+  'stage.bandits': 'Bandits',
+  'stage.bank': 'Bank job',
+  'time.title': 'Where to?',
+  'time.home': 'Home',
+  'gold.title': 'Break the rocks and find the gold',
+  'oil.title': 'Drill for oil: red is close, blue is far',
+  'bandits.title': 'Catch the bandits, not the lady!',
+  'bank.title': 'Rob the bank',
+  'bank.lock': 'Tap the safe when the needle is on green',
+  'bank.grab': 'Take the bags while the guard sleeps!',
 } as const;
 
 export type Key = keyof typeof en;

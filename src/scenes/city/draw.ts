@@ -5,7 +5,7 @@ import { buildingStars, type Stage } from '../../core/stages';
 import { starRow } from '../../core/ui';
 import { t } from '../../i18n';
 import {
-  BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOUNTAIN, NORTH, PATH, PATH_X, ROAD_Y, ROOF_D, SOUTH_BASE, STREET2_E, TOP_BASE, TOWN_E,
+  BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOUNTAIN, NORTH, PATH, PATH_X, ROAD_Y, ROOF_D, SOUTH_BASE, SOUTH_ROAD_END, STREET2_E, TOP_BASE, TOWN_E,
   WALL_H, WORLD_H, WORLD_W, MAX_Y, YARD_END, YARD_WALK, spots, type Rect, type Spot,
 } from './town';
 
@@ -59,6 +59,7 @@ export class TownView {
     g.fillStyle(0xcfd4dd).fillRect(0, streetBottom - 4, TOWN_E, 4);
 
     this.drawForestPath(g);
+    this.drawSouthRoad(g);
     this.drawCountry(g);
   }
 
@@ -70,6 +71,19 @@ export class TownView {
     g.fillStyle(0xc9a56b).fillRect(cx - 125, CLEARING.y0, 250, TOP_BASE + 80 - CLEARING.y0);
     g.fillStyle(0xb48f58);
     for (let y = TOP_BASE - 60; y > CLEARING.y0; y -= 130) g.fillEllipse(cx + ((y / 130) % 2 ? 50 : -50), y, 60, 22);
+  }
+
+  /** The forest path goes on south: through the gap in the bottom row, over the second street's sidewalks, and through the south row. */
+  private drawSouthRoad(g: Phaser.GameObjects.Graphics): void {
+    const cx = PATH_X;
+    const strip = (y0: number, y1: number): void => {
+      g.fillStyle(0xa98450).fillRect(cx - 140, y0, 280, y1 - y0);
+      g.fillStyle(0xc9a56b).fillRect(cx - 125, y0, 250, y1 - y0);
+      g.fillStyle(0xb48f58);
+      for (let y = y0 + 70; y < y1 - 30; y += 130) g.fillEllipse(cx + ((y / 130) % 2 ? 50 : -50), y, 60, 22);
+    };
+    strip(BOTTOM_BASE - BODY_H, BOTTOM_BASE + 110); // street 1's pavement to street 2's
+    strip(SOUTH_BASE - BODY_H - 110, SOUTH_ROAD_END);
   }
 
   /** The country road east of the town, fields along it, and the farm yard where it ends. */
@@ -130,6 +144,7 @@ export class TownView {
     // trees + flowers on the southern lawn
     for (let x = 140; x < WORLD_W; x += rng.between(260, 420)) {
       const y = rng.between((x < STREET2_E ? SOUTH_BASE : BOTTOM_BASE) + 260, MAX_Y + 100); // the second street runs over the lawn up to STREET2_E
+      if (Math.abs(x - PATH_X) < 260 && x < STREET2_E) continue; // the road south
       if (spots.some(b => (b.base === BOTTOM_BASE || b.base === SOUTH_BASE) && Math.abs(b.x - x) < 300)) continue; // keep doors visible
       if (spots.some(b => b.kind === 'ship' && Math.abs(b.x - x) < 600)) continue; // and the way to the boat
       tree(x, y, 'tree', rng.realInRange(0.5, 0.75));
@@ -143,7 +158,10 @@ export class TownView {
     // street lamps on the sidewalks (not in front of the path north)
     for (let x = 900; x < TOWN_E; x += 800) if (Math.abs(x - PATH_X) > 200 && !nearStadium(x)) this.addLamp(x, TOP_BASE + 90);
     for (let x = 500; x < TOWN_E; x += 800) this.addLamp(x, BOTTOM_BASE - BODY_H - 20);
-    for (let x = 700; x < STREET2_E; x += 800) { this.addLamp(x, BOTTOM_BASE + 90); this.addLamp(x + 400, SOUTH_BASE - BODY_H - 20); }
+    for (let x = 700; x < STREET2_E; x += 800) {
+      if (Math.abs(x - PATH_X) > 220) this.addLamp(x, BOTTOM_BASE + 90);
+      if (Math.abs(x + 400 - PATH_X) > 220) this.addLamp(x + 400, SOUTH_BASE - BODY_H - 20);
+    }
     // fences along the country road and round the farm yard
     for (let x = TOWN_E + 405; x < FARM_X - 100; x += 175) {
       this.scene.add.image(x, ROAD_Y - 150, 'fence').setOrigin(0.5, 1).setScale(0.3).setDepth(ROAD_Y - 150);

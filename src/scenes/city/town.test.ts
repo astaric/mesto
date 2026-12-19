@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { journeys } from '../../core/stages';
-import { BODY_H, BOTTOM_BASE, SOUTH_BASE, STREET2_E, CLEARING, FARM_X, FOREST_GATE_Y, MAX_Y, PATH, PATH_X, START, TOP_BASE, WORLD_W, YARD_END, YARD_WALK, exitPoint, inDoorZone, isBlocked, spots, type Rect } from './town';
+import { ROAD_Y, SOUTH_ROAD_END, BODY_H, BOTTOM_BASE, SOUTH_BASE, STREET2_E, CLEARING, FARM_X, FOREST_GATE_Y, MAX_Y, PATH, PATH_X, START, TOP_BASE, WORLD_W, YARD_END, YARD_WALK, exitPoint, inDoorZone, isBlocked, spots, type Rect } from './town';
 
 describe('town', () => {
   it('has exactly one building per stage of the city journey, matched by id', () => {
@@ -64,6 +64,10 @@ describe('walking between the buildings of the bottom and south rows', () => {
         expect(w.x0 - all[i].x1, `gap at x=${mid}`).toBeGreaterThanOrEqual(150);
       });
     }
+  });
+
+  it('the forest path goes on south as a road a player can walk from street 1 to the lawn below the south row', () => {
+    for (let y = ROAD_Y; y <= SOUTH_ROAD_END; y += 20) for (const dx of [-120, 0, 120]) expect(isBlocked(walls, PATH_X + dx, y), `y=${y} dx=${dx}`).toBe(false);
   });
 
   it('the second street ends before the pond, and the south row stands inside it, with its doors reachable', () => {

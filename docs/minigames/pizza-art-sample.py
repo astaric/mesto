@@ -547,11 +547,11 @@ def trieste_icon():
     oil = 'M48 80 C70 74 130 86 152 78 L152 160 C152 171 144 176 132 176 L68 176 C56 176 48 171 48 160Z'
     rnd = random.Random(44)
     bits = ''
-    for row in range(7):
-        for col in range(7):
-            x = 57 + col * 14 + (row % 2) * 5 + rnd.uniform(-2, 2)
-            y = 92 + row * 13 + rnd.uniform(-2, 2)
-            piece = (rect(-4, -3.5, 8, 7, 2, '#f8f3d2', 1.5, '#8a8a3a') if (col + 2 * row) % 4 == 0
+    for row in range(9):
+        for col in range(9):
+            x = 55 + col * 11 + (row % 2) * 4 + rnd.uniform(-2, 2)
+            y = 90 + row * 10 + rnd.uniform(-2, 2)
+            piece = (rect(-4, -3.5, 8, 7, 2, '#f8f3d2', 1.5, '#8a8a3a') if (col + 2 * row) % 3 == 0
                      else path('M-7 0 L-3 -5 L1 -2 L6 -4 L5 3 L0 5 L-4 3Z', rnd.choice(('#2f6b1f', '#3f8a28', '#57a032')), 1.5, '#1f4a14'))
             bits += at(x, y, piece, rnd.randrange(360))
     return svg(200, path(jar_shape, '#e8f6fb', 0, 'none', 'fill-opacity=".8"') + path(oil, '#d7bc24', 0, 'none', 'fill-opacity=".9"') + bits

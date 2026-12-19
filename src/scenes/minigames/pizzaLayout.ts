@@ -42,6 +42,8 @@ export const TINS: Tin[] = [
 const inside = (b: Box, x: number, y: number): boolean => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2;
 const near = (x: number, y: number, r: number): boolean => Math.hypot(x - BOARD.x, y - BOARD.y) <= r;
 
+/** The index in `TINS` of the place under the finger. */
+export const placeAt = (x: number, y: number): number => TINS.findIndex((tin) => inside(tin, x, y));
 export const tinAt = (x: number, y: number): Tin | undefined => TINS.find((tin) => inside(tin, x, y));
 export const onBoard = (x: number, y: number): boolean => near(x, y, DROP_RADIUS);
 export const onPizza = (x: number, y: number): boolean => near(x, y, GRAB_RADIUS);

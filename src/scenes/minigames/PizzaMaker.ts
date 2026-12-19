@@ -11,7 +11,8 @@ import {
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
 import { loadRotation, randomPizza, saveRotation, toggle } from './pizzaRotation';
-import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, tinAt, type Box, type Tin } from './pizzaLayout';
+import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, placeAt, type Box, type Tin } from './pizzaLayout';
+import { loadArrangement, saveArrangement, swapPlaces } from './pizzaShelf';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
 import { earn, lose } from '../../core/profile';
@@ -54,7 +55,7 @@ function buildPizza(scene: Phaser.Scene, x: number, y: number, s: number, keys: 
 
 /** What the finger is carrying: an ingredient out of its tin, or the whole pizza. */
 type Drag =
-  | { id: number; tin: Tin; ghost: Phaser.GameObjects.Image }
+  | { id: number; tin: Tin; place: number; ghost: Phaser.GameObjects.Image }
   | { id: number; tin?: undefined; fromX: number; fromY: number };
 
 /**
@@ -77,6 +78,8 @@ export class PizzaMaker extends StageScene {
   private baked = false;
   private inOven = 0;                   // pieces that were on the pizza when it was baked
   private drag?: Drag;
+  private arrangement = loadArrangement(); // the ingredient of every tin place
+  private tinViews: Phaser.GameObjects.Container[] = [];
   private hold?: { id: number; timer: Phaser.Time.TimerEvent };
   private menu?: Phaser.GameObjects.Container;
   private bubble?: Phaser.GameObjects.Container;
@@ -95,6 +98,8 @@ export class PizzaMaker extends StageScene {
     this.customer = undefined; this.ticket = undefined; this.bubble = undefined;
     this.hold = undefined; this.menu = undefined;
     this.rotation = loadRotation();
+    this.arrangement = loadArrangement();
+    this.tinViews = [];
     this.backdrop(0xfff1c9);
     this.buildKitchen();
     this.wallet = coinCounter(this);
@@ -131,7 +136,7 @@ export class PizzaMaker extends StageScene {
     counter.fillRoundedRect(sx, sy, SHELF.w, SHELF.h, 26).strokeRoundedRect(sx, sy, SHELF.w, SHELF.h, 26);
     text(this, SHELF.x, sy + SHELF.h - 34, t('pizza.afterOven'), 36).setColor('#ffffff').setDepth(2);
 
-    for (const tin of TINS) this.makeTin(tin);
+    TINS.forEach((tin, i) => this.makeTin(tin, i));
 
     const bin = this.add.container(BIN.x, BIN.y).setDepth(5);
     bin.add([this.add.circle(0, 0, BIN.r, 0xffffff).setStrokeStyle(10, INK), text(this, 0, 4, '🗑', 80)]);
@@ -148,14 +153,35 @@ export class PizzaMaker extends StageScene {
     this.tweens.add({ targets: this.hint, alpha: { from: 1, to: 0.2 }, duration: 600, yoyo: true, repeat: -1 });
   }
 
-  private makeTin(tin: Tin): void {
+  private makeTin(tin: Tin, place: number): void {
     const { w, h } = tin;
     const g = this.add.graphics();
     g.fillStyle(0xe4e8eb).fillRoundedRect(-w / 2, -h / 2, w, h, 22);
     g.fillStyle(0x9aa2a9).fillRoundedRect(-w / 2, -h / 2, w, 30, { tl: 22, tr: 22, bl: 0, br: 0 });
     g.lineStyle(8, 0x6d747a).strokeRoundedRect(-w / 2, -h / 2, w, h, 22);
-    const icon = fit(this.add.image(0, 8, `pizza-ico-${tin.k}`), Math.min(ICON, h - 32));
-    this.add.container(tin.x, tin.y, [g, icon]).setDepth(3);
+    const view = this.add.container(tin.x, tin.y, [g]).setDepth(3);
+    this.tinViews[place] = view;
+    this.fillTin(place);
+  }
+
+  /** (Re)draws the ingredient that stands in a place. */
+  private fillTin(place: number): void {
+    const view = this.tinViews[place];
+    view.list.slice(1).forEach((o) => o.destroy());
+    const icon = fit(this.add.image(0, 8, `pizza-ico-${this.arrangement[place]}`), Math.min(ICON, TINS[place].h - 32));
+    view.add(icon);
+  }
+
+  /** Dropping one tin's ingredient on another's place swaps the two, for good. */
+  private swapTins(from: number, to: number): void {
+    if (!swapPlaces(this.arrangement, from, to)) return;
+    saveArrangement(this.arrangement);
+    this.fillTin(from); this.fillTin(to);
+    sfx.pop();
+    for (const i of [from, to]) {
+      this.tinViews[i].setScale(0.8);
+      this.tweens.add({ targets: this.tinViews[i], scale: 1, duration: 220, ease: 'Back.out' });
+    }
   }
 
   /** The glow on where the pizza goes next. */
@@ -176,11 +202,12 @@ export class PizzaMaker extends StageScene {
       this.hold = { id: p.id, timer: this.time.delayedCall(HOLD_MS, () => this.openMenu()) };
       return;
     }
-    const tin = tinAt(p.x, p.y);
-    if (tin) {
+    const place = placeAt(p.x, p.y);
+    if (place >= 0) {
       sfx.pop();
+      const tin: Tin = { ...TINS[place], k: this.arrangement[place] };
       const ghost = fit(this.add.image(p.x, p.y - LIFT, `pizza-ico-${tin.k}`), GHOST).setDepth(10);
-      this.drag = { id: p.id, tin, ghost };
+      this.drag = { id: p.id, tin, place, ghost };
     } else if (this.order.length && onPizza(p.x, p.y)) {
       sfx.pop();
       this.tweens.killTweensOf(this.pizza);
@@ -210,7 +237,7 @@ export class PizzaMaker extends StageScene {
     const d = this.drag;
     if (!d || d.id !== p.id) return;
     this.drag = undefined;
-    if (d.tin) { this.dropIngredient(d.tin, d.ghost, p); return; }
+    if (d.tin) { this.dropIngredient(d.tin, d.place, d.ghost, p); return; }
 
     // A tap sends the pizza on: into the oven, or baked, to the guest.
     const target = p.getDistance() < TAP_SLOP ? (this.baked ? 'guest' : 'oven') : pizzaTarget(p.x, p.y);
@@ -223,7 +250,9 @@ export class PizzaMaker extends StageScene {
     }
   }
 
-  private dropIngredient(tin: Tin, ghost: Phaser.GameObjects.Image, p: Phaser.Input.Pointer): void {
+  private dropIngredient(tin: Tin, place: number, ghost: Phaser.GameObjects.Image, p: Phaser.Input.Pointer): void {
+    const other = placeAt(p.x, p.y);
+    if (other >= 0 && other !== place) { ghost.destroy(); this.swapTins(place, other); return; }
     const landed = p.getDistance() < TAP_SLOP || onBoard(p.x, p.y); // tapped, or dragged onto the pizza
     if (landed && canAdd(tin.k, this.order)) {
       ghost.destroy();

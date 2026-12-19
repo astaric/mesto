@@ -12,6 +12,7 @@ export const SAVE_KEYS = {
   football: 'football-save',
   baseball: 'baseball-save',
   pizzaMenu: 'pizza-menu',
+  pizzaShelf: 'pizza-shelf',
 } as const;
 /** The language choice: the one thing a reset keeps. */
 export const LANG_KEY = 'lang';

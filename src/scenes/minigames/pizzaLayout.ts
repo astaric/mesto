@@ -33,7 +33,7 @@ const DROP_RADIUS = 330;
 const GRAB_RADIUS = 260;
 
 /** The oven things that do not stand above the board but on the left, over the bin: fish in one row, herbs and egg below, then the hot ones. */
-const LEFT: ReadonlySet<Ingredient> = new Set<Ingredient>(['tuna', 'prawns', 'anchovies', 'basil', 'rosemary', 'egg', 'feferoni', 'chilli']);
+const LEFT: ReadonlySet<Ingredient> = new Set<Ingredient>(['tuna', 'prawns', 'anchovies', 'mussels', 'basil', 'rosemary', 'egg', 'feferoni', 'chilli']);
 const oven = INGREDIENTS.filter((k) => !isAfterBake(k) && !LEFT.has(k));
 const left = INGREDIENTS.filter((k) => LEFT.has(k));
 const late = INGREDIENTS.filter(isAfterBake);

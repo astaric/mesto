@@ -4,7 +4,7 @@
 
 ## The screen
 
-First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a block on the left, the marble board with the pizza, the after-baking tins ("after baking" written under them, three by three, the bin in the ninth place) bottom right. Tins stand by kind: top row base, cheese and meat; second row vegetables; left block fish, then herbs and egg, then hot peppers and chilli. One thing at a time, by tapping or by drag and drop:
+First person, from behind the counter: the guest's window top left, the order ticket in the middle, the oven top right, two rows of ingredient tins, a block on the left, the marble board with the pizza, the after-baking tins ("after baking" written under them, three by three, the bin in the ninth place) bottom right. Tins stand by kind: top row base, cheese and meat; second row vegetables; left block fish and mussels, then herbs and egg, then hot peppers and chilli. One thing at a time, by tapping or by drag and drop:
 
 - a tap on a tin puts the ingredient on the pizza; so does dragging it there (let go elsewhere and it flies back);
 - a tap on the pizza puts it into the oven, a tap on the baked pizza serves it; dragging it to the oven or the window does the same;

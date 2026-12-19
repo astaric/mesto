@@ -5,7 +5,7 @@ export const INGREDIENTS = [
   'sauce', 'cheese', 'feta',                                                                     // base and cheese
   'ham', 'frankfurter', 'salami', 'pancetta', 'sausage', 'pork-neck', 'chicken',                 // meat
   'mushrooms', 'porcini', 'onion', 'garlic', 'tomato', 'artichoke', 'asparagus', 'olives', 'capers', // vegetables
-  'tuna', 'prawns', 'anchovies',                                                                 // from the sea
+  'tuna', 'prawns', 'anchovies', 'mussels',                                                      // from the sea
   'basil', 'rosemary', 'egg',                                                                    // herbs and egg
   'feferoni', 'chilli',                                                                          // hot
   'prosciutto', 'parmesan', 'sour-cream', 'ajvar', 'tabasco', 'rocket', 'horseradish', 'trieste-sauce', // after baking
@@ -13,7 +13,7 @@ export const INGREDIENTS = [
 export type Ingredient = typeof INGREDIENTS[number];
 export type PizzaId = 'margherita' | 'romana' | 'mushroom' | 'fourSeasons' | 'tuna' | 'frankfurter' | 'karst' | 'harlekin'
   | 'hungarian' | 'farmer' | 'spicy' | 'feta' | 'rocket' | 'mediterranean' | 'beer' | 'ribnica' | 'stAnne' | 'prawn' | 'sailor'
-  | 'light' | 'ember' | 'forester' | 'peak';
+  | 'light' | 'ember' | 'forester' | 'peak' | 'seafood';
 
 export interface Pizza { id: PizzaId; base: Ingredient[]; toppings: Ingredient[] }
 
@@ -23,7 +23,7 @@ const AFTER_BAKE: ReadonlySet<Ingredient> = new Set<Ingredient>(['sour-cream', '
 const BAKED_LOOK: ReadonlySet<Ingredient> = new Set<Ingredient>([
   'cheese', 'ham', 'mushrooms', 'olives', 'frankfurter', 'prosciutto', 'onion', 'tuna', 'salami', 'pancetta',
   'sausage', 'garlic', 'feferoni', 'tomato', 'artichoke', 'feta', 'basil', 'rosemary', 'pork-neck', 'porcini',
-  'chicken', 'prawns', 'anchovies', 'egg', 'chilli', 'asparagus', 'capers',
+  'chicken', 'prawns', 'anchovies', 'egg', 'chilli', 'asparagus', 'capers', 'mussels',
 ]);
 /** Ingredients where every tap adds one more piece, up to this many (a drawing for each count). */
 const PIECES: Partial<Record<Ingredient, number>> = { feferoni: 3 };
@@ -82,6 +82,7 @@ export const TIERS: Pizza[][] = [
     pizza('stAnne', 'chicken', 'rocket', 'sour-cream', 'parmesan'),
     pizza('ember', 'chilli', 'pork-neck', 'feferoni', 'egg', 'ajvar'),
     pizza('forester', 'pork-neck', 'salami', 'porcini', 'egg', 'horseradish'),
+    pizza('seafood', 'mussels', 'prawns', 'olives', 'trieste-sauce'),
     pizza('peak', 'ham', 'salami', 'mushrooms', 'frankfurter', 'feferoni', 'prosciutto', 'ajvar', 'sour-cream', 'trieste-sauce')],
 ];
 

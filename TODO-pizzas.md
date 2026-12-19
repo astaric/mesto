@@ -2,8 +2,8 @@
 
 The pizzeria (`PizzaMaker`) serves real pizzas from the Harlekin inn menu (http://www.harlekin.si/gostilna/jedilnik/, section "Pice iz krušne peči", read 2026-11-18). Only pizzas whose toppings are fully covered by the current ingredient layers are in the game (`src/scenes/minigames/pizzaData.ts`):
 
-- In the game: Margerita, Romana, Gobova, Štirje letni časi, Pica s tuno, Hrenovka, Kraška, Harlekin, Ogrska, Kmečka, Pikantna, Feta, Rukola, Mediteranska, Pivska, Ribn'čan, Sv. Ana, Mornarska, Gamberi, Lahka, Žerjavica, Gozdarska, Pica Špica.
-- Current ingredients: sauce (pelati), cheese (mocarela), ham, mushrooms, olives, frankfurter, prosciutto, onion, tuna, salami, sour cream, ajvar, panceta, klobasa (sausage), garlic, feferoni, rukola, fresh tomato, artichokes, feta, tabasco, basil, parmesan, rosemary, pork neck (vratovina), porcini, chicken, prawns, anchovies, egg, chilli, asparagus, capers, horseradish, Trieste sauce (tržaška omaka).
+- In the game: Margerita, Romana, Gobova, Štirje letni časi, Pica s tuno, Hrenovka, Kraška, Harlekin, Ogrska, Kmečka, Pikantna, Feta, Rukola, Mediteranska, Pivska, Ribn'čan, Sv. Ana, Mornarska, Gamberi, Lahka, Žerjavica, Gozdarska, Pica Špica, Pica z morskimi sadeži (mussels and prawns).
+- Current ingredients: sauce (pelati), cheese (mocarela), ham, mushrooms, olives, frankfurter, prosciutto, onion, tuna, salami, sour cream, ajvar, panceta, klobasa (sausage), garlic, feferoni, rukola, fresh tomato, artichokes, feta, tabasco, basil, parmesan, rosemary, pork neck (vratovina), porcini, chicken, prawns, anchovies, egg, chilli, asparagus, capers, horseradish, Trieste sauce (tržaška omaka), mussels.
 - `origano` is on every menu pizza and is deliberately not modelled (no visible layer).
 
 This file lists the rest, with what is missing for each. (Slovene names below are the menu's proper names; code ids must stay English.)
@@ -16,9 +16,6 @@ This file lists the rest, with what is missing for each. (Slovene names below ar
 ## Klasične
 - Calcone (folded pizza: needs a folded-shape variant; ham, mushrooms, sour cream)
 - T' dr'gačna: ham, salami, mushrooms, frankfurters, cabbage, radicchio or lettuce, beans, tuna, tatarska omaka
-
-## Morske
-- Pica z morskimi sadeži: seafood, olives, tržaška omaka
 
 ## Pikantne
 - Kurišče: chili, dry salami, mushrooms, onion, nacho cheese

@@ -6,7 +6,7 @@ import { INGREDIENTS, isAfterBake, layerTexture, type Ingredient, type Look } fr
 /** Pieces one drop adds. Ingredients not listed are one drawing over the pizza: sauces, dollops, sprinkles, peppers, the olive, and the rocket, which covers the pizza. */
 export const PER_DROP: Partial<Record<Ingredient, number>> = {
   ham: 6, mushrooms: 6, frankfurter: 6, prosciutto: 3, onion: 5, tuna: 6, salami: 6, pancetta: 4, sausage: 5, garlic: 6,
-  tomato: 4, artichoke: 4, feta: 4, basil: 4, 'pork-neck': 4, porcini: 5, chicken: 6, prawns: 6, anchovies: 5, egg: 1, asparagus: 5,
+  tomato: 4, artichoke: 4, feta: 4, basil: 4, 'pork-neck': 4, porcini: 5, chicken: 6, prawns: 6, anchovies: 5, egg: 1, asparagus: 5, mussels: 6,
 };
 
 /** The side of the drawing of one piece cut out of a 500x500 layer (art units). */

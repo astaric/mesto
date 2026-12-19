@@ -156,6 +156,18 @@ def seafood(b, seed=7):
     return ''.join(at(x, y, parts[i % 3](b), r) for i, (x, y, r) in enumerate(spots(12, seed)))
 
 
+def mussel_whole(b):
+    """A mussel on the half shell: one opened half with its meat, the empty half thrown away. Raw the meat is
+    pale and wet; the oven turns it orange and browns its edge."""
+    half = 'M-42 24 C-40 -4 -14 -30 18 -32 C40 -32 46 -14 36 4 C22 28 -12 36 -42 24Z'
+    pearl = 'M-33 20 C-30 -1 -9 -22 17 -24 C32 -24 37 -12 29 1 C18 20 -9 27 -33 20Z'
+    meat = 'M-22 15 C-20 0 -4 -16 14 -17 C28 -17 29 -5 19 5 C7 17 -10 21 -22 15Z'
+    crisp = path(meat, 'none', 3, '#a8501c') if b else ''
+    return (path(half, c(b, '#2b2f4a', '#3a2f38'), 5) + path(pearl, c(b, '#dfe1f2', '#d5cfdc'), 0, 'none')
+            + path(meat, c(b, '#f4b98a', '#ee7f2c'), 4) + crisp + path('M-10 9 C-2 -1 6 -8 15 -10', w=4, stroke=c(b, '#fde3c8', '#ffc27a'))
+            + path('M-34 12 C-28 -4 -14 -17 2 -24', w=4, stroke='#ffffff'))
+
+
 def egg(b):
     """One cracked egg. Raw it is a runny, see-through puddle round a wet orange yolk; baked the white sets."""
     if not b:
@@ -607,6 +619,7 @@ ICONS = {
                    + circ(50, 160, 15, '#fff6e6') + circ(64, 176, 15, '#fff6e6') + path('M74 62 q30 -16 60 6', w=9, stroke='#fbd193')),
     'anchovies': pile(anchovy_whole, [(100, 62, -8), (98, 104, 6), (102, 146, -4)], 1.55),
     'prawns': big(prawn, 2.4, 0, -4, 0),
+    'mussels': pile(mussel_whole, [(76, 70, -20), (128, 100, 8), (80, 134, -5)], 1.35),
     'seafood': svg(200, at(70, 74, prawn(False), -10, 1.6) + at(138, 92, mussel(False), 30, 1.5) + at(84, 140, ring(False), 0, 1.7)),
     'egg': svg(200, path('M100 22 C142 22 168 86 168 120 C168 160 138 180 100 180 C62 180 32 160 32 120 C32 86 58 22 100 22Z', '#f3d2a8', 7)
                + path('M62 90 q8 -32 32 -44', w=10, stroke='#fff0da')),
@@ -674,7 +687,7 @@ def pieces(fn, n, seed_, radius=165, scale=1.0):
 LAYERS = {
     'salami': pieces(salami, 12, 11), 'sausage': pieces(sausage, 13, 12), 'pancetta': pieces(pancetta, 7, 13, 150),
     'pork-neck': pieces(pork_neck, 7, 14, 145), 'chicken': pieces(chicken, 11, 15, 160),
-    'anchovies': pieces(anchovy, 8, 16, 135, 1.25), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)),
+    'anchovies': pieces(anchovy, 8, 16, 135, 1.25), 'prawns': pieces(prawn, 10, 17, 155), 'seafood': lambda b: layer(seafood(b)), 'mussels': pieces(mussel_whole, 7, 57, 140),
     'egg': pieces(egg, 1, 56, 110, 1.2), 'sour-cream': lambda b: layer(at(160, 250, sour_cream(b), 0, 0.7)), 'parmesan': lambda b: layer(parmesan_baked() if b else parmesan_coat()),
     'gouda': pieces(gouda, 10, 20, 155), 'gorgonzola': pieces(gorgonzola, 9, 21, 155), 'feta': pieces(feta, 7, 22, 145, 1.2),
     'nacho-cheese': pieces(nacho, 10, 23, 150), 'garlic': pieces(garlic, 15, 24, 170), 'feferoni': lambda b: hot_peppers(b, 1),
@@ -728,6 +741,7 @@ GROUPS = [
         ('egg', 'Egg', 'Jajce', 'Gozdarska, Žerjavica', 'bright white and yolk, crisp edge. Icon is a whole egg'),
         ('anchovies', 'Anchovies', 'Slani fileti', 'Mornarska', 'darker'),
         ('prawns', 'Prawns', 'Gamberi', 'Gamberi', 'grey turns pink'),
+        ('mussels', 'Mussels', 'Klapavice', 'Morski sade\u017ei', 'the shells open'),
         ('seafood', 'Seafood mix', 'Morski sadeži', 'Morski sadeži', 'prawn turns pink, rings golden'),
     ]),
     ('Cheeses', 'b', [
@@ -937,7 +951,7 @@ MENU = [
     ]),
     ('Morske', [
         ('Mornarska', ['anchovies', 'garlic'], SC), ('Gamberi', ['prawns', 'rocket', 'parmesan'], SC),
-        ('Morski sade\u017ei', ['seafood', 'olives', 'trieste-sauce'], SC),
+        ('Morski sade\u017ei', ['mussels', 'prawns', 'olives', 'trieste-sauce'], SC),
     ]),
     ('Pikantne', [
         ('Pikantna', ['salami', 'tabasco', 'mushrooms', 'feferoni-3', 'garlic'], SC),
@@ -1039,7 +1053,7 @@ def one(k):
 NEW_IDS = ['salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'feferoni', 'rocket', 'tomato', 'artichoke',
            'feta', 'tabasco', 'basil', 'parmesan', 'rosemary',
            'pork-neck', 'porcini', 'chicken', 'prawns', 'anchovies',
-           'egg', 'chilli', 'asparagus', 'capers', 'horseradish', 'trieste-sauce']
+           'egg', 'chilli', 'asparagus', 'capers', 'horseradish', 'trieste-sauce', 'mussels']
 
 
 def export():

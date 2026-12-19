@@ -12,7 +12,7 @@ export const HATCH: Box = { x: 280, y: 385, w: 480, h: 410 };
 export const OVEN: Box = { x: 1770, y: 345, w: 460, h: 510 };
 /** The part of the counter for the things that go on after baking: three tins by three. */
 export const SHELF: Box = { x: 1719, y: 1240, w: 600, h: 430 };
-export const BIN = { x: 529, y: 1410, r: 80 };
+export const BIN = { x: 1919, y: 1385, r: 75 }; // the ninth place of the after-baking block
 /** Where letting go of the pizza throws it away: more generous than the bin's drawing. */
 const BIN_DROP: Box = { x: BIN.x, y: BIN.y, w: 320, h: 320 };
 /** The order ticket, hanging between the window and the oven. */

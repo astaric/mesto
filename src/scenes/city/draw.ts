@@ -4,6 +4,7 @@ import { text } from '../../core/touch';
 import { buildingStars, type Stage } from '../../core/stages';
 import { starRow } from '../../core/ui';
 import { t } from '../../i18n';
+import { addPortal } from '../minigames/rome/portal';
 import {
   BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOUNTAIN, NORTH, PATH, PATH_X, ROAD_Y, ROOF_D, SOUTH_BASE, SOUTH_ROAD_END, STREET2_E, TOP_BASE, TOWN_E,
   WALL_H, WORLD_H, WORLD_W, MAX_Y, YARD_END, YARD_WALK, spots, type Rect, type Spot,
@@ -302,6 +303,16 @@ export class TownView {
     this.walls.push({ x0: s.x - 500, y0: s.base - 330, x1: s.x + 500, y1: s.base }); // the pond
   }
 
+  /** The time portal: a stone arch with a swirl; walking into it leads to ancient Rome. */
+  private addPortalDoor(s: Spot, stage: Stage): void {
+    addPortal(this.scene, s.x, s.base);
+    const c = this.scene.add.container(s.x, s.base).setDepth(s.base);
+    this.addSign(c, stage, 360, -430);
+    this.addStars(c, stage, -430);
+    for (const dx of [-135, 135]) this.walls.push({ x0: s.x + dx - 25, y0: s.base - 40, x1: s.x + dx + 25, y1: s.base }); // the sides of the arch
+    this.doors.push({ x: s.x, y: s.base, stage });
+  }
+
   private addBuilding(s: Spot): void {
     const stage = this.stages.find(st => st.id === s.id);
     if (!stage) throw new Error(`no stage '${s.id}' for the building at x=${s.x}`);
@@ -310,6 +321,7 @@ export class TownView {
     if (s.kind === 'stadium') { this.addStadium(s, stage); return; }
     if (s.kind === 'ship') { this.addShip(s, stage); return; }
     if (s.kind === 'factory') { this.addFactory(s, stage); return; }
+    if (s.kind === 'portal') { this.addPortalDoor(s, stage); return; }
     const c = this.scene.add.container(s.x, s.base).setDepth(s.base);
     const g = this.scene.add.graphics();
     const hw = s.w / 2;

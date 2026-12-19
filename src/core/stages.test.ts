@@ -73,6 +73,16 @@ describe('flow', () => {
     expect(progress.building).toBe('stadium');
   });
 
+  it('the time portal leads to the Roman camp, its houses return there, and leaving stands you by the portal', () => {
+    startJourney('city');
+    expect(enterStage(journeys.city.stages.find((s) => s.id === 'portal')!).scene).toBe('RomeCamp');
+    expect(enterStage(journeys.rome.stages[2]).scene).toBe('Battlefield');
+    expect(advanceFlow()).toBe('RomeCamp');
+    leaveSeries('portal');
+    expect(hubScene()).toBe('CityHub');
+    expect(progress.building).toBe('portal');
+  });
+
   it('the map\'s back button leaves a series for the town, or for the list it was started from', () => {
     startJourney('city');
     startSeries('farm');

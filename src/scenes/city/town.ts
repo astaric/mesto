@@ -27,7 +27,7 @@ export const SOUTH_ROAD_END = 3000; // the dirt road south ends here: the forest
 export const FOREST_GATE_Y = -1700;
 export const FOUNTAIN = { x: 1700, y: 1060 };
 
-export interface Spot { id: string; x: number; base: number; w: number; wall: number; roof: number; gable?: boolean; kind?: 'gate' | 'tower' | 'ship' | 'factory' | 'stadium' }
+export interface Spot { id: string; x: number; base: number; w: number; wall: number; roof: number; gable?: boolean; kind?: 'gate' | 'tower' | 'ship' | 'factory' | 'stadium' | 'portal' }
 /** One enterable building per stage of the city journey, matched to it by stage `id`. */
 export const spots: Spot[] = [
   { id: 'checkout', x: 520, base: TOP_BASE, w: 460, wall: 0xffd9a8, roof: 0xff6b6b },          // checkout
@@ -50,6 +50,7 @@ export const spots: Spot[] = [
   { id: 'rabbits', x: 6550, base: BOTTOM_BASE, w: 460, wall: 0xd9f0c4, roof: 0xff9a3c, gable: true }, // farm: rabbit hutch (carrots)
   { id: 'boat', x: 3420, base: 1950, w: 0, wall: 0, roof: 0, kind: 'ship' },                  // fishing boat, moored in a pond south-east of the town
   { id: 'school', x: 1250, base: SOUTH_BASE, w: 440, wall: 0xffe3a0, roof: 0xc0392b, gable: true }, // school, in the south row on the second street
+  { id: 'portal', x: 560, base: SOUTH_BASE, w: 320, wall: 0, roof: 0, kind: 'portal' },     // time portal to ancient Rome, in the south row
   { id: 'airport', x: 4310, base: BOTTOM_BASE, w: 440, wall: 0xe9f1f7, roof: 0xe0463c },    // airport, on the country road (a ticket is 100 coins, 1000 with a pet)
   { id: 'food', x: 330, base: BOTTOM_BASE, w: 440, wall: 0xdfd3ff, roof: 0x7a6bd6 },       // funny food (monster) house
 ];

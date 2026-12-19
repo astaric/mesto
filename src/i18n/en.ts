@@ -458,6 +458,21 @@ export const en = {
   'footballer.unicorn': 'Unicorn',
   'footballer.titan': 'Titan',
   'footballer.legend': 'Legend',
+  'stage.portal': 'Time portal',
+  'journey.rome': '🏛️ Ancient Rome',
+  'stage.pottery': 'Pottery',
+  'stage.forge': 'Smithy',
+  'stage.army': 'Army',
+  'rome.home': 'Home',
+  'pottery.title': 'Shape the clay to the lines',
+  'forge.title': 'Forge the swords',
+  'forge.heat': 'Tap the fire to heat the iron',
+  'forge.hammer': 'Hammer the blade!',
+  'battle.title': 'Walk over people to recruit them. Beat the green armies!',
+  'battle.score': 'Armies beaten: {n} / {goal}',
+  'battle.tooStrong': 'They have {n} soldiers. Get more first!',
+  'battle.joined': '+{n} soldiers joined you!',
+  'battle.won': 'All armies beaten!',
 } as const;
 
 export type Key = keyof typeof en;

@@ -9,7 +9,7 @@ import { allExercises } from '../scenes/minigames/school/curriculum';
  *  the hub) or, when that journey has a `hub` of its own (the stadium), that hub, where any stage is picked until the player leaves. */
 export interface Stage { id: string; scene: SceneKey; icon: string; label: Key; data?: object; series?: JourneyId }
 
-export type JourneyId = 'food' | 'city' | 'farm' | 'octopus' | 'stadium' | 'school';
+export type JourneyId = 'food' | 'city' | 'farm' | 'octopus' | 'stadium' | 'school' | 'rome';
 export type { Pet };
 
 /** `hub`: a free-roaming scene that replaces the StageMap for this journey. It launches the stages itself,
@@ -44,6 +44,8 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'stadium', scene: 'Stadium', icon: 'stadium-icon', label: 'stage.stadium', series: 'stadium' },
       // The school (bottom row, west): grades, courses and exercises (journeys.school, src/scenes/minigames/school/)
       { id: 'school', scene: 'School', icon: 'school-icon', label: 'stage.school', series: 'school' },
+      // The time portal (south row, west) to the Roman camp (journeys.rome, src/scenes/minigames/rome/)
+      { id: 'portal', scene: 'RomeCamp', icon: 'portal-icon', label: 'stage.portal', series: 'rome' },
       // Up the path north of the town:
       { id: 'forest', scene: 'ForestRun', icon: 'forest-icon', label: 'stage.forest' },
       // In the clearing by the path: the hunting lookout (it opens its rifle shop first, see enterStage)
@@ -85,6 +87,15 @@ export const journeys: Record<JourneyId, Journey> = {
     title: 'journey.school',
     hub: 'School',
     stages: allExercises(),
+  },
+  rome: {
+    title: 'journey.rome',
+    hub: 'RomeCamp',
+    stages: [
+      { id: 'pottery', scene: 'Pottery', icon: 'amphora', label: 'stage.pottery' },
+      { id: 'forge', scene: 'Forge', icon: 'roman-sword', label: 'stage.forge' },
+      { id: 'army', scene: 'Battlefield', icon: 'roman-helmet', label: 'stage.army' },
+    ],
   },
   farm: {
     title: 'journey.farm',

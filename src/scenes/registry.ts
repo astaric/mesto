@@ -36,6 +36,10 @@ import { WordChain } from './minigames/school/grades/grade1/syllables/WordChain'
 import { SchoolSupplies } from './minigames/school/grades/grade1/words/SchoolSupplies';
 import { Airport } from './minigames/airport/Airport';
 import { SeaIsland } from './minigames/airport/SeaIsland';
+import { RomeCamp } from './minigames/rome/RomeCamp';
+import { Pottery } from './minigames/rome/Pottery';
+import { Forge } from './minigames/rome/Forge';
+import { Battlefield } from './minigames/rome/Battlefield';
 import { Stadium } from './minigames/stadium/Stadium';
 import { Football } from './minigames/stadium/Football';
 import { TableTennis } from './minigames/stadium/TableTennis';
@@ -54,6 +58,7 @@ export const scenes = {
   CowMilk, SheepShear, PigFeed, RabbitFeed, HuntShop, HuntLookout,
   FishingBoat, Sawmill, IdleMill, Airport, SeaIsland,
   School, FirstLetter, SyllableCount, BinSort, SyllableMatch, WordChain, SchoolSupplies,
+  RomeCamp, Pottery, Forge, Battlefield,
   Stadium, Football, TableTennis, Karate, Hockey, Basketball, Baseball, League, BaseballLeague,
 };
 

@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import { W, H } from './layout';
 import { progress, currentJourney, hubScene, advanceFlow, bankStars } from './stages';
 import { sfx } from './sfx';
@@ -27,11 +28,11 @@ export abstract class StageScene extends GameScene {
   protected win(stars: number, opts: { message?: Key; ms?: number; pay?: boolean | number; noStars?: boolean } = {}): void {
     const { message = 'common.bravo', ms = WIN_MS, pay = false, noStars = false } = opts;
     sfx.yay();
-    const banner = outlined(text(this, W / 2, H * 0.3, t(message), 130).setDepth(8000), '#ffffff', 16).setScale(0);
+    const banner = outlined(text(this, W / 2, H * 0.3, t(message), 130).setDepth(8000), '#ffffff', 16).setScale(0).setScrollFactor(0);
     this.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.out' });
     // `noStars`: a game with no result to bank (two children playing each other) shows only the banner
     if (!noStars) starRow(this, W / 2, H * 0.3 + 230, stars).forEach((s, i) => {
-      s.setDepth(8000).setScale(0);
+      s.setDepth(8000).setScale(0).setScrollFactor(0);
       this.tweens.add({ targets: s, scale: 0.9, duration: 300, delay: 250 + i * 150, ease: 'Back.out', onStart: () => { if (i < stars) sfx.coin(); } });
     });
     // `pay`: the stage pays coins for its stars (`true`: 2/4/6, a number: exactly that many), shown under them.
@@ -39,8 +40,8 @@ export abstract class StageScene extends GameScene {
     if (coins > 0) {
       earn(coins);
       const y = H * 0.3 + 230 + 190;
-      const label = outlined(text(this, W / 2 + 70, y, `+${coins}`, 110).setDepth(8000)).setScale(0);
-      const icon = this.add.image(W / 2 - 110, y, 'coin').setDepth(8000).setScale(0);
+      const label = outlined(text(this, W / 2 + 70, y, `+${coins}`, 110).setDepth(8000)).setScale(0).setScrollFactor(0);
+      const icon = this.add.image(W / 2 - 110, y, 'coin').setDepth(8000).setScale(0).setScrollFactor(0);
       this.tweens.add({ targets: label, scale: 1, duration: 300, delay: 900, ease: 'Back.out' });
       this.tweens.add({ targets: icon, scale: 0.8, duration: 300, delay: 900, ease: 'Back.out', onStart: () => sfx.coin() });
     }
@@ -55,9 +56,9 @@ export abstract class StageScene extends GameScene {
   /** What the ◀ button does: back to the map or the hub without finishing. A scene may bank what it has first. */
   protected onBack(): void { this.fadeToNext(false); }
 
-  protected backdrop(color = CREAM): void {
+  protected backdrop(color = CREAM): Phaser.GameObjects.Container {
     this.fadeInScene(color);
-    circleButton(this, '◀', () => this.onBack()).setDepth(9000);
+    return circleButton(this, '◀', () => this.onBack()).setDepth(9000);
   }
 
   /** Left inset for a HUD that starts in the top-left corner, which the back button covers. */

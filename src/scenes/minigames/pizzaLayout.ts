@@ -18,9 +18,9 @@ const BIN_DROP: Box = { x: BIN.x, y: BIN.y, w: 320, h: 320 };
 /** The order ticket, hanging between the window and the oven. */
 export const TICKET: Box = { x: 990, y: 310, w: 400, h: 510 };
 
-/** The title bar of the menu that covers the screen, and its closing check (left of the reload button). */
+/** The title bar of the menu that covers the screen, and its ◀ button, where the game's back button is. */
 export const MENU_BAR: Box = { x: W / 2, y: 80, w: W, h: 160 };
-export const MENU_OK: Box = { x: 1790, y: MENU_BAR.y, w: 200, h: MENU_BAR.h };
+export const MENU_BACK = { x: 100, y: MENU_BAR.y };
 /** The cell of the `i`-th pizza in the menu, five to a row, with the list scrolled up by `scroll`. */
 export const menuCell = (i: number, scroll = 0): Box =>
   ({ x: 244 + (i % 5) * 390, y: 363 + Math.floor(i / 5) * 386 - scroll, w: 370, h: 366 });
@@ -56,7 +56,6 @@ export const onBoard = (x: number, y: number): boolean => near(x, y, DROP_RADIUS
 export const onPizza = (x: number, y: number): boolean => near(x, y, GRAB_RADIUS);
 export const onTicket = (x: number, y: number): boolean => inside(TICKET, x, y);
 export const onHatch = (x: number, y: number): boolean => inside(HATCH, x, y);
-export const onMenuOk = (x: number, y: number): boolean => inside(MENU_OK, x, y);
 /** Which of the first `count` menu cells is under the finger; the title bar hides what scrolled under it. */
 export const menuAt = (x: number, y: number, count: number, scroll = 0): number | undefined =>
   y <= MENU_BAR.h ? undefined : Array.from({ length: count }, (_, i) => i).find((i) => inside(menuCell(i, scroll), x, y));

@@ -11,13 +11,13 @@ import {
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
 import { loadRotation, randomPizza, saveRotation, toggle } from './pizzaRotation';
-import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, MENU_BAR, MENU_OK, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onMenuOk, onPizza, onTicket, pizzaTarget, placeAt, type Box, type Tin } from './pizzaLayout';
+import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, MENU_BAR, MENU_BACK, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, placeAt, type Box, type Tin } from './pizzaLayout';
 import { loadArrangement, saveArrangement, swapPlaces } from './pizzaShelf';
 import { t } from '../../i18n';
 import { CREAM, INK } from '../../core/theme';
 import { earn, lose } from '../../core/profile';
 import { bankStars } from '../../core/stages';
-import { coinCounter, outlined, type CoinCounter } from '../../core/ui';
+import { circleButton, coinCounter, outlined, type CoinCounter } from '../../core/ui';
 
 const PS = 0.64;                        // layer textures are 750px (500 @1.5x): 0.64 => 480px pizza
 const COUNTER_Y = 590;
@@ -414,8 +414,8 @@ export class PizzaMaker extends StageScene {
     const bar = this.add.rectangle(MENU_BAR.x, MENU_BAR.y, MENU_BAR.w, MENU_BAR.h, CREAM);
     const edge = this.add.rectangle(MENU_BAR.x, MENU_BAR.h, MENU_BAR.w, 8, INK);
     const title = text(this, MENU_BAR.x, MENU_BAR.y, t('pizza.menu'), 72);
-    const ok = fit(this.add.image(MENU_OK.x, MENU_OK.y, 'pizza-check'), 130);
-    this.menu = this.add.container(0, 0, [shade, this.menuList, bar, edge, title, ok]).setDepth(9500);
+    const back = circleButton(this, '◀', () => this.closeMenu(), MENU_BACK);
+    this.menu = this.add.container(0, 0, [shade, this.menuList, bar, edge, title, back]).setDepth(9500);
     this.showTicks();
   }
 
@@ -433,10 +433,9 @@ export class PizzaMaker extends StageScene {
     }
   }
 
-  /** A tap on a pizza in the menu ticks or unticks it; a tap on the check in the title bar closes the menu. */
+  /** A tap on a pizza in the menu ticks or unticks it; the ◀ in the title bar closes the menu. */
   private choose(p: Phaser.Input.Pointer): void {
     const all = TIERS.flat();
-    if (onMenuOk(p.x, p.y)) { this.closeMenu(); return; }
     const i = menuAt(p.x, p.y, all.length, this.menuScroll);
     if (i === undefined) return;
     if (!toggle(this.rotation, all[i].id)) { sfx.boing(); return; }

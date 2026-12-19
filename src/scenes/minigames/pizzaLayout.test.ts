@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { H, W } from '../../core/layout';
 import { INGREDIENTS, TIERS, isAfterBake } from './pizzaData';
-import { BIN, BOARD, HATCH, MENU_BAR, MENU_OK, OVEN, SHELF, TICKET, TINS, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onMenuOk, onPizza, onTicket, pizzaTarget, tinAt, type Box } from './pizzaLayout';
+import { BIN, BOARD, HATCH, MENU_BAR, MENU_BACK, OVEN, SHELF, TICKET, TINS, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, tinAt, type Box } from './pizzaLayout';
 
 const overlap = (a: Box, b: Box): boolean => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
 
@@ -57,8 +57,7 @@ describe('pizzeria layout', () => {
 
   it('closes the menu from the title bar, over whatever scrolled under it', () => {
     const n = TIERS.flat().length;
-    expect(onMenuOk(MENU_OK.x, MENU_OK.y)).toBe(true);
-    expect(menuAt(MENU_OK.x, MENU_OK.y, n, maxMenuScroll(n))).toBeUndefined();
+    expect(menuAt(MENU_BACK.x, MENU_BACK.y, n, maxMenuScroll(n))).toBeUndefined();
   });
 
   it('keeps the ticket apart from the tins, the window and the oven', () => {

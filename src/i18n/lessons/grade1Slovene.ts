@@ -3,31 +3,63 @@
 // may hold Slovene besides `sl.ts`.
 //
 // A word is shown as its emoji, so an emoji must be unambiguous: two words that could both be named by the
-// other's emoji (a flower and a rose, a bird and an owl) must not both be here.
+// other's emoji (a flower and a rose, a bird and an owl, a car and a taxi) must not both be here.
+// `syl` is the hand-made split into syllables (a syllabic r counts as a vowel; the written last syllable counts
+// for endings, so `pes` and `les` are not a rhyme by sound but by letters). A test checks `syl.join('') === word`.
 
-export interface Word { emoji: string; word: string }
+export interface Word { emoji: string; word: string; syl: string[] }
+
+function w(emoji: string, split: string): Word {
+  const syl = split.split('-');
+  return { emoji, word: syl.join(''), syl };
+}
 
 export const grade1Words: Word[] = [
-  { emoji: '🚗', word: 'avto' }, { emoji: '🍍', word: 'ananas' },
-  { emoji: '🍌', word: 'banana' }, { emoji: '🎈', word: 'balon' },
-  { emoji: '🎪', word: 'cirkus' },
-  { emoji: '🐝', word: 'čebela' }, { emoji: '🍫', word: 'čokolada' },
-  { emoji: '🌳', word: 'drevo' }, { emoji: '🦖', word: 'dinozaver' },
-  { emoji: '⛰️', word: 'gora' }, { emoji: '🎸', word: 'gitara' },
-  { emoji: '🏠', word: 'hiša' },
-  { emoji: '🍎', word: 'jabolko' }, { emoji: '🥚', word: 'jajce' },
-  { emoji: '🐍', word: 'kača' }, { emoji: '🐄', word: 'krava' }, { emoji: '🎩', word: 'klobuk' }, { emoji: '🚲', word: 'kolo' },
-  { emoji: '🦁', word: 'lev' }, { emoji: '🌙', word: 'luna' },
-  { emoji: '🐱', word: 'mačka' }, { emoji: '🐭', word: 'miš' }, { emoji: '🦋', word: 'metulj' }, { emoji: '🐻', word: 'medved' },
-  { emoji: '👃', word: 'nos' },
-  { emoji: '👁️', word: 'oko' }, { emoji: '🐑', word: 'ovca' }, { emoji: '☁️', word: 'oblak' },
-  { emoji: '🐶', word: 'pes' }, { emoji: '🍕', word: 'pica' }, { emoji: '🕷️', word: 'pajek' },
-  { emoji: '🐟', word: 'riba' }, { emoji: '🌹', word: 'roža' }, { emoji: '🦆', word: 'raca' },
-  { emoji: '☀️', word: 'sonce' }, { emoji: '🦉', word: 'sova' }, { emoji: '🍦', word: 'sladoled' }, { emoji: '🐘', word: 'slon' },
-  { emoji: '⛺', word: 'šotor' }, { emoji: '🧣', word: 'šal' },
-  { emoji: '🎂', word: 'torta' }, { emoji: '🐯', word: 'tiger' }, { emoji: '☎️', word: 'telefon' },
-  { emoji: '🕒', word: 'ura' }, { emoji: '👂', word: 'uho' },
-  { emoji: '🚂', word: 'vlak' }, { emoji: '🐺', word: 'volk' },
-  { emoji: '⭐', word: 'zvezda' }, { emoji: '🐰', word: 'zajec' }, { emoji: '🦓', word: 'zebra' }, { emoji: '🐉', word: 'zmaj' },
-  { emoji: '🐸', word: 'žaba' }, { emoji: '🦒', word: 'žirafa' }, { emoji: '⚽', word: 'žoga' }, { emoji: '🥄', word: 'žlica' },
+  w('🚗', 'av-to'), w('🍍', 'a-na-nas'),
+  w('🍌', 'ba-na-na'), w('🎈', 'ba-lon'), w('🔋', 'ba-te-ri-ja'),
+  w('🎪', 'cir-kus'),
+  w('🐝', 'če-be-la'), w('🍫', 'čo-ko-la-da'), w('🧅', 'če-bu-la'), w('👞', 'če-velj'),
+  w('🌳', 'dre-vo'), w('🦖', 'di-no-za-ver'), w('🎁', 'da-ri-lo'),
+  w('⛰️', 'go-ra'), w('🎸', 'gi-ta-ra'), w('🍄', 'go-ba'),
+  w('🏠', 'hi-ša'),
+  w('🍎', 'ja-bol-ko'), w('🥚', 'jaj-ce'), w('🍓', 'ja-go-da'),
+  w('🐍', 'ka-ča'), w('🐄', 'kra-va'), w('🎩', 'klo-buk'), w('🚲', 'ko-lo'), w('🐐', 'ko-za'), w('🌽', 'ko-ru-za'),
+  w('🐪', 'ka-me-la'), w('☕', 'ka-va'), w('🧢', 'ka-pa'),
+  w('🦁', 'lev'), w('🌙', 'lu-na'), w('🦊', 'li-si-ca'), w('🍋', 'li-mo-na'), w('🦙', 'la-ma'),
+  w('🐱', 'mač-ka'), w('🐭', 'miš'), w('🦋', 'me-tulj'), w('🐻', 'med-ved'), w('🥩', 'me-so'), w('🧲', 'ma-gnet'),
+  w('🥭', 'man-go'), w('🏍️', 'mo-tor'),
+  w('👃', 'nos'),
+  w('👁️', 'o-ko'), w('🐑', 'ov-ca'), w('☁️', 'ob-lak'),
+  w('🐶', 'pes'), w('🍕', 'pi-ca'), w('🕷️', 'pa-jek'), w('🦜', 'pa-pi-ga'), w('🍅', 'pa-ra-diž-nik'),
+  w('🐟', 'ri-ba'), w('🌹', 'ro-ža'), w('🦆', 'ra-ca'), w('🚀', 'ra-ke-ta'), w('🤖', 'ro-bot'), w('✋', 'ro-ka'),
+  w('☀️', 'son-ce'), w('🦉', 'so-va'), w('🍦', 'sla-do-led'), w('🐘', 'slon'),
+  w('⛺', 'šo-tor'), w('🧣', 'šal'),
+  w('🎂', 'tor-ta'), w('🎒', 'tor-ba'), w('🐯', 'ti-ger'), w('☎️', 'te-le-fon'), w('📺', 'te-le-vi-zor'),
+  w('🕒', 'u-ra'), w('👂', 'u-ho'),
+  w('🚂', 'vlak'), w('🐺', 'volk'),
+  w('⭐', 'zvez-da'), w('🐰', 'za-jec'), w('🦓', 'ze-bra'), w('🐉', 'zmaj'),
+  w('🐸', 'ža-ba'), w('🦒', 'ži-ra-fa'), w('⚽', 'žo-ga'), w('🥄', 'žli-ca'),
 ];
+
+/** School things (the school supplies exercise): the word as the child should say it. */
+export interface Thing { emoji: string; word: string }
+
+export const grade1Supplies: Thing[] = [
+  { emoji: '✂️', word: 'škarje' }, { emoji: '✏️', word: 'svinčnik' }, { emoji: '🎒', word: 'šolska torba' },
+  { emoji: '📓', word: 'zvezek' }, { emoji: '📏', word: 'ravnilo' }, { emoji: '🖌️', word: 'čopič' },
+];
+
+/** People for "vikaš or tikaš": `formal` = an adult you do not know well (vikaš), else family and friends (tikaš). */
+export interface Person { emoji: string; word: string; formal: boolean }
+
+export const grade1People: Person[] = [
+  { emoji: '👩‍🏫', word: 'učiteljica', formal: true }, { emoji: '👩‍⚕️', word: 'zdravnica', formal: true },
+  { emoji: '👮', word: 'policist', formal: true }, { emoji: '👨‍🚒', word: 'gasilec', formal: true },
+  { emoji: '👩‍🍳', word: 'kuharica', formal: true }, { emoji: '👨‍🔧', word: 'mehanik', formal: true },
+  { emoji: '👬', word: 'prijatelja', formal: false }, { emoji: '👦', word: 'brat', formal: false },
+  { emoji: '👧', word: 'sestra', formal: false }, { emoji: '👵', word: 'babica', formal: false },
+  { emoji: '👴', word: 'dedek', formal: false }, { emoji: '👶', word: 'dojenček', formal: false },
+];
+
+/** The two bins of "vikaš or tikaš". */
+export const grade1Forms = { formal: 'VIKAŠ', informal: 'TIKAŠ' } as const;

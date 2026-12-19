@@ -28,7 +28,12 @@ import { FishingBoat } from './minigames/fishing/FishingBoat';
 import { Sawmill } from './minigames/sawmill/Sawmill';
 import { IdleMill } from './minigames/idle/IdleMill';
 import { School } from './minigames/school/School';
-import { FirstLetter } from './minigames/school/grades/grade1/slovene/FirstLetter';
+import { FirstLetter } from './minigames/school/grades/grade1/letters/FirstLetter';
+import { SyllableCount } from './minigames/school/grades/grade1/syllables/SyllableCount';
+import { BinSort } from './minigames/school/grades/grade1/syllables/BinSort';
+import { SyllableMatch } from './minigames/school/grades/grade1/syllables/SyllableMatch';
+import { WordChain } from './minigames/school/grades/grade1/syllables/WordChain';
+import { SchoolSupplies } from './minigames/school/grades/grade1/words/SchoolSupplies';
 import { Airport } from './minigames/airport/Airport';
 import { SeaIsland } from './minigames/airport/SeaIsland';
 import { Stadium } from './minigames/stadium/Stadium';
@@ -48,7 +53,7 @@ export const scenes = {
   SweetShop, FishShop, EggCollect, FishCut, OctopusCatch, Cook, ForestShop, ForestRun, PizzaMaker,
   CowMilk, SheepShear, PigFeed, RabbitFeed, HuntShop, HuntLookout,
   FishingBoat, Sawmill, IdleMill, Airport, SeaIsland,
-  School, FirstLetter,
+  School, FirstLetter, SyllableCount, BinSort, SyllableMatch, WordChain, SchoolSupplies,
   Stadium, Football, TableTennis, Karate, Hockey, Basketball, Baseball, League, BaseballLeague,
 };
 

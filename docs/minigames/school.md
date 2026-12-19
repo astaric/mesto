@@ -25,8 +25,26 @@ src/i18n/lessons/*.ts         lesson material (words), not translated
 
 ## Exercises so far
 
-- Grade 1, Slovene, **First letter** (`FirstLetter`): a letter on the board, three emoji, tap the one whose word starts with it.
-  5 rounds on different letters, a wrong tap is a miss (`starsFor(misses)`); the word shows under the right picture.
-  Logic and word pool: `firstLetterLogic.ts`, `i18n/lessons/grade1Slovene.ts`.
+Grade 1 has three courses (folders under `grades/grade1/`). Word data (`i18n/lessons/grade1Slovene.ts`): `Word { emoji, word, syl }`
+with a hand-made syllable split (a test checks it joins to the word), school supplies, and people for vikaš/tikaš. Shared Phaser-free helpers:
+`schoolUtil.ts` (`shuffle`, `sylOf`, `sylLabel`), `testUtil.ts` (`seeded` rng for tests); the shared picture card is `WordCard.ts`.
+Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misses)`), and syllables show as `JA - BOL - KO` after an answer.
+
+- **Letters** (`letters/`), **First letter** (`FirstLetter`): a letter, three emoji, tap the one whose word starts with it (`firstLetterLogic.ts`).
+- **Syllables** (`syllables/`), from the workbook (see `school-ideas.md`):
+  - **Clap the syllables** and **Syllable dice** (`SyllableCount`, `data.mode` `clap`|`die`): clap once per syllable and tick;
+    or pick the word whose syllable count equals a die (`syllableCountLogic.ts`).
+  - **Long or short word** (`BinSort`, `kind: 'length'`): sort cards into two bins; short = 1 syllable, long = 3+, two-syllable words never appear
+    (`binSortLogic.ts`).
+  - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): a syllable on the board, six pictures, tap the two that start (end)
+    with it; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
+  - **Word chain** (`WordChain`): five boxes, the first filled; the last syllable pulses and the child picks, from six pictures, the one word that
+    starts with it. Chains are found by search over the word list (`allChains`), so adding words adds chains; each tray has exactly one valid card
+    (`wordChainLogic.ts`).
+- **Words** (`words/`): **School supplies** (`SchoolSupplies`, a named thing on the board, tap it among six; only the six that have an emoji)
+  and **Vikaš or tikaš** (`BinSort`, `kind: 'formal'`: people cards into the red VIKAŠ / green TIKAŠ bin).
+
+Not built from `school-ideas.md`: the "more ideas" list (odd one out, syllable builder, memory, hunt, rhyme monster, count the sounds).
+A new word needs an unambiguous emoji and a checked `syl`; the data tests cover the rest.
 
 Adding material: the `school` skill (`.claude/skills/school/SKILL.md`).

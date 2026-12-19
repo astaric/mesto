@@ -1,6 +1,6 @@
 # School: Slovene exercise ideas (grade 1)
 
-Brainstorm only, nothing here is built. Each idea is meant to be implemented in its own session, so each one lists
+Ideas 1-8 are built (see `school.md`: 3+4 merged into `SyllableMatch`, 6 into `SyllableCount`, 2 and 8 share `BinSort`); the "more ideas" list is not. Original brainstorm: Each idea is meant to be implemented in its own session, so each one lists
 what it needs. Source: the official grade 1 workbook (pages 8, 15, 32, 34, 38, 39, 40, 41) plus a few extras.
 Conventions to follow when implementing: `docs/minigames/school.md` and the `school` skill (an exercise = a `Stage`
 in the course, 5 rounds, `starsFor(misses)`, `win(stars, { pay: schoolCoins(stars) })`, texts in `school.*`, words in

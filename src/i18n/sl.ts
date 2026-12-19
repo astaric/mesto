@@ -499,7 +499,12 @@ export const sl: Record<Key, string> = {
   'jail.locked': 'Vrata so zaklenjena',
   'jail.note': 'Preštej jih, nato odpri skrinjo',
   'jail.open': 'Odpri',
-  'jail.magnet': 'Magnet na vrvici!',
+  'jail.magnet': 'Magnet!',
   'jail.gotKey': 'Ključ je tvoj!',
   'jail.free': 'Na prostosti si!',
+  'jail.screws': 'Rešetka je privita z vijaki',
+  'jail.screwdriver': 'Izvijač!',
+  'jail.lamps': 'Prižgi vse luči',
+  'jail.string': 'Dolga vrvica!',
+  'jail.awake': 'Stražar gleda!',
 };

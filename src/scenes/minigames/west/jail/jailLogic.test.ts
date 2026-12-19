@@ -1,24 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { newCode, newEscape, tryCode, use } from './jailLogic';
+import {
+  CHALK, COUNTED, LAMPS, chestCode, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use,
+} from './jailLogic';
 import { CODE_LENGTH, WIRE_COLORS, colorCode, wireEnds } from '../westLogic';
 
 describe('jail', () => {
-  it('escapes in order: spoon, note, chest code, key, door', () => {
+  it('escapes only by going through every puzzle', () => {
     const e = newEscape();
-    expect(use(e, 'brick')).toBe('no');
-    expect(use(e, 'door')).toBe('no');
-    expect(use(e, 'key')).toBe('no');
+    for (const thing of ['brick', 'vent', 'key', 'door'] as const) expect(use(e, thing)).toBe('no');
     expect(use(e, 'pillow')).toBe('spoon');
     expect(use(e, 'brick')).toBe('note');
     expect(use(e, 'chest')).toBe('code');
-    expect(tryCode(e, [1, 2, 3], [3, 2, 1])).toBe(false);
-    expect(tryCode(e, [1, 2, 3], [1, 2, 3])).toBe(true);
+    const count = newCount(() => 0.5);
+    expect(openChest(e, count, [0, 0, 0])).toBe(false);
+    expect(openChest(e, count, chestCode(count))).toBe(true);
+    expect(use(e, 'vent')).toBe('lamps');
+    expect(lightsOn(e, [true, false, true, true, true])).toBe(false);
+    expect(lightsOn(e, Array(LAMPS).fill(true))).toBe(true);
+    expect(use(e, 'key')).toBe('no'); // a string alone does not fetch it
+    expect(use(e, 'cupboard')).toBe('colors');
+    expect(openCupboard(e, [1, 0, 3, 2], [0, 1, 2, 3])).toBe(false);
+    expect(openCupboard(e, [1, 0, 3, 2], [1, 0, 3, 2])).toBe(true);
     expect(use(e, 'key')).toBe('key');
     expect(use(e, 'door')).toBe('out');
   });
 
-  it('the code can be counted', () => {
-    for (const r of [0, 0.5, 0.999]) for (const d of newCode(() => r)) { expect(d).toBeGreaterThanOrEqual(1); expect(d).toBeLessThanOrEqual(4); }
+  it('the chest code is three different things counted, each digit 2 to 6', () => {
+    for (const r of [0, 0.5, 0.999]) {
+      const c = newCount(() => r);
+      expect(new Set(c.order).size).toBe(3);
+      expect(c.counts).toHaveLength(COUNTED.length);
+      for (const d of chestCode(c)) { expect(d).toBeGreaterThanOrEqual(2); expect(d).toBeLessThanOrEqual(6); }
+    }
+  });
+
+  it('the lamps never start solved and can be solved', () => {
+    for (const r of [0, 0.4, 0.999]) {
+      const lamps = newLamps(() => r);
+      expect(lamps.every(Boolean)).toBe(false);
+      const solvable = Array.from({ length: 1 << LAMPS }, (_, mask) => mask).some((mask) =>
+        Array.from({ length: LAMPS }, (_, i) => i).reduce((l, i) => (mask & (1 << i) ? toggle(l, i) : l), lamps).every(Boolean));
+      expect(solvable).toBe(true);
+    }
+  });
+
+  it('every chalk colour appears once', () => {
+    expect([...newColors(() => 0.3)].sort()).toEqual(Array.from({ length: CHALK }, (_, i) => i));
   });
 });
 

@@ -16,5 +16,7 @@ The Wild West (`west/`, rules and tests in `westLogic.ts`); every game pays by s
 - **Bank job** (`BankRobbery.ts`): four puzzles in a row: join the alarm wires by colour, repeat `CODE_LENGTH` flashing colours at the
   vault door, tap the safe while the needle is on green (`LOCKS` times), then take `BAGS` money bags while the guard sleeps (he stirs
   before waking). Every wrong tap is a miss.
-- **Jail** (`jail/`, `jailLogic.ts`): an escape room. Spoon under the pillow, loose brick, note; count the mice, candles and spiders
-  for the chest's code; the magnet in it fetches the guard's key; open the door. Only wrong codes cost stars.
+- **Jail** (`jail/`, `jailLogic.ts`): a hard escape room, a chain of puzzles. Spoon under the pillow, loose brick, a note naming three
+  of the four counted things (the chest's code) → screwdriver → vent with a lights-all-on puzzle → string; cupboard whose colour lock is
+  the order of the chalk marks (by number of strokes) → magnet; magnet and string fetch the guard's key, only while he is not looking.
+  Wrong codes and fishing while he is awake cost stars.

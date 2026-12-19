@@ -507,9 +507,14 @@ export const en = {
   'jail.locked': 'The door is locked',
   'jail.note': 'Count them, then open the chest',
   'jail.open': 'Open',
-  'jail.magnet': 'A magnet on a string!',
+  'jail.magnet': 'A magnet!',
   'jail.gotKey': 'You have the key!',
   'jail.free': 'You are free!',
+  'jail.screws': 'The vent is screwed shut',
+  'jail.screwdriver': 'A screwdriver!',
+  'jail.lamps': 'Light all the lamps',
+  'jail.string': 'A long string!',
+  'jail.awake': 'The guard is looking!',
 } as const;
 
 export type Key = keyof typeof en;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CHALK, COUNTED, LAMPS, ROOMS, ROOM_COUNT, chestCode, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, solvePuzzle, type Level,
+  CHALK, COUNTED, LAMPS, ROOMS, ROOM_COUNT, roomOf, chestCode, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, solvePuzzle,
 } from './jailLogic';
 import { parseRoom } from './jailSave';
 import { CODE_LENGTH, WIRE_COLORS, colorCode, wireEnds } from '../westLogic';
@@ -15,11 +15,11 @@ describe('jail', () => {
     expect(use(e, 'door', 'key')).toBe('out');
   });
 
-  it('the third room: count two things, tie the magnet to the string and fish the key', () => {
-    const e = newEscape(3);
+  it('the sixth room: count two things, tie the magnet to the string and fish the key', () => {
+    const e = newEscape(6);
     expect(use(e, 'pillow')).toBe('string');
     expect(use(e, 'chest')).toBe('code');
-    const count = newCount(() => 0.999, 3);
+    const count = newCount(() => 0.999, 6);
     expect(chestCode(count)).toEqual([4, 4]);
     expect(openChest(e, count, chestCode(count))).toBe(true);
     expect(combine(e, 'string', 'magnet')).toBe(true);
@@ -28,7 +28,7 @@ describe('jail', () => {
   });
 
   it('the last room is left only by going through every puzzle', () => {
-    const e = newEscape(7);
+    const e = newEscape(ROOM_COUNT);
     for (const thing of ['brick', 'vent', 'key', 'door'] as const) expect(use(e, thing)).toBe('no');
     expect(use(e, 'pillow')).toBe('spoon');
     expect(use(e, 'brick')).toBe('no'); // the spoon has to be used on it
@@ -57,10 +57,11 @@ describe('jail', () => {
   });
 
   it('a puzzle room is left with the key its puzzle pays', () => {
-    const rooms = Object.entries(ROOMS).filter(([, r]) => r.puzzle);
-    expect(rooms.map(([, r]) => r.puzzle)).toEqual(['pattern', 'picture', 'pipes', 'scales']);
-    for (const [level] of rooms) {
-      const e = newEscape(Number(level) as Level);
+    const levels = ROOMS.map((_, i) => i + 1).filter((l) => roomOf(l).puzzle);
+    expect(ROOM_COUNT).toBe(20);
+    expect(new Set(levels.map((l) => roomOf(l).puzzle)).size).toBe(levels.length);
+    for (const level of levels) {
+      const e = newEscape(level);
       expect(use(e, 'door', 'key')).toBe('no');
       expect(use(e, 'puzzle')).toBe('puzzle');
       expect(solvePuzzle(e)).toBe(true);

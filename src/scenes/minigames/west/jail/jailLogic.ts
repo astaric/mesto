@@ -6,11 +6,10 @@ export type Thing = 'puzzle' | 'pillow' | 'brick' | 'chest' | 'vent' | 'cupboard
 /** What can be in the bag. `rod` is the magnet tied to the string. */
 export type Item = 'spoon' | 'note' | 'screwdriver' | 'string' | 'magnet' | 'rod' | 'key';
 
-/** The rooms to get out of, one after the other: each harder than the one before. */
-export const ROOM_COUNT = 7;
-export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+/** A room is numbered from 1. */
+export type Level = number;
 
-interface Room {
+export interface Room {
   things: readonly Thing[];
   /** What is under the pillow, behind the loose brick and in the chest. */
   pillow?: 'spoon' | 'string';
@@ -19,19 +18,37 @@ interface Room {
   /** A puzzle on the wall that pays with the key. */
   puzzle?: PuzzleKind;
 }
-export const ROOMS: Record<Level, Room> = {
+/** A room with one task on the wall: solve it and the key to the door is yours. */
+const task = (puzzle: PuzzleKind): Room => ({ things: ['puzzle', 'door'], puzzle });
+
+/** The rooms to get out of, one after the other: each harder than the one before. */
+export const ROOMS: readonly Room[] = [
   // a spoon, a loose brick with the key behind it, the door
-  1: { things: ['pillow', 'brick', 'door'], pillow: 'spoon', brick: 'key' },
-  // carry a pattern on
-  2: { things: ['puzzle', 'door'], puzzle: 'pattern' },
+  { things: ['pillow', 'brick', 'door'], pillow: 'spoon', brick: 'key' },
+  task('odd'),
+  task('pattern'),
+  task('count'),
+  task('order'),
   // count two kinds of things for the chest, then fish the guard's key
-  3: { things: ['pillow', 'chest', 'key', 'door'], pillow: 'string', chest: 'magnet' },
-  4: { things: ['puzzle', 'door'], puzzle: 'picture' },
-  5: { things: ['puzzle', 'door'], puzzle: 'pipes' },
-  6: { things: ['puzzle', 'door'], puzzle: 'scales' },
+  { things: ['pillow', 'chest', 'key', 'door'], pillow: 'string', chest: 'magnet' },
+  task('memory'),
+  task('picture'),
+  task('clock'),
+  task('sums'),
+  task('maze'),
+  task('simon'),
+  task('mirror'),
+  task('pipes'),
+  task('word'),
+  task('scales'),
+  task('jugs'),
+  task('hanoi'),
+  task('river'),
   // everything at once
-  7: { things: ['pillow', 'brick', 'chest', 'vent', 'cupboard', 'key', 'door'], pillow: 'spoon', brick: 'note', chest: 'screwdriver' },
-};
+  { things: ['pillow', 'brick', 'chest', 'vent', 'cupboard', 'key', 'door'], pillow: 'spoon', brick: 'note', chest: 'screwdriver' },
+];
+export const ROOM_COUNT = ROOMS.length;
+export const roomOf = (level: Level): Room => ROOMS[level - 1];
 
 export interface Escape {
   level: Level;
@@ -53,7 +70,7 @@ export type Result = 'spoon' | 'string' | 'note' | 'key' | 'code' | 'lamps' | 'c
 
 /** Tap `thing`, or use `item` from the bag on it; the state changes when something is gained without a puzzle. */
 export function use(e: Escape, thing: Thing, item: Item | null = null): Result {
-  const room = ROOMS[e.level];
+  const room = roomOf(e.level);
   if (!room.things.includes(thing)) return 'no';
   const has = item !== null && item === NEEDS[thing] && e.bag.includes(item);
   if (thing === 'puzzle' && !e.done.puzzle) return 'puzzle';
@@ -69,7 +86,7 @@ export function use(e: Escape, thing: Thing, item: Item | null = null): Result {
 
 /** The puzzle on the wall is solved: the key is yours. */
 export function solvePuzzle(e: Escape): boolean {
-  if (!ROOMS[e.level].puzzle || e.done.puzzle) return false;
+  if (!roomOf(e.level).puzzle || e.done.puzzle) return false;
   e.done.puzzle = true;
   e.bag.push('key');
   return true;
@@ -95,15 +112,15 @@ const same = (a: readonly number[], b: readonly number[]): boolean => a.length =
 export const COUNTED = ['🐭', '🕯️', '🕷️', '🦇'] as const;
 /** `counts` has one entry per kind in the cell, `order` the kind each wheel of the chest stands for. */
 export interface Count { counts: number[]; order: number[] }
-/** The third room is small: two wheels, three kinds, up to 4 of each. The last has three wheels, four kinds, up to 6. */
-export function newCount(rand: () => number, level: Level = 7): Count {
-  const [kinds, wheels, most] = level === 7 ? [4, 3, 6] : [3, 2, 4];
+/** The first chest is small: two wheels, three kinds, up to 4 of each. The last has three wheels, four kinds, up to 6. */
+export function newCount(rand: () => number, level: Level = ROOM_COUNT): Count {
+  const [kinds, wheels, most] = level === ROOM_COUNT ? [4, 3, 6] : [3, 2, 4];
   return { counts: Array.from({ length: kinds }, () => 2 + Math.floor(rand() * (most - 1))), order: shuffle(kinds, rand).slice(0, wheels) };
 }
 export const chestCode = (c: Count): number[] => c.order.map((k) => c.counts[k]);
 
 export function openChest(e: Escape, c: Count, entered: readonly number[]): boolean {
-  const gift = ROOMS[e.level].chest;
+  const gift = roomOf(e.level).chest;
   if (!gift || e.done.chest || !same(chestCode(c), entered)) return false;
   drop(e, 'note');
   e.done.chest = true;

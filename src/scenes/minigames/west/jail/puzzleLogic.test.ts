@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   PATTERN_ROUNDS, PIPE_SIDE, SCALE_ROUNDS, WEIGHTS, ends, flow, load, newPatterns, newPicture, newPipes, newTargets, pictureDone, rotate, swap,
+  CARD_FACES, DISCS, JUG_TARGETS, MAZE_SIDE, cross, emptyJug, fillJug, isMirror, mirrored, move, newClocks, newDeck, newDrawings, newMaze,
+  newOdds, newOrders, newPegs, newRiver, newSums, newTallies, newTunes, pour, riverDone, scramble, towerDone, walk,
+  type Jugs, type Pegs, type River,
 } from './puzzleLogic';
 
 /** A repeatable stand-in for Math.random. */
@@ -63,5 +66,88 @@ describe('scales', () => {
       expect(targets).toHaveLength(SCALE_ROUNDS);
       for (const t of targets) expect(sums).toContain(t);
     }
+  });
+});
+
+/** Can `goal` be reached from `start` by the steps of `next`? */
+function reachable<T>(start: T, next: (s: T) => (T | null)[], goal: (s: T) => boolean): boolean {
+  const seen = new Set([JSON.stringify(start)]);
+  const queue = [start];
+  while (queue.length) {
+    const s = queue.shift()!;
+    if (goal(s)) return true;
+    for (const n of next(s)) {
+      if (n === null || seen.has(JSON.stringify(n))) continue;
+      seen.add(JSON.stringify(n));
+      queue.push(n);
+    }
+  }
+  return false;
+}
+
+describe('questions', () => {
+  it('always have their right answer among different choices', () => {
+    for (const seed of SEEDS) {
+      for (const q of [...newTallies(seeded(seed)), ...newSums(seeded(seed))]) expect(new Set(q.choices).size).toBe(4);
+      for (const q of newTallies(seeded(seed))) expect(q.choices[q.answer]).toBe(q.cells.filter((c) => c === q.ask).length);
+      for (const q of newSums(seeded(seed))) expect(q.choices[q.answer]).toBe(Function(`return ${q.text.replace('= ?', '').replace('−', '-')}`)());
+      for (const c of newClocks(seeded(seed))) {
+        expect(new Set(c.times).size).toBe(4);
+        expect(c.times[c.answer]).toBe(`${c.hour}:${String(c.minute).padStart(2, '0')}`);
+      }
+      for (const o of newOdds(seeded(seed))) expect(o.cells.filter((c) => c === o.cells[o.answer])).toHaveLength(1);
+      for (const numbers of newOrders(seeded(seed))) expect(new Set(numbers).size).toBe(numbers.length);
+      for (const tune of newTunes(seeded(seed))) expect(tune.every((c) => c >= 0 && c < 4)).toBe(true);
+    }
+  });
+});
+
+describe('games', () => {
+  it('the cards are all pairs', () => {
+    const deck = newDeck(seeded(3));
+    CARD_FACES.forEach((_, i) => expect(deck.filter((c) => c === i)).toHaveLength(2));
+  });
+
+  it('every square of the maze can be walked to', () => {
+    for (const seed of SEEDS) {
+      const maze = newMaze(seeded(seed));
+      for (let goal = 0; goal < MAZE_SIDE ** 2; goal++) {
+        expect(reachable(0, (i) => [0, 1, 2, 3].map((side) => walk(maze, i, side)), (i) => i === goal)).toBe(true);
+      }
+    }
+  });
+
+  it('a drawing is matched by its mirror image only', () => {
+    for (const left of newDrawings(seeded(5))) {
+      expect(isMirror(left, new Set(left.map(mirrored)))).toBe(true);
+      expect(isMirror(left, new Set(left.map(mirrored).slice(1)))).toBe(false);
+    }
+  });
+
+  it('a scrambled word keeps its letters and is never spelled already', () => {
+    for (const r of [0, 0.5, 0.999]) {
+      const letters = scramble('KLJUČ', () => r);
+      expect([...letters].sort()).toEqual([...'KLJUČ'].sort());
+      expect(letters.join('')).not.toBe('KLJUČ');
+    }
+  });
+
+  it('the jugs can measure what is asked', () => {
+    const next = (j: Jugs): Jugs[] => ([0, 1] as const).flatMap((i) => [fillJug(j, i), emptyJug(j, i), pour(j, i)]);
+    for (const target of JUG_TARGETS) expect(reachable<Jugs>([0, 0], next, (j) => j.includes(target))).toBe(true);
+    expect(pour([5, 1], 0)).toEqual([3, 3]);
+  });
+
+  it('the tower can be moved, never a bigger disc on a smaller one', () => {
+    expect(move(move(newPegs(), 0, 2)!, 0, 2)).toBeNull();
+    const next = (p: Pegs): (Pegs | null)[] => [0, 1, 2].flatMap((a) => [0, 1, 2].map((b) => move(p, a, b)));
+    expect(newPegs()[0]).toHaveLength(DISCS);
+    expect(reachable(newPegs(), next, towerDone)).toBe(true);
+  });
+
+  it('everyone can cross the river, and nobody is left to be eaten', () => {
+    expect(cross(newRiver(), -1)).toBeNull();
+    expect(cross(newRiver(), 0)).toBeNull();
+    expect(reachable<River>(newRiver(), (r) => [-1, 0, 1, 2].map((who) => cross(r, who)), riverDone)).toBe(true);
   });
 });

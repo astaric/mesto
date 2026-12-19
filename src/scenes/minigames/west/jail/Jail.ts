@@ -8,10 +8,10 @@ import { text, tapButton } from '../../../../core/touch';
 import { circleButton, hudTitle, outlined } from '../../../../core/ui';
 import { t, type Key } from '../../../../i18n';
 import {
-  COUNTED, LAMPS, NEEDS, ROOMS, ROOM_COUNT, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, solvePuzzle, toggle, use, type Count, type Escape, type Item, type Level, type Thing,
+  COUNTED, LAMPS, NEEDS, ROOM_COUNT, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, roomOf, solvePuzzle, toggle, use, type Count, type Escape, type Item, type Level, type Thing,
 } from './jailLogic';
 import { readRoom, saveRoom } from './jailSave';
-import { PUZZLE_HEIGHT, PUZZLE_ICON, drawPuzzle, newPuzzles, type Puzzles } from './puzzlePanels';
+import { makePuzzle } from './panels';
 import { WIRE_COLORS, guardMs, nextGuard, type Guard } from '../westLogic';
 
 const FLOOR = 1180;
@@ -48,7 +48,7 @@ export class Jail extends StageScene {
   private selected: Item | null = null;
   private things: [Thing, Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text][] = [];
   private panel: Phaser.GameObjects.Container | null = null;
-  private puzzles!: Puzzles;
+  private puzzle: ReturnType<typeof makePuzzle> | null = null;
 
   constructor() { super('Jail'); }
 
@@ -56,7 +56,8 @@ export class Jail extends StageScene {
   create(data: { room?: Level; misses?: number } = {}): void {
     this.level = data.room ?? readRoom();
     this.escape = newEscape(this.level); this.count = newCount(Math.random, this.level); this.entered = this.count.order.map(() => 0);
-    this.puzzles = newPuzzles(Math.random);
+    const kind = roomOf(this.level).puzzle;
+    this.puzzle = kind ? makePuzzle(kind, Math.random) : null;
     this.colors = newColors(Math.random); this.lamps = newLamps(Math.random); this.picked = []; this.guard = 'asleep';
     this.misses = data.misses ?? 0; this.busy = false; this.bag = []; this.panel = null; this.selected = null; this.things = [];
     this.backdrop(0x8a8178);
@@ -67,7 +68,7 @@ export class Jail extends StageScene {
     if (this.has('puzzle')) this.say('jail.board');
   }
 
-  private has(thing: Thing): boolean { return ROOMS[this.level].things.includes(thing); }
+  private has(thing: Thing): boolean { return roomOf(this.level).things.includes(thing); }
 
   private drawCell(): void {
     const g = this.add.graphics();
@@ -82,10 +83,9 @@ export class Jail extends StageScene {
     g.fillStyle(0x9ab8d8).fillRoundedRect(170, 950, 560, 60, 20);
     const pillow = this.add.rectangle(280, 935, 190, 80, 0xffffff).setStrokeStyle(8, INK);
     if (this.has('pillow')) this.thing('pillow', pillow);
-    const puzzle = ROOMS[this.level].puzzle;
-    if (puzzle) {
+    if (this.puzzle) {
       this.thing('puzzle', this.add.rectangle(900, 620, 360, 320, 0xf3dfb8).setStrokeStyle(14, INK));
-      text(this, 900, 620, PUZZLE_ICON[puzzle], 180);
+      text(this, 900, 620, this.puzzle.icon, 180);
     }
     if (this.has('brick')) this.thing('brick', this.add.rectangle(960, 940, 190, 90, 0xb5674a).setStrokeStyle(8, INK).setAngle(4));
     if (this.has('chest')) {
@@ -187,8 +187,8 @@ export class Jail extends StageScene {
 
   /** The guard sleeps, stirs and wakes, over and over: fishing for his key only works while he is not looking. */
   private watch(): void {
-    // the guard of the third room sleeps twice as long
-    const ms = guardMs(this.guard, Math.random) * (this.level === 3 && this.guard === 'asleep' ? 2 : 1);
+    // the guard of the first fishing room sleeps twice as long
+    const ms = guardMs(this.guard, Math.random) * (roomOf(this.level).chest === 'magnet' && this.guard === 'asleep' ? 2 : 1);
     this.time.delayedCall(ms, () => {
       if (this.escape.done.door) return;
       this.guard = nextGuard(this.guard);
@@ -254,7 +254,7 @@ export class Jail extends StageScene {
     if (this.leaving) return;
     if (this.level === ROOM_COUNT) {
       saveRoom(1);
-      this.win(starsFor(this.misses, [4, 10]), { pay: true, message: 'jail.free' });
+      this.win(starsFor(this.misses, [10, 25]), { pay: true, message: 'jail.free' });
       return;
     }
     const room = (this.level + 1) as Level;
@@ -266,13 +266,9 @@ export class Jail extends StageScene {
   }
 
   private openPuzzle(): void {
-    const kind = ROOMS[this.level].puzzle!;
-    const panel = this.open(PUZZLE_HEIGHT[kind]);
-    drawPuzzle(kind, {
-      scene: this, panel, state: this.puzzles,
-      miss: () => this.miss(),
-      solved: () => { if (solvePuzzle(this.escape)) this.solved('jail.gotKey'); },
-    });
+    const puzzle = this.puzzle!;
+    const panel = this.open(puzzle.height);
+    puzzle.open({ scene: this, panel, miss: () => this.miss() }, () => { if (solvePuzzle(this.escape)) this.solved('jail.gotKey'); });
   }
 
   /** A panel over the cell, with its own ✕. */
@@ -292,7 +288,7 @@ export class Jail extends StageScene {
 
   /** What to count, in the order of the chest's wheels. Where there is a note saying so, they keep their secret until it is found. */
   private wheels(): string {
-    const secret = ROOMS[this.level].brick === 'note' && !this.escape.done.brick;
+    const secret = roomOf(this.level).brick === 'note' && !this.escape.done.brick;
     return this.count.order.map((k) => (secret ? '❓' : COUNTED[k])).join('     ');
   }
 
@@ -317,7 +313,7 @@ export class Jail extends StageScene {
     });
     panel.add(tapButton(this, 0, 240, t('jail.open'), () => {
       if (!openChest(this.escape, this.count, this.entered)) { this.miss(); return; }
-      this.solved(ROOMS[this.level].chest === 'magnet' ? 'jail.magnet' : 'jail.screwdriver');
+      this.solved(roomOf(this.level).chest === 'magnet' ? 'jail.magnet' : 'jail.screwdriver');
     }));
   }
 

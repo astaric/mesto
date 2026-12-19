@@ -16,14 +16,18 @@ The Wild West (`west/`, rules and tests in `westLogic.ts`); every game pays by s
 - **Bank job** (`BankRobbery.ts`): four puzzles in a row: join the alarm wires by colour, repeat `CODE_LENGTH` flashing colours at the
   vault door, tap the safe while the needle is on green (`LOCKS` times), then take `BAGS` money bags while the guard sleeps (he stirs
   before waking). Every wrong tap is a miss.
-- **Jail** (`jail/`, `jailLogic.ts`): an escape game of seven rooms, each with its own task (`ROOMS`). Escaping one goes straight into
-  the next; only the room you got to is saved (`jail-save`, `jailSave.ts`), and after the last one stars and coins are paid (misses of
-  all the rooms together) and it starts from room 1 again. 1: spoon under the pillow → loose brick → key → door. 2: carry a pattern on.
-  3: string under the pillow, a chest with two number wheels → magnet; tie them and fish the guard's key. 4: mend a torn picture by
-  swapping pieces. 5: turn pipes so water flows to the key. 6: level the scales with weights, three times. 7: spoon, loose brick, a note
-  naming three of the four counted things (the chest's code) → screwdriver → vent with a lights-all-on puzzle → string; cupboard whose
-  colour lock is the order of the chalk marks (by number of strokes) → magnet; then fish the key. The one-puzzle rooms (2, 4, 5, 6) are
-  in `puzzleLogic.ts` (rules) and `puzzlePanels.ts` (screens): a new one is a `PuzzleKind`, a `ROOMS` row, its panel and a hint.
-  Fishing while the guard is awake, wrong codes and wrong pattern answers cost stars. Found things sit in a bag at the bottom (`held()`)
-  and are used by dragging them onto a thing, or tapping them and then the thing (`NEEDS`).
+- **Jail** (`jail/`, `jailLogic.ts`): an escape game of 20 rooms, each with its own task, harder as you go (the `ROOMS` list).
+  Escaping one goes straight into the next; only the room you got to is saved (`jail-save`, `jailSave.ts`), and after the last one stars
+  and coins are paid (misses of all the rooms together) and it starts from room 1 again. In order: 1 spoon under the pillow → loose
+  brick → key; 2 odd one out, 3 pattern, 4 counting, 5 numbers smallest first; 6 string under the pillow, a chest with two number
+  wheels → magnet, tie them and fish the guard's key; 7 pairs of cards, 8 torn picture, 9 clock, 10 sums, 11 maze, 12 repeat the
+  lights, 13 mirror drawing, 14 water pipes, 15 spelling (words in `jail.words`), 16 scales, 17 two jugs, 18 tower of Hanoi, 19 wolf,
+  goat and cabbage; 20 everything at once: spoon, loose brick, a note naming three of the four counted things (the chest's code) →
+  screwdriver → vent with a lights-all-on puzzle → string; cupboard whose colour lock is the order of the chalk marks (by number of
+  strokes) → magnet; then fish the key.
+  A room with one task is `task(kind)`: its rules are in `puzzleLogic.ts`, its screen is a `PuzzleDef` in `panels/` (`questions.ts`
+  asked in rounds, `boards.ts`, `games.ts`; helpers in `panel.ts`), listed in `panels/index.ts`. A puzzle keeps its progress while
+  the panel is closed; a new one is a `PuzzleKind`, its rules and test, a `PuzzleDef`, a row in `ROOMS` and a `jail.<kind>` string.
+  Fishing while the guard is awake and wrong answers cost stars. Found things sit in a bag at the bottom (`held()`) and are used by
+  dragging them onto a thing, or tapping them and then the thing (`NEEDS`).
   Wrong codes and fishing while he is awake cost stars.

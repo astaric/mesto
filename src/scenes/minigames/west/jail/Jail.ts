@@ -8,9 +8,10 @@ import { text, tapButton } from '../../../../core/touch';
 import { circleButton, hudTitle, outlined } from '../../../../core/ui';
 import { t, type Key } from '../../../../i18n';
 import {
-  COUNTED, LAMPS, NEEDS, ROOMS, ROOM_COUNT, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, type Count, type Escape, type Item, type Level, type Thing,
+  COUNTED, LAMPS, NEEDS, ROOMS, ROOM_COUNT, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, solvePuzzle, toggle, use, type Count, type Escape, type Item, type Level, type Thing,
 } from './jailLogic';
 import { readRoom, saveRoom } from './jailSave';
+import { PUZZLE_HEIGHT, PUZZLE_ICON, drawPuzzle, newPuzzles, type Puzzles } from './puzzlePanels';
 import { WIRE_COLORS, guardMs, nextGuard, type Guard } from '../westLogic';
 
 const FLOOR = 1180;
@@ -25,9 +26,10 @@ const EMOJI: Record<Item, string> = { spoon: '🥄', note: '📜', screwdriver: 
 /** Where the four chalk marks are, the one with one stroke first. */
 const CHALK_AT: [number, number][] = [[860, 700], [200, 800], [1300, 620], [640, 1100]];
 
-/** Locked up in the sheriff's jail: three rooms, one after the other, each a longer chain of puzzles than the one before (what is in
- *  which is in `ROOMS`). The last has a spoon and a loose brick, things to count for the chest, lamps behind the vent, colours
- *  chalked on the walls for the cupboard, and the guard's key, fished while he sleeps. */
+/** Locked up in the sheriff's jail: rooms to get out of one after the other, each with its own task and a harder one than the one
+ *  before (what is in which is in `ROOMS`). Some have one puzzle on the wall that pays with the key; the others a chain of things
+ *  to find and use, up to the last: spoon and loose brick, things to count for the chest, lamps behind the vent, colours chalked
+ *  on the walls for the cupboard, and the guard's key, fished while he sleeps. */
 export class Jail extends StageScene {
   private level: Level = 1;
   private escape!: Escape;
@@ -46,6 +48,7 @@ export class Jail extends StageScene {
   private selected: Item | null = null;
   private things: [Thing, Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text][] = [];
   private panel: Phaser.GameObjects.Container | null = null;
+  private puzzles!: Puzzles;
 
   constructor() { super('Jail'); }
 
@@ -53,6 +56,7 @@ export class Jail extends StageScene {
   create(data: { room?: Level; misses?: number } = {}): void {
     this.level = data.room ?? readRoom();
     this.escape = newEscape(this.level); this.count = newCount(Math.random, this.level); this.entered = this.count.order.map(() => 0);
+    this.puzzles = newPuzzles(Math.random);
     this.colors = newColors(Math.random); this.lamps = newLamps(Math.random); this.picked = []; this.guard = 'asleep';
     this.misses = data.misses ?? 0; this.busy = false; this.bag = []; this.panel = null; this.selected = null; this.things = [];
     this.backdrop(0x8a8178);
@@ -60,6 +64,7 @@ export class Jail extends StageScene {
     if (this.has('key')) this.watch();
     hudTitle(this, t('jail.title', { n: this.level, of: ROOM_COUNT }));
     this.hint = outlined(text(this, W / 2, 220, '', 56)).setDepth(20);
+    if (this.has('puzzle')) this.say('jail.board');
   }
 
   private has(thing: Thing): boolean { return ROOMS[this.level].things.includes(thing); }
@@ -75,7 +80,13 @@ export class Jail extends StageScene {
     // the bed
     g.fillStyle(0x7a4a2a).fillRect(130, 1000, 640, 90).fillRect(130, 900, 40, 300).fillRect(730, 990, 40, 210);
     g.fillStyle(0x9ab8d8).fillRoundedRect(170, 950, 560, 60, 20);
-    this.thing('pillow', this.add.rectangle(280, 935, 190, 80, 0xffffff).setStrokeStyle(8, INK));
+    const pillow = this.add.rectangle(280, 935, 190, 80, 0xffffff).setStrokeStyle(8, INK);
+    if (this.has('pillow')) this.thing('pillow', pillow);
+    const puzzle = ROOMS[this.level].puzzle;
+    if (puzzle) {
+      this.thing('puzzle', this.add.rectangle(900, 620, 360, 320, 0xf3dfb8).setStrokeStyle(14, INK));
+      text(this, 900, 620, PUZZLE_ICON[puzzle], 180);
+    }
     if (this.has('brick')) this.thing('brick', this.add.rectangle(960, 940, 190, 90, 0xb5674a).setStrokeStyle(8, INK).setAngle(4));
     if (this.has('chest')) {
       this.thing('chest', this.add.rectangle(1180, 1250, 300, 190, 0xa0693a).setStrokeStyle(10, INK));
@@ -160,7 +171,7 @@ export class Jail extends StageScene {
     const other = this.bag.find((b) => b.item !== item && b.slot.getBounds().contains(x, y));
     if (other) { this.join(item, other.item); return; }
     // the key hangs in front of the door, so it is looked for first
-    const hit = (['key', 'brick', 'vent', 'cupboard', 'chest', 'pillow', 'door'] as const)
+    const hit = (['key', 'puzzle', 'brick', 'vent', 'cupboard', 'chest', 'pillow', 'door'] as const)
       .flatMap((name) => this.things.filter(([n]) => n === name))
       .find(([, o]) => o.active && o.getBounds().contains(x, y));
     if (hit) this.tap(hit[0], hit[1], item);
@@ -176,8 +187,8 @@ export class Jail extends StageScene {
 
   /** The guard sleeps, stirs and wakes, over and over: fishing for his key only works while he is not looking. */
   private watch(): void {
-    // the guard of the second room sleeps twice as long
-    const ms = guardMs(this.guard, Math.random) * (this.level === 2 && this.guard === 'asleep' ? 2 : 1);
+    // the guard of the third room sleeps twice as long
+    const ms = guardMs(this.guard, Math.random) * (this.level === 3 && this.guard === 'asleep' ? 2 : 1);
     this.time.delayedCall(ms, () => {
       if (this.escape.done.door) return;
       this.guard = nextGuard(this.guard);
@@ -206,6 +217,9 @@ export class Jail extends StageScene {
       this.tweens.add({ targets: o, x: o.x - 90, y: o.y + 170, angle: 25, duration: 300 });
       if (r === 'note') this.showNote();
       else this.say('jail.gotKey');
+    } else if (r === 'puzzle') {
+      sfx.click();
+      this.openPuzzle();
     } else if (r === 'code') {
       sfx.click();
       this.openLock();
@@ -240,7 +254,7 @@ export class Jail extends StageScene {
     if (this.leaving) return;
     if (this.level === ROOM_COUNT) {
       saveRoom(1);
-      this.win(starsFor(this.misses, [2, 6]), { pay: true, message: 'jail.free' });
+      this.win(starsFor(this.misses, [4, 10]), { pay: true, message: 'jail.free' });
       return;
     }
     const room = (this.level + 1) as Level;
@@ -249,6 +263,16 @@ export class Jail extends StageScene {
     const banner = outlined(text(this, W / 2, H * 0.35, t('jail.next'), 120), '#ffffff', 16).setDepth(40).setScale(0);
     this.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.out' });
     this.time.delayedCall(1400, () => this.fadeToScene('Jail', { room, misses: this.misses }));
+  }
+
+  private openPuzzle(): void {
+    const kind = ROOMS[this.level].puzzle!;
+    const panel = this.open(PUZZLE_HEIGHT[kind]);
+    drawPuzzle(kind, {
+      scene: this, panel, state: this.puzzles,
+      miss: () => this.miss(),
+      solved: () => { if (solvePuzzle(this.escape)) this.solved('jail.gotKey'); },
+    });
   }
 
   /** A panel over the cell, with its own ✕. */

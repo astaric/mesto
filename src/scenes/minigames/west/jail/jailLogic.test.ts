@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CHALK, COUNTED, LAMPS, chestCode, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use,
+  CHALK, COUNTED, LAMPS, ROOMS, ROOM_COUNT, chestCode, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, solvePuzzle, type Level,
 } from './jailLogic';
 import { parseRoom } from './jailSave';
 import { CODE_LENGTH, WIRE_COLORS, colorCode, wireEnds } from '../westLogic';
@@ -15,11 +15,11 @@ describe('jail', () => {
     expect(use(e, 'door', 'key')).toBe('out');
   });
 
-  it('the second room: count two things, tie the magnet to the string and fish the key', () => {
-    const e = newEscape(2);
+  it('the third room: count two things, tie the magnet to the string and fish the key', () => {
+    const e = newEscape(3);
     expect(use(e, 'pillow')).toBe('string');
     expect(use(e, 'chest')).toBe('code');
-    const count = newCount(() => 0.999, 2);
+    const count = newCount(() => 0.999, 3);
     expect(chestCode(count)).toEqual([4, 4]);
     expect(openChest(e, count, chestCode(count))).toBe(true);
     expect(combine(e, 'string', 'magnet')).toBe(true);
@@ -27,8 +27,8 @@ describe('jail', () => {
     expect(use(e, 'door', 'key')).toBe('out');
   });
 
-  it('the third room is left only by going through every puzzle', () => {
-    const e = newEscape(3);
+  it('the last room is left only by going through every puzzle', () => {
+    const e = newEscape(7);
     for (const thing of ['brick', 'vent', 'key', 'door'] as const) expect(use(e, thing)).toBe('no');
     expect(use(e, 'pillow')).toBe('spoon');
     expect(use(e, 'brick')).toBe('no'); // the spoon has to be used on it
@@ -54,6 +54,19 @@ describe('jail', () => {
     expect(use(e, 'door')).toBe('no');
     expect(use(e, 'door', 'key')).toBe('out');
     expect(held(e)).toEqual([]);
+  });
+
+  it('a puzzle room is left with the key its puzzle pays', () => {
+    const rooms = Object.entries(ROOMS).filter(([, r]) => r.puzzle);
+    expect(rooms.map(([, r]) => r.puzzle)).toEqual(['pattern', 'picture', 'pipes', 'scales']);
+    for (const [level] of rooms) {
+      const e = newEscape(Number(level) as Level);
+      expect(use(e, 'door', 'key')).toBe('no');
+      expect(use(e, 'puzzle')).toBe('puzzle');
+      expect(solvePuzzle(e)).toBe(true);
+      expect(solvePuzzle(e)).toBe(false);
+      expect(use(e, 'door', 'key')).toBe('out');
+    }
   });
 
   it('the chest code is three different things counted, each digit 2 to 6', () => {
@@ -82,7 +95,7 @@ describe('jail', () => {
 
 describe('jail save', () => {
   it('starts at the first room unless a real room was saved', () => {
-    for (const raw of [null, 0, 4, 1.5, '2']) expect(parseRoom(raw)).toBe(1);
+    for (const raw of [null, 0, ROOM_COUNT + 1, 1.5, '2']) expect(parseRoom(raw)).toBe(1);
     expect(parseRoom(3)).toBe(3);
   });
 });

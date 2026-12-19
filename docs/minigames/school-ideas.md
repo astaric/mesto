@@ -21,7 +21,7 @@ Plus vocabulary pages: school supplies (p. 8, "name what you see") and people yo
 informally (p. 15, vikaš/tikaš, a real Slovene grammar point).
 
 Paper mechanics (colour a circle, underline, stick a sticker, draw) become taps, drags and tapping-along. A
-phonological exercise should also **speak or show the syllables**, since the kid cannot read yet (see "Open questions").
+phonological exercise shows the syllables as upper case text, which the kids can read (see "Decisions").
 
 ## Shared groundwork (do once, first)
 
@@ -36,7 +36,7 @@ phonological exercise should also **speak or show the syllables**, since the kid
 - **Pictures as a component.** Every idea shows cards. One shared `WordCard` (emoji on a rounded card, optional
   label, tappable, can shake/bounce/flip) saves a lot of repeated code; extract it with the first idea built.
 - **Audio.** `sfx.ts` is synth only. Speech via `speechSynthesis` with `lang: 'sl-SI'` is possible but iPad voice
-  availability is uncertain, so every idea must be playable by eye (syllables shown as chunks) when speech is silent.
+  availability is uncertain; since the kids read capitals, every idea is built to play by eye and speech is a bonus.
 
 ## The ideas
 
@@ -152,13 +152,18 @@ Smaller ideas that reuse the groundwork above; only worth a session after the ma
 - [ ] Show the syllables after an answer (`JA - BOL - KO`) so the exercise teaches even when audio is off.
 - [ ] Update `docs/minigames/school.md` ("Exercises so far") in the same commit.
 
+## Decisions
+
+- **Reading level:** the kids read UPPER CASE letters. Words, syllables and instructions are shown in upper case
+  (`JA - BOL - KO`, `SO`), so a text-only exercise works with no speech at all; speech stays an optional extra.
+  Render lesson words with `toUpperCase()` (careful: `č š ž` upper-case fine, no special cases in Slovene).
+- **Pictures:** emoji wherever one is unambiguous, otherwise an SVG in `src/art` (`school-<word>.svg`, English file
+  names). A word with neither is left out of the pool. Idea 7 (school supplies) therefore needs a small SVG set:
+  eraser, glue stick, sharpener, palette, crayons, ruler, pencil case; scissors, pencil, backpack, notebook, brush have emoji.
+
 ## Open questions (ask before building)
 
-1. **Reading level.** Do these kids read yet? The book is oral on purpose; target syllables shown as text (`SO`) are fine
-   for letter-aware kids, but a spoken-only mode would need working speech synthesis.
-2. **Long vs short rule** (idea 2): the book's definition is not on the pages we have. Ask the teacher, or use the
+1. **Long vs short rule** (idea 2): the book's definition is not on the pages we have. Ask the teacher, or use the
    1-vs-3+ rule above.
-3. **Art.** Real photos of everyday objects (as in the book) are not an option; is emoji enough, or should the school
-   get its own SVG set (school supplies, clothes, tools)? That decides how far ideas 7 and the wider pools can go.
-4. **Order of courses.** Suggested course split inside Grade 1 Slovene: *Letters* (existing First letter), *Syllables*
+2. **Order of courses.** Suggested course split inside Grade 1 Slovene: *Letters* (existing First letter), *Syllables*
    (1, 2, 3, 4, 5, odd one out), *Words* (7, 8). Confirm before the first course file is made.

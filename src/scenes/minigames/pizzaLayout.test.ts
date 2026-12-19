@@ -23,6 +23,8 @@ describe('pizzeria layout', () => {
   it('keeps every tin and the bin clear of where the pizza is picked up', () => {
     for (const t of TINS) expect(onPizza(t.x, t.y), t.k).toBe(false);
     expect(onBoard(BIN.x, BIN.y)).toBe(false);
+    const bin = { x: BIN.x, y: BIN.y, w: BIN.r * 2, h: BIN.r * 2 };
+    for (const t of TINS) expect(overlap(t, bin), t.k).toBe(false);
   });
 
   it('knows what is under the finger', () => {

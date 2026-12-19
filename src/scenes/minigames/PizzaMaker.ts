@@ -149,7 +149,7 @@ export class PizzaMaker extends StageScene {
       if (this.busy || !this.order.length) return;
       sfx.whoosh();
       this.tweens.add({ targets: bin, scale: 0.85, duration: 80, yoyo: true });
-      this.fine(BIN_FEE, BIN.x + 90, BIN.y - 150);
+      this.fine(BIN_FEE, BIN.x - 90, BIN.y - 150);
       this.resetPizza();
     });
 
@@ -287,7 +287,7 @@ export class PizzaMaker extends StageScene {
   }
 
   private trash(): void {
-    this.fine(BIN_FEE, BIN.x + 90, BIN.y - 150);
+    this.fine(BIN_FEE, BIN.x - 90, BIN.y - 150);
     this.busy = true;
     this.refresh();
     sfx.whoosh();

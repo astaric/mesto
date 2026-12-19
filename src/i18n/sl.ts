@@ -492,7 +492,7 @@ export const sl: Record<Key, string> = {
   'bank.watch': 'Opazuj barve',
   'bank.repeat': 'Zdaj jih tapni ti!',
   'jail.title': 'Pobegni iz zapora',
-  'jail.spoon': 'Pod blazino je žlica!',
+  'jail.spoon': 'Žlica! Predmete povleci tja, kjer jih rabiš.',
   'jail.brick': 'Ta opeka se maje. Potrebuješ nekaj tankega.',
   'jail.nothing': 'Tu ni nič več',
   'jail.farKey': 'Ključ je predaleč',
@@ -507,4 +507,7 @@ export const sl: Record<Key, string> = {
   'jail.lamps': 'Prižgi vse luči',
   'jail.string': 'Dolga vrvica!',
   'jail.awake': 'Stražar gleda!',
+  'jail.pick': 'Najprej tapni predmet spodaj, nato stvar',
+  'jail.notHere': 'To tu ne deluje',
+  'jail.rod': 'Magnet na vrvici!',
 };

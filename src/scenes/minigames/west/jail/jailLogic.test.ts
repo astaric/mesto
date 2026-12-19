@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CHALK, COUNTED, LAMPS, chestCode, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use,
+  CHALK, COUNTED, LAMPS, chestCode, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use,
 } from './jailLogic';
 import { CODE_LENGTH, WIRE_COLORS, colorCode, wireEnds } from '../westLogic';
 
@@ -9,20 +9,29 @@ describe('jail', () => {
     const e = newEscape();
     for (const thing of ['brick', 'vent', 'key', 'door'] as const) expect(use(e, thing)).toBe('no');
     expect(use(e, 'pillow')).toBe('spoon');
-    expect(use(e, 'brick')).toBe('note');
+    expect(use(e, 'brick')).toBe('no'); // the spoon has to be used on it
+    expect(use(e, 'brick', 'spoon')).toBe('note');
+    expect(held(e)).toEqual(['note']);
     expect(use(e, 'chest')).toBe('code');
     const count = newCount(() => 0.5);
     expect(openChest(e, count, [0, 0, 0])).toBe(false);
     expect(openChest(e, count, chestCode(count))).toBe(true);
-    expect(use(e, 'vent')).toBe('lamps');
+    expect(use(e, 'vent')).toBe('no');
+    expect(use(e, 'vent', 'screwdriver')).toBe('lamps');
+    expect(use(e, 'vent')).toBe('lamps'); // once unscrewed it just opens
     expect(lightsOn(e, [true, false, true, true, true])).toBe(false);
     expect(lightsOn(e, Array(LAMPS).fill(true))).toBe(true);
     expect(use(e, 'key')).toBe('no'); // a string alone does not fetch it
     expect(use(e, 'cupboard')).toBe('colors');
     expect(openCupboard(e, [1, 0, 3, 2], [0, 1, 2, 3])).toBe(false);
     expect(openCupboard(e, [1, 0, 3, 2], [1, 0, 3, 2])).toBe(true);
-    expect(use(e, 'key')).toBe('key');
-    expect(use(e, 'door')).toBe('out');
+    expect(use(e, 'key', 'magnet')).toBe('no');
+    expect(combine(e, 'magnet', 'string')).toBe(true);
+    expect(held(e)).toEqual(['rod']);
+    expect(use(e, 'key', 'rod')).toBe('key');
+    expect(use(e, 'door')).toBe('no');
+    expect(use(e, 'door', 'key')).toBe('out');
+    expect(held(e)).toEqual([]);
   });
 
   it('the chest code is three different things counted, each digit 2 to 6', () => {

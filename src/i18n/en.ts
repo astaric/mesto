@@ -500,7 +500,7 @@ export const en = {
   'bank.watch': 'Watch the colours',
   'bank.repeat': 'Now you tap them!',
   'jail.title': 'Escape from jail',
-  'jail.spoon': 'A spoon under the pillow!',
+  'jail.spoon': 'A spoon! Drag things to where you need them.',
   'jail.brick': 'This brick is loose. You need something thin.',
   'jail.nothing': 'Nothing here now',
   'jail.farKey': 'The key is too far away',
@@ -515,6 +515,9 @@ export const en = {
   'jail.lamps': 'Light all the lamps',
   'jail.string': 'A long string!',
   'jail.awake': 'The guard is looking!',
+  'jail.pick': 'First tap a thing below, then what to use it on',
+  'jail.notHere': 'That does not work here',
+  'jail.rod': 'A magnet on a string!',
 } as const;
 
 export type Key = keyof typeof en;

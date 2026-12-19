@@ -8,7 +8,7 @@ import { text, tapButton } from '../../../../core/touch';
 import { circleButton, hudTitle, outlined } from '../../../../core/ui';
 import { t, type Key } from '../../../../i18n';
 import {
-  COUNTED, LAMPS, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, type Count, type Escape, type Thing,
+  COUNTED, LAMPS, NEEDS, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, type Count, type Escape, type Item, type Thing,
 } from './jailLogic';
 import { WIRE_COLORS, guardMs, nextGuard, type Guard } from '../westLogic';
 
@@ -20,6 +20,7 @@ const PLACES: [number, number][][] = [
   [[110, 330], [640, 290], [1310, 310], [980, 420], [1880, 300], [330, 420]],
   [[240, 260], [1660, 300], [820, 340], [1980, 880], [500, 720], [1170, 760]],
 ];
+const EMOJI: Record<Item, string> = { spoon: '🥄', note: '📜', screwdriver: '🪛', string: '🧵', magnet: '🧲', rod: '🎣', key: '🗝️' };
 /** Where the four chalk marks are, the one with one stroke first. */
 const CHALK_AT: [number, number][] = [[860, 700], [200, 800], [1300, 620], [640, 1100]];
 
@@ -38,7 +39,9 @@ export class Jail extends StageScene {
   private misses = 0;
   private busy = false;
   private hint!: Phaser.GameObjects.Text;
-  private bag: Phaser.GameObjects.Text[] = [];
+  private bag: { item: Item; slot: Phaser.GameObjects.Container }[] = [];
+  private selected: Item | null = null;
+  private things: [Thing, Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text][] = [];
   private panel: Phaser.GameObjects.Container | null = null;
 
   constructor() { super('Jail'); }
@@ -46,7 +49,7 @@ export class Jail extends StageScene {
   create(): void {
     this.escape = newEscape(); this.count = newCount(Math.random); this.entered = [0, 0, 0];
     this.colors = newColors(Math.random); this.lamps = newLamps(Math.random); this.picked = []; this.guard = 'asleep';
-    this.misses = 0; this.busy = false; this.bag = []; this.panel = null;
+    this.misses = 0; this.busy = false; this.bag = []; this.panel = null; this.selected = null; this.things = [];
     this.backdrop(0x8a8178);
     this.drawCell();
     this.watch();
@@ -90,7 +93,13 @@ export class Jail extends StageScene {
   }
 
   private thing(name: Thing, o: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text): void {
-    o.setInteractive().on('pointerdown', () => this.tap(name, o));
+    this.things.push([name, o]);
+    o.setInteractive().on('pointerdown', () => {
+      const item = this.selected;
+      this.selected = null;
+      this.tap(name, o, item);
+      this.drawBag();
+    });
   }
 
   private say(key: Key): void {
@@ -99,11 +108,51 @@ export class Jail extends StageScene {
     this.tweens.add({ targets: this.hint, alpha: 0, delay: 3000, duration: 500 });
   }
 
-  /** Put a found thing in the bag along the bottom. */
-  private keep(emoji: string): void {
-    const item = text(this, 140 + this.bag.length * 160, H - 90, emoji, 110).setDepth(10);
-    this.bag.push(item);
-    this.tweens.add({ targets: item, scale: 1.4, duration: 180, yoyo: true });
+  /** The bag along the bottom: tap a thing and then where to use it, or drag it there. */
+  private drawBag(): void {
+    this.bag.forEach(({ slot }) => slot.destroy());
+    this.bag = held(this.escape).map((item, i) => {
+      const back = this.add.circle(0, 0, 80, item === this.selected ? 0xffd23f : 0xf3dfb8).setStrokeStyle(8, INK);
+      const slot = this.add.container(120 + i * 180, H - 100, [back, text(this, 0, 0, EMOJI[item], 100)]).setDepth(10).setSize(170, 170);
+      slot.setInteractive({ draggable: true });
+      slot.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => slot.setPosition(x, y));
+      slot.on('dragend', (p: Phaser.Input.Pointer) => {
+        if (p.getDistance() < 40) this.pick(item);
+        else this.drop(item, p.worldX, p.worldY);
+        this.drawBag();
+      });
+      return { item, slot };
+    });
+  }
+
+  /** A tap on a thing in the bag: the note is read, two things are put together, or it gets ready to be used. */
+  private pick(item: Item): void {
+    if (this.busy || this.panel) return;
+    sfx.click();
+    if (item === 'note') { this.selected = null; this.showNote(); return; }
+    if (this.selected && this.join(this.selected, item)) return;
+    this.selected = this.selected === item ? null : item;
+  }
+
+  /** A thing dragged out of the bag and let go. */
+  private drop(item: Item, x: number, y: number): void {
+    if (this.busy || this.panel) return;
+    this.selected = null;
+    const other = this.bag.find((b) => b.item !== item && b.slot.getBounds().contains(x, y));
+    if (other) { this.join(item, other.item); return; }
+    // the key hangs in front of the door, so it is looked for first
+    const hit = (['key', 'brick', 'vent', 'cupboard', 'chest', 'pillow', 'door'] as const)
+      .map((name) => this.things.find(([n]) => n === name)!)
+      .find(([, o]) => o.active && o.getBounds().contains(x, y));
+    if (hit) this.tap(hit[0], hit[1], item);
+  }
+
+  private join(a: Item, b: Item): boolean {
+    if (!combine(this.escape, a, b)) return false;
+    this.selected = null;
+    sfx.ding();
+    this.say('jail.rod');
+    return true;
   }
 
   /** The guard sleeps, stirs and wakes, over and over: fishing for his key only works while he is not looking. */
@@ -123,19 +172,17 @@ export class Jail extends StageScene {
     this.cameras.main.shake(200, 0.008);
   }
 
-  private tap(name: Thing, o: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text): void {
+  private tap(name: Thing, o: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text, item: Item | null): void {
     if (this.busy || this.panel) return;
-    if (name === 'key' && this.guard === 'awake') { this.miss(); this.say('jail.awake'); return; }
-    const r = use(this.escape, name);
+    if (name === 'key' && item === 'rod' && this.guard === 'awake') { this.miss(); this.say('jail.awake'); return; }
+    const r = use(this.escape, name, item);
     if (r === 'spoon') {
       sfx.pop();
       this.tweens.add({ targets: o, x: 420, angle: -12, duration: 250 });
-      this.keep('🥄');
       this.say('jail.spoon');
     } else if (r === 'note') {
       sfx.crack();
       this.tweens.add({ targets: o, x: o.x - 90, y: o.y + 170, angle: 25, duration: 300 });
-      this.keep('📜');
       this.showNote();
     } else if (r === 'code') {
       sfx.click();
@@ -149,7 +196,6 @@ export class Jail extends StageScene {
     } else if (r === 'key') {
       sfx.coin();
       o.destroy();
-      this.keep('🗝️');
       this.say('jail.gotKey');
     } else if (r === 'out') {
       this.busy = true;
@@ -159,8 +205,12 @@ export class Jail extends StageScene {
     } else {
       sfx.boing();
       const why: Partial<Record<Thing, Key>> = { brick: 'jail.brick', key: 'jail.farKey', door: 'jail.locked', vent: 'jail.screws' };
-      this.say(why[name] ?? 'jail.nothing');
+      const need = NEEDS[name];
+      if (item) this.say('jail.notHere');
+      else if (need && held(this.escape).includes(need)) this.say('jail.pick');
+      else this.say(why[name] ?? 'jail.nothing');
     }
+    this.drawBag();
   }
 
   /** A panel over the cell, with its own ✕. */
@@ -204,14 +254,14 @@ export class Jail extends StageScene {
     });
     panel.add(tapButton(this, 0, 240, t('jail.open'), () => {
       if (!openChest(this.escape, this.count, this.entered)) { this.miss(); return; }
-      this.solved('🪛', 'jail.screwdriver');
+      this.solved('jail.screwdriver');
     }));
   }
 
-  private solved(emoji: string, hint: Key): void {
+  private solved(hint: Key): void {
     this.close();
     sfx.ding();
-    this.keep(emoji);
+    this.drawBag();
     this.say(hint);
   }
 
@@ -229,7 +279,7 @@ export class Jail extends StageScene {
         this.lamps = toggle(this.lamps, i);
         this.lamps.forEach((on, k) => bulbs[k].setFillStyle(on ? 0xffe27a : 0x555555));
         sfx.click();
-        if (lightsOn(this.escape, this.lamps)) this.time.delayedCall(500, () => this.solved('🧵', 'jail.string'));
+        if (lightsOn(this.escape, this.lamps)) this.time.delayedCall(500, () => this.solved('jail.string'));
       });
       panel.add(sw);
     });
@@ -252,7 +302,7 @@ export class Jail extends StageScene {
         if (this.picked.length < WIRE_COLORS.length) return;
         this.time.delayedCall(400, () => {
           if (this.panel !== panel) return;
-          if (openCupboard(this.escape, this.colors, this.picked)) { this.solved('🧲', 'jail.magnet'); return; }
+          if (openCupboard(this.escape, this.colors, this.picked)) { this.solved('jail.magnet'); return; }
           this.miss();
           this.picked = [];
           slots.forEach((o) => o.setFillStyle(0xffffff));

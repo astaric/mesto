@@ -18,5 +18,6 @@ The Wild West (`west/`, rules and tests in `westLogic.ts`); every game pays by s
   before waking). Every wrong tap is a miss.
 - **Jail** (`jail/`, `jailLogic.ts`): a hard escape room, a chain of puzzles. Spoon under the pillow, loose brick, a note naming three
   of the four counted things (the chest's code) → screwdriver → vent with a lights-all-on puzzle → string; cupboard whose colour lock is
-  the order of the chalk marks (by number of strokes) → magnet; magnet and string fetch the guard's key, only while he is not looking.
+  the order of the chalk marks (by number of strokes) → magnet; magnet tied to the string (drag one onto the other, or tap both) fetches the guard's key, only while he is not looking. Found things
+  sit in a bag at the bottom (`held()`) and are used by dragging them onto a thing, or tapping them and then the thing (`NEEDS`).
   Wrong codes and fishing while he is awake cost stars.

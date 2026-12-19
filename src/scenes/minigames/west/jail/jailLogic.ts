@@ -1,23 +1,46 @@
 // The escape from the jail: what a tap on each thing in the cell does, and the puzzles on the way. No Phaser in here.
 
 export type Thing = 'pillow' | 'brick' | 'chest' | 'vent' | 'cupboard' | 'key' | 'door';
-export interface Escape { spoon: boolean; note: boolean; screwdriver: boolean; vent: boolean; string: boolean; magnet: boolean; key: boolean; out: boolean }
-export const newEscape = (): Escape => ({ spoon: false, note: false, screwdriver: false, vent: false, string: false, magnet: false, key: false, out: false });
+export interface Escape { spoon: boolean; note: boolean; screwdriver: boolean; vent: boolean; string: boolean; magnet: boolean; rod: boolean; key: boolean; out: boolean }
+export const newEscape = (): Escape => ({ spoon: false, note: false, screwdriver: false, vent: false, string: false, magnet: false, rod: false, key: false, out: false });
 
-/** `code`, `lamps`, `colors`: that puzzle opens. `no`: something is missing still (or it is done already). */
-export type Result = 'spoon' | 'note' | 'code' | 'lamps' | 'colors' | 'key' | 'out' | 'no';
+/** What can be in the bag. `rod` is the magnet tied to the string. */
+export type Item = 'spoon' | 'note' | 'screwdriver' | 'string' | 'magnet' | 'rod' | 'key';
 
-/** Tap `thing`; the state changes when something is gained without a puzzle. */
-export function use(e: Escape, thing: Thing): Result {
+/** The things in the bag now: what was found and not used up. */
+export function held(e: Escape): Item[] {
+  const has: [Item, boolean][] = [
+    ['spoon', e.spoon && !e.note], ['note', e.note && !e.screwdriver], ['screwdriver', e.screwdriver && !e.vent],
+    ['string', e.string && !e.rod], ['magnet', e.magnet && !e.rod], ['rod', e.rod && !e.key], ['key', e.key && !e.out],
+  ];
+  return has.filter(([, inBag]) => inBag).map(([item]) => item);
+}
+
+/** The item a thing has to be used with (the vent only until its screws are out). */
+export const NEEDS: Partial<Record<Thing, Item>> = { brick: 'spoon', vent: 'screwdriver', key: 'rod', door: 'key' };
+
+/** `code`, `lamps`, `colors`: that puzzle opens. `no`: nothing happens. */
+export type Result = 'note' | 'spoon' | 'code' | 'lamps' | 'colors' | 'key' | 'out' | 'no';
+
+/** Tap `thing`, or use `item` from the bag on it; the state changes when something is gained without a puzzle. */
+export function use(e: Escape, thing: Thing, item: Item | null = null): Result {
+  const has = item !== null && item === NEEDS[thing] && held(e).includes(item);
   if (thing === 'pillow' && !e.spoon) { e.spoon = true; return 'spoon'; }
-  if (thing === 'brick' && e.spoon && !e.note) { e.note = true; return 'note'; }
+  if (thing === 'brick' && has) { e.note = true; return 'note'; }
   if (thing === 'chest' && !e.screwdriver) return 'code';
-  if (thing === 'vent' && e.screwdriver && !e.string) { e.vent = true; return 'lamps'; }
+  if (thing === 'vent' && !e.string && (e.vent || has)) { e.vent = true; return 'lamps'; }
   if (thing === 'cupboard' && !e.magnet) return 'colors';
-  // the key is fished for: a magnet on a string
-  if (thing === 'key' && e.magnet && e.string && !e.key) { e.key = true; return 'key'; }
-  if (thing === 'door' && e.key) { e.out = true; return 'out'; }
+  if (thing === 'key' && has) { e.key = true; return 'key'; }
+  if (thing === 'door' && has) { e.out = true; return 'out'; }
   return 'no';
+}
+
+/** Put two things from the bag together: the magnet on the string makes a rod to fish with. */
+export function combine(e: Escape, a: Item, b: Item): boolean {
+  const bag = held(e);
+  if (!bag.includes(a) || !bag.includes(b) || [a, b].sort().join() !== 'magnet,string') return false;
+  e.rod = true;
+  return true;
 }
 
 const shuffle = (n: number, rand: () => number): number[] => {

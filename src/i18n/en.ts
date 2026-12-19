@@ -495,6 +495,21 @@ export const en = {
   'pan.shake': 'Shake left and right!',
   'pan.pick': 'Pick up the gold!',
   'claw.title': 'Tap to drop the claw',
+  'stage.jail': 'Jail',
+  'bank.wires': 'Alarm off: join the same colours',
+  'bank.watch': 'Watch the colours',
+  'bank.repeat': 'Now you tap them!',
+  'jail.title': 'Escape from jail',
+  'jail.spoon': 'A spoon under the pillow!',
+  'jail.brick': 'This brick is loose. You need something thin.',
+  'jail.nothing': 'Nothing here now',
+  'jail.farKey': 'The key is too far away',
+  'jail.locked': 'The door is locked',
+  'jail.note': 'Count them, then open the chest',
+  'jail.open': 'Open',
+  'jail.magnet': 'A magnet on a string!',
+  'jail.gotKey': 'You have the key!',
+  'jail.free': 'You are free!',
 } as const;
 
 export type Key = keyof typeof en;

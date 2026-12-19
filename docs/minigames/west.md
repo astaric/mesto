@@ -13,5 +13,8 @@ The Wild West (`west/`, rules and tests in `westLogic.ts`); every game pays by s
   `GoldPan`: tap to scoop, shake sideways until the sand is gone, pick the nuggets. `GoldClaw`: tap to drop the swinging claw.
 - **Oil field** (`OilField.ts`): tap a spot to drill; `WELLS` hidden. A dry hole turns red/orange/blue by how near oil is; dry holes cost stars.
 - **Bandits** (`Bandits.ts`): tap the bandits in the saloon's windows before they shoot; leave the lady alone. Both mistakes are misses.
-- **Bank job** (`BankRobbery.ts`): tap the safe while the needle is on green (`LOCKS` times), then take `BAGS` money bags. The guard
-  stirs before waking; a bag tapped while he is awake is a miss.
+- **Bank job** (`BankRobbery.ts`): four puzzles in a row: join the alarm wires by colour, repeat `CODE_LENGTH` flashing colours at the
+  vault door, tap the safe while the needle is on green (`LOCKS` times), then take `BAGS` money bags while the guard sleeps (he stirs
+  before waking). Every wrong tap is a miss.
+- **Jail** (`jail/`, `jailLogic.ts`): an escape room. Spoon under the pillow, loose brick, note; count the mice, candles and spiders
+  for the chest's code; the magnet in it fetches the guard's key; open the door. Only wrong codes cost stars.

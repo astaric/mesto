@@ -1,12 +1,12 @@
 import { W } from '../../../core/layout';
 import { DOOR_Y, EraCamp } from '../time/EraCamp';
 
-/** The Wild West town beyond the time portal: the gold mine, the oil field, the bandits' saloon and the bank. */
+/** The Wild West town beyond the time portal: the gold mine, the oil field, the bandits' saloon, the bank and the jail. */
 export class WestTown extends EraCamp {
   protected readonly era = 'west';
-  protected readonly doorX = { gold: 270, oil: 770, bandits: 1278, bank: 1778 };
+  protected readonly doorX = { gold: 210, oil: 615, bandits: 1024, bank: 1433, jail: 1838 };
   protected readonly sky = 0xf0c987;
-  protected readonly houseScale = 0.48;
+  protected readonly houseScale = 0.4;
 
   constructor() { super('WestTown'); }
 

@@ -105,6 +105,7 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'oil', scene: 'OilField', icon: 'oil-derrick', label: 'stage.oil' },
       { id: 'bandits', scene: 'Bandits', icon: 'west-bandit', label: 'stage.bandits' },
       { id: 'bank', scene: 'BankRobbery', icon: 'money-bag', label: 'stage.bank' },
+      { id: 'jail', scene: 'Jail', icon: 'west-jail-icon', label: 'stage.jail' },
     ],
   },
   farm: {

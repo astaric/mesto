@@ -4,7 +4,7 @@
 // a bit of roof, and things further down the screen (bigger y) draw in front. Every object's depth is its ground y.
 
 export const WORLD_W = 7100;
-export const WORLD_H = 2300;
+export const WORLD_H = 3150;
 export const NORTH = 2400; // the world also reaches this far above y = 0: the forest
 export const TOWN_E = 3400; // east of this the street turns into a dirt country road
 export const FARM_X = 4450; // where the country road reaches the farm yard
@@ -15,9 +15,11 @@ export const BODY_H = WALL_H + ROOF_D; // how far up the screen a building's sil
 export const TOP_BASE = 760; // ground y of the top row's front wall (the player can't walk north of this)
 export const BOTTOM_BASE = 1800; // ground y of the bottom row's front wall
 export const MIN_Y = TOP_BASE + 10;
+export const SOUTH_BASE = 2840; // ground y of the south row's front wall: a second street (`STREET2_E` long) runs between it and the bottom row
+export const STREET2_E = 2860; // the second street ends here, in front of the boat pond
 export const YARD_END = BOTTOM_BASE + 100; // the farm yard reaches past the bottom row's doors
 export const YARD_WALK = { y0: 900, y1: 1250 }; // where the farm animals wander: between the two rows of buildings
-export const MAX_Y = 2150;
+export const MAX_Y = 3050;
 export const START = { x: 260, y: 1050 };
 export const ROAD_Y = 1050; // centre line of the street and the country road
 export const PATH_X = 1690; // the path north, and the forest gate at its end
@@ -46,7 +48,7 @@ export const spots: Spot[] = [
   { id: 'sheep', x: 5750, base: BOTTOM_BASE, w: 460, wall: 0xf4efe2, roof: 0x8b8fa3, gable: true },  // farm: sheep pen (shearing)
   { id: 'rabbits', x: 6550, base: BOTTOM_BASE, w: 460, wall: 0xd9f0c4, roof: 0xff9a3c, gable: true }, // farm: rabbit hutch (carrots)
   { id: 'boat', x: 3420, base: 1950, w: 0, wall: 0, roof: 0, kind: 'ship' },                  // fishing boat, moored in a pond south-east of the town
-  { id: 'school', x: 4310, base: BOTTOM_BASE, w: 440, wall: 0xffe3a0, roof: 0xc0392b, gable: true }, // school, on the country road between the pond and the farm yard
+  { id: 'school', x: 1300, base: SOUTH_BASE, w: 440, wall: 0xffe3a0, roof: 0xc0392b, gable: true }, // school, in the south row on the second street
   { id: 'food', x: 330, base: BOTTOM_BASE, w: 440, wall: 0xdfd3ff, roof: 0x7a6bd6 },       // funny food (monster) house
 ];
 

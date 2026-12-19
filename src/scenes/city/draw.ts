@@ -5,7 +5,7 @@ import { buildingStars, type Stage } from '../../core/stages';
 import { starRow } from '../../core/ui';
 import { t } from '../../i18n';
 import {
-  BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOUNTAIN, NORTH, PATH, PATH_X, ROAD_Y, ROOF_D, TOP_BASE, TOWN_E,
+  BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOUNTAIN, NORTH, PATH, PATH_X, ROAD_Y, ROOF_D, SOUTH_BASE, STREET2_E, TOP_BASE, TOWN_E,
   WALL_H, WORLD_H, WORLD_W, MAX_Y, YARD_END, YARD_WALK, spots, type Rect, type Spot,
 } from './town';
 
@@ -46,6 +46,15 @@ export class TownView {
     // paths through the gaps between the bottom buildings, and the lawn below
     g.fillStyle(0xd7dbe3).fillRect(0, BOTTOM_BASE, TOWN_E, 90);
     g.fillStyle(0x6bc788).fillRect(0, BOTTOM_BASE + 90, WORLD_W, 14);
+    // the second street, between the bottom row's doors and the backs of the south row
+    const street2Bottom = SOUTH_BASE - BODY_H;
+    g.fillStyle(0xd7dbe3).fillRect(0, BOTTOM_BASE, STREET2_E, street2Bottom - BOTTOM_BASE);
+    g.fillStyle(0x6b7280).fillRect(0, BOTTOM_BASE + 110, STREET2_E, street2Bottom - BOTTOM_BASE - 220);
+    g.fillStyle(0xb7bdc9).fillRect(0, BOTTOM_BASE + 100, STREET2_E, 10).fillRect(0, street2Bottom - 110, STREET2_E, 10);
+    g.fillStyle(0xffffff, 0.8);
+    for (let x = 60; x < STREET2_E; x += 280) g.fillRect(x, (BOTTOM_BASE + street2Bottom) / 2 - 8, 150, 16);
+    // pavement in front of the south row's doors
+    g.fillStyle(0xd7dbe3).fillRect(0, SOUTH_BASE, STREET2_E, 90);
     // pavement strip in front of the top row's gaps
     g.fillStyle(0xcfd4dd).fillRect(0, streetBottom - 4, TOWN_E, 4);
 
@@ -120,19 +129,21 @@ export class TownView {
     }
     // trees + flowers on the southern lawn
     for (let x = 140; x < WORLD_W; x += rng.between(260, 420)) {
-      const y = rng.between(BOTTOM_BASE + 260, MAX_Y + 100);
-      if (spots.some(b => b.base === BOTTOM_BASE && Math.abs(b.x - x) < 300)) continue; // keep doors visible
+      const y = rng.between((x < STREET2_E ? SOUTH_BASE : BOTTOM_BASE) + 260, MAX_Y + 100); // the second street runs over the lawn up to STREET2_E
+      if (spots.some(b => (b.base === BOTTOM_BASE || b.base === SOUTH_BASE) && Math.abs(b.x - x) < 300)) continue; // keep doors visible
       if (spots.some(b => b.kind === 'ship' && Math.abs(b.x - x) < 600)) continue; // and the way to the boat
       tree(x, y, 'tree', rng.realInRange(0.5, 0.75));
       this.walls.push({ x0: x - 28, y0: y - 30, x1: x + 28, y1: y });
     }
     for (let i = 0; i < 70; i++) {
       const x = rng.between(40, WORLD_W - 40), y = rng.between(BOTTOM_BASE + 130, WORLD_H - 40);
+      if (x < STREET2_E && y < SOUTH_BASE + 100) continue; // not on the second street
       this.scene.add.image(x, y, 'grass-tuft').setOrigin(0.5, 1).setScale(0.35).setDepth(-9000);
     }
     // street lamps on the sidewalks (not in front of the path north)
     for (let x = 900; x < TOWN_E; x += 800) if (Math.abs(x - PATH_X) > 200 && !nearStadium(x)) this.addLamp(x, TOP_BASE + 90);
     for (let x = 500; x < TOWN_E; x += 800) this.addLamp(x, BOTTOM_BASE - BODY_H - 20);
+    for (let x = 700; x < STREET2_E; x += 800) { this.addLamp(x, BOTTOM_BASE + 90); this.addLamp(x + 400, SOUTH_BASE - BODY_H - 20); }
     // fences along the country road and round the farm yard
     for (let x = TOWN_E + 405; x < FARM_X - 100; x += 175) {
       this.scene.add.image(x, ROAD_Y - 150, 'fence').setOrigin(0.5, 1).setScale(0.3).setDepth(ROAD_Y - 150);

@@ -1,6 +1,6 @@
 # School
 
-A city building (bottom row, on the country road between the boat pond and the farm yard), entered like the stadium: stage `school`
+A city building (the south row, on the second street below the bottom row; `SOUTH_BASE` in `city/town.ts`), entered like the stadium: stage `school`
 (`series: 'school'`), scene `School`, journey `school` with `hub: 'School'`.
 
 ## Structure (`src/scenes/minigames/school/`)

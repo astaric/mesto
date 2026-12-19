@@ -43,6 +43,7 @@ export const sl: Record<Key, string> = {
   'stage.boat': 'Ladja!',
   'stage.mill': 'Žaga!',
   'stage.idle': 'Žagarski imperij!',
+  'stage.airport': 'Letališče!',
 
 
   'crumbs.title': 'Ujemi drobtine!',
@@ -244,6 +245,12 @@ export const sl: Record<Key, string> = {
   'mill.worker.seller': 'Prodajalec',
 
   // Idle sawmill
+  'airport.title': 'Poleti na morski otok!',
+  'airport.sign': 'Letališče',
+  'airport.buy': 'Kupi vozovnico',
+  'airport.pet': 'Leti zraven',
+  'island.home': 'Poleti domov',
+  'island.title': 'Poišči morske zaklade!',
   'idle.title': 'Razširi žago!',
   'idle.factory.title': 'Tovarna',
   'idle.factory.forklift': 'Viličarji',
@@ -310,6 +317,10 @@ export const sl: Record<Key, string> = {
   'karate.block': 'BRANI!',
   'hockey.title': 'Spravi plošček v gol!',
   'basketball.title': 'Tapni za skok! Še enkrat za met na koš!',
+  'sport.redWins': 'Zmagal je rdeči!',
+  'sport.blueWins': 'Zmagal je modri!',
+  'sport.draw': 'Neodločeno!',
+  'basketball.jump': 'SKOK',
   'basketball.score': 'KOŠ!',
   'fighter.hero': 'Maks',
   'fighter.tiger': 'Tiger',

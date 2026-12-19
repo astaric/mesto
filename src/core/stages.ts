@@ -62,6 +62,8 @@ export const journeys: Record<JourneyId, Journey> = {
       { id: 'rabbits', scene: 'RabbitFeed', icon: 'bunny', label: 'stage.rabbits' },
       // The moored fishing boat at the south-east corner of the town:
       { id: 'boat', scene: 'FishingBoat', icon: 'boat-icon', label: 'stage.boat' },
+      // On the country road, south side: the airport (a ticket costs coins) and the sea island it flies to
+      { id: 'airport', scene: 'Airport', icon: 'airport-icon', label: 'stage.airport' },
       // Far west end of the bottom row:
       { id: 'food', scene: 'StageMap', icon: 'monster', label: 'journey.food', series: 'food' },
     ],

@@ -58,4 +58,11 @@ describe('team basketball', () => {
     for (let i = 0; i < 60 * 120 && !events.includes('score1'); i++) events.push(...step(c, 0.016, random));
     expect(events).toContain('score1');
   });
+
+  it('without the computer team 1 never jumps by itself, only on its own tap', () => {
+    const c = newCourt();
+    for (let i = 0; i < 600; i++) step(c, 0.016, () => 0.5, false);
+    expect(c.players.filter(p => p.team === 1).every(p => !p.air)).toBe(true);
+    expect(tap(c, 1, () => 0.5)).toEqual(['jump', 'jump']);
+  });
 });

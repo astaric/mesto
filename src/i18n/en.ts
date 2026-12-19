@@ -47,6 +47,7 @@ export const en = {
   'stage.boat': 'Boat!',
   'stage.mill': 'Sawmill!',
   'stage.idle': 'Sawmill empire!',
+  'stage.airport': 'Airport!',
 
 
   // Minigames
@@ -252,6 +253,12 @@ export const en = {
   'mill.worker.seller': 'Seller',
 
   // Idle sawmill
+  'airport.title': 'Fly to the sea island!',
+  'airport.sign': 'Airport',
+  'airport.buy': 'Buy a ticket',
+  'airport.pet': 'Flies along',
+  'island.home': 'Fly home',
+  'island.title': 'Find the sea treasures!',
   'idle.title': 'Grow your sawmill!',
   'idle.factory.title': 'Factory',
   'idle.factory.forklift': 'Forklifts',
@@ -318,6 +325,10 @@ export const en = {
   'karate.block': 'BLOCK!',
   'hockey.title': 'Push the puck into the goal!',
   'basketball.title': 'Tap to jump! Tap again to shoot!',
+  'sport.redWins': 'Red wins!',
+  'sport.blueWins': 'Blue wins!',
+  'sport.draw': 'A draw!',
+  'basketball.jump': 'JUMP',
   'basketball.score': 'BASKET!',
   'fighter.hero': 'Max',
   'fighter.tiger': 'Tiger',

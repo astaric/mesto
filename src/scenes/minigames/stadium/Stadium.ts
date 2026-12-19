@@ -6,6 +6,7 @@ import { text } from '../../../core/touch';
 import { INK } from '../../../core/theme';
 import { circleButton, guardedTap, starRow } from '../../../core/ui';
 import { t } from '../../../i18n';
+import { modeButton } from './sport';
 
 const CARD_W = 560;
 const CARD_H = 540;
@@ -18,6 +19,8 @@ export class Stadium extends GameScene {
   create(): void {
     this.fadeInScene(0xbfe6b8);
     text(this, W / 2, 140, t('journey.stadium'), 120);
+    // one child against the computer, or two together (football, table tennis, hockey, basketball)
+    modeButton(this, W - 200, 140);
     circleButton(this, '◀', () => {
       if (this.leaving) return;
       leaveSeries('stadium');

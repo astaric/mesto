@@ -7,7 +7,7 @@ import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { counter, hudTitle, outlined, type Counter } from '../../../core/ui';
 import { t } from '../../../i18n';
-import { shout } from './sport';
+import { shout, verdict, versus } from './sport';
 import { clamp, follow, rinkBounce, strike, type Mallet } from './sportsLogic';
 
 const GOALS = 3;
@@ -34,6 +34,8 @@ export class Hockey extends StageScene {
   private me: Mallet = { x: CX, y: RINK.y1 - 200, vx: 0, vy: 0, r: MALLET_R };
   private him: Mallet = { x: CX, y: HOME_Y, vx: 0, vy: 0, r: MALLET_R };
   private target = { x: CX, y: RINK.y1 - 200 };
+  private target2 = { x: CX, y: HOME_Y }; // the second child's stick (two players)
+  private two = false;
   private dot!: Phaser.GameObjects.Arc;
   private mine!: Phaser.GameObjects.Container;
   private his!: Phaser.GameObjects.Container;
@@ -45,27 +47,30 @@ export class Hockey extends StageScene {
   constructor() { super('Hockey'); }
 
   create(): void {
+    this.two = versus.two;
     this.live = false; this.done = false; this.misses = 0; this.held = 0;
     this.me = { x: CX, y: RINK.y1 - 200, vx: 0, vy: 0, r: MALLET_R };
     this.him = { x: CX, y: HOME_Y, vx: 0, vy: 0, r: MALLET_R };
     this.target = { x: this.me.x, y: this.me.y };
+    this.target2 = { x: this.him.x, y: this.him.y };
     this.backdrop(0x9fb8d8);
     this.drawRink();
     this.mine = this.addPlayer(this.me, 0xe8453c);
     this.his = this.addPlayer(this.him, 0x3fa7ff);
     this.dot = this.add.circle(screen(CX, MID).x, screen(CX, MID).y, PUCK_R, 0x2b2f38).setStrokeStyle(8, INK).setDepth(5);
     this.goal = counter(this, GOALS);
-    this.lost = outlined(text(this, W - 200, 240, '🤖 0', 80), '#3fa7ff');
+    this.lost = outlined(text(this, W - 200, 240, this.two ? `0 / ${GOALS}` : '🤖 0', 80), '#3fa7ff');
     hudTitle(this, t('hockey.title'), { fade: true });
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.aim(p));
     this.faceOff(MID + 180);
   }
 
+  /** A finger moves my stick; with two players a finger on the other half moves the other stick. */
   private aim(p: Phaser.Input.Pointer): void {
-    this.target = {
-      x: clamp(p.y - AT.y, RINK.x0 + MALLET_R, RINK.x1 - MALLET_R),
-      y: clamp(AT.x + RINK.y1 - p.x, MID + MALLET_R, RINK.y1 - MALLET_R),
-    };
+    const x = clamp(p.y - AT.y, RINK.x0 + MALLET_R, RINK.x1 - MALLET_R);
+    const y = AT.x + RINK.y1 - p.x;
+    if (this.two && y < MID) this.target2 = { x, y: clamp(y, RINK.y0 + MALLET_R, MID - MALLET_R) };
+    else this.target = { x, y: clamp(y, MID + MALLET_R, RINK.y1 - MALLET_R) };
   }
 
   private drawRink(): void {
@@ -127,9 +132,10 @@ export class Hockey extends StageScene {
   update(_time: number, delta: number): void {
     const dt = Math.min(delta, 33) / 1000;
     if (dt <= 0) return;
-    if (this.input.activePointer.isDown) this.aim(this.input.activePointer);
+    for (const p of this.input.manager.pointers) if (p.isDown) this.aim(p);
     this.move(this.me, this.target.x, this.target.y, 2600 * dt, dt);
-    this.think(dt);
+    if (this.two) this.move(this.him, this.target2.x, this.target2.y, 2600 * dt, dt);
+    else this.think(dt);
     const me = screen(this.me.x, this.me.y), him = screen(this.him.x, this.him.y);
     this.mine.setPosition(me.x, me.y);
     this.his.setPosition(him.x, him.y);
@@ -155,8 +161,13 @@ export class Hockey extends StageScene {
       shout(this, t('football.goal'), '#ffd23f', 800);
     } else {
       this.misses++;
-      this.lost.setText(`🤖 ${this.misses}`);
+      this.lost.setText(this.two ? `${this.misses} / ${GOALS}` : `🤖 ${this.misses}`);
       sfx.burp();
+    }
+    if (this.two && (this.goal.reached || this.misses >= GOALS)) {
+      this.done = true;
+      this.time.delayedCall(800, () => this.win(0, { noStars: true, message: verdict(this.goal.value, this.misses) }));
+      return;
     }
     if (this.goal.reached) {
       this.done = true;

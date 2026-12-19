@@ -8,6 +8,7 @@ import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { circleButton, coinCounter, guardedTap, outlined, pay, priceTag, type CoinCounter } from '../../../core/ui';
 import { t } from '../../../i18n';
+import { modeButton } from './sport';
 import { CLUBS, FOOTBALLERS, PER_PAGE, PER_ROW, isOpen } from './leagueData';
 
 const CARD_W = 300;
@@ -47,6 +48,8 @@ export class League extends StageScene {
     this.backdrop(0x24366b);
     this.wallet = coinCounter(this);
     outlined(text(this, W / 2, 110, t('league.title'), 100), '#ffd23f');
+    // one or two children (football only)
+    if (this.spec.match === 'Football') modeButton(this, 340, 110);
     const x = (i: number): number => W / 2 + (i % PER_ROW - 2) * STEP;
     const first = this.pages.clubs * PER_ROW;
     CLUBS.slice(first, first + PER_ROW).forEach((_, i) => this.addClub(first + i + 1, x(i), 360));

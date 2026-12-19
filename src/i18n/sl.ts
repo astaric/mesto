@@ -460,7 +460,7 @@ export const sl: Record<Key, string> = {
   'forge.title': 'Skuj meče',
   'forge.heat': 'Tapni ogenj in segrej železo',
   'forge.hammer': 'Udarjaj po rezilu!',
-  'battle.title': 'Pohodi ljudi, da postanejo vojaki. Premagaj zelene vojske!',
+  'battle.title': 'Pohodi ljudi prej kot druge vojske. Premagaj zelene!',
   'battle.score': 'Premagane vojske: {n} / {goal}',
   'battle.tooStrong': 'Imajo {n} vojakov. Najprej zberi več!',
   'battle.joined': '+{n} vojakov se ti je pridružilo!',

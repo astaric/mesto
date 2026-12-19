@@ -8,17 +8,20 @@ import { text } from '../../../core/touch';
 import { coinCounter, outlined, type CoinCounter } from '../../../core/ui';
 import { t } from '../../../i18n';
 import {
-  ARMY_COINS, BATTLE_R, FIELD, RECRUIT_R, SHOWN_MAX, START, armies, civilians, fight, nearestBeatable, type Army,
+  ARMY_COINS, ARMY_MAX, BATTLE_R, CIVILIANS, FIELD, NEW_PERSON_MS, PICKUP_R, RECRUIT_R, SHOWN_MAX, START,
+  camps, civilians, fight, march, nearestBeatable, nextGoal, type Point,
 } from './romeLogic';
 import { restartRome, romeSave, saveRome } from './romeSave';
 
 const SPEED = 620;
 const FOLLOWERS = 40; // soldiers drawn behind the commander
 const SOLDIER_SCALE = 0.3;
+const PUSH_PAUSE_MS = 1200; // after being sent back, this long before the same army can do it again
 
-interface Camp { army: Army; men: Phaser.GameObjects.Image[]; label: Phaser.GameObjects.Text }
+/** An enemy army on the march: its men move together in `body`; `goal` is where it is heading. */
+interface Troop { x: number; y: number; size: number; goal: Point; body: Phaser.GameObjects.Container; label: Phaser.GameObjects.Text }
 
-/** The great battlefield: lead your soldiers, walk over people to recruit them, and beat the twenty armies. */
+/** The great battlefield: lead your soldiers, walk over people to recruit them (the marching enemy armies do the same), and beat all twenty. */
 export class Battlefield extends StageScene {
   private leader!: Phaser.GameObjects.Image;
   private followers: Phaser.GameObjects.Image[] = [];
@@ -26,8 +29,9 @@ export class Battlefield extends StageScene {
   private score!: Phaser.GameObjects.Text;
   private warn!: Phaser.GameObjects.Text;
   private arrow!: Phaser.GameObjects.Text;
-  private camps: Camp[] = [];
-  private people: (Phaser.GameObjects.Image | null)[] = [];
+  private troops: Troop[] = [];
+  private people: Phaser.GameObjects.Image[] = [];
+  private pushedAt = 0;
   private joy!: Joystick;
   private wallet!: CoinCounter;
   private fighting = false;
@@ -35,18 +39,14 @@ export class Battlefield extends StageScene {
   constructor() { super('Battlefield'); }
 
   create(): void {
-    this.followers = []; this.camps = []; this.people = []; this.fighting = false;
+    this.followers = []; this.troops = []; this.people = []; this.fighting = false; this.pushedAt = -PUSH_PAUSE_MS;
     this.backdrop(0x9ccc65).setScrollFactor(0).setDepth(FIELD.h + 3);
     this.cameras.main.setBounds(0, 0, FIELD.w, FIELD.h);
     this.drawField();
 
-    civilians().forEach((p, i) => {
-      if (romeSave.joined.includes(i)) { this.people.push(null); return; }
-      const man = this.add.image(p.x, p.y, 'roman-civilian').setOrigin(0.5, 1).setScale(SOLDIER_SCALE).setDepth(p.y);
-      this.tweens.add({ targets: man, angle: { from: -4, to: 4 }, duration: 500 + (i % 5) * 90, yoyo: true, repeat: -1 });
-      this.people.push(man);
-    });
-    armies().forEach((army, i) => this.addCamp(army, i));
+    civilians().forEach((p) => this.addPerson(p));
+    camps().forEach((p, i) => this.addTroop(p, i));
+    this.time.addEvent({ delay: NEW_PERSON_MS, loop: true, callback: () => this.newPerson() });
 
     this.leader = this.add.image(START.x, START.y, 'roman-leader').setOrigin(0.5, 1).setScale(0.4).setDepth(START.y);
     this.mine = outlined(text(this, START.x, START.y - 200, '', 70)).setDepth(FIELD.h + 1);
@@ -75,23 +75,38 @@ export class Battlefield extends StageScene {
     for (let i = 0; i < 60; i++) g.fillEllipse((i * 911) % FIELD.w, (i * 1499) % FIELD.h, 240, 90);
     for (let i = 0; i < 45; i++) {
       const x = (i * 1733) % FIELD.w, y = (i * 1091) % FIELD.h;
-      if (armies().some((a) => Math.hypot(a.x - x, a.y - y) < BATTLE_R + 100)) continue;
+      if (camps().some((a) => Math.hypot(a.x - x, a.y - y) < BATTLE_R + 100)) continue;
       this.add.image(x, y, 'rome-cypress').setOrigin(0.5, 1).setScale(0.45).setDepth(y);
     }
   }
 
-  private addCamp(army: Army, i: number): void {
-    if (romeSave.beaten.includes(i)) {
-      this.camps.push({ army, men: [], label: this.add.text(army.x, army.y, '').setVisible(false) });
-      return;
+  private addPerson(p: Point): void {
+    const man = this.add.image(p.x, p.y, 'roman-civilian').setOrigin(0.5, 1).setScale(SOLDIER_SCALE).setDepth(p.y);
+    this.tweens.add({ targets: man, angle: { from: -4, to: 4 }, duration: Phaser.Math.Between(500, 900), yoyo: true, repeat: -1 });
+    this.people.push(man);
+  }
+
+  /** Someone new comes to the field, out of the commander's sight. */
+  private newPerson(): void {
+    if (this.people.length >= CIVILIANS || this.fighting) return;
+    const p = { x: Phaser.Math.Between(150, FIELD.w - 150), y: Phaser.Math.Between(250, FIELD.h - 150) };
+    if (!this.cameras.main.worldView.contains(p.x, p.y)) this.addPerson(p);
+  }
+
+  private addTroop(p: Point, i: number): void {
+    const body = this.add.container(p.x, p.y).setDepth(p.y);
+    const label = outlined(text(this, p.x, p.y - 250, '', 90)).setDepth(FIELD.h);
+    const troop: Troop = { x: p.x, y: p.y, size: romeSave.sizes[i], goal: nextGoal(p, Math.random), body, label };
+    this.troops.push(troop);
+    if (romeSave.beaten.includes(i)) { body.setVisible(false); label.setVisible(false); return; }
+    this.enlist(troop);
+  }
+
+  /** Draw the army's soldiers: one for each, up to `SHOWN_MAX`, in rows of six. */
+  private enlist(troop: Troop): void {
+    for (let k = troop.body.length; k < Math.min(SHOWN_MAX, troop.size); k++) {
+      troop.body.add(this.add.image((k % 6 - 2.5) * 55, (Math.floor(k / 6) - 2) * 55 + 40, 'roman-enemy').setOrigin(0.5, 1).setScale(SOLDIER_SCALE));
     }
-    const n = Math.min(SHOWN_MAX, army.size);
-    const men = Array.from({ length: n }, (_, k) => {
-      const x = army.x + (k % 6 - 2.5) * 55, y = army.y + (Math.floor(k / 6) - 2) * 55 + 40;
-      return this.add.image(x, y, 'roman-enemy').setOrigin(0.5, 1).setScale(SOLDIER_SCALE).setDepth(y);
-    });
-    const label = outlined(text(this, army.x, army.y - 250, String(army.size), 90)).setDepth(FIELD.h);
-    this.camps.push({ army, men, label });
   }
 
   /** One drawn soldier behind the commander for each of the first `FOLLOWERS`. */
@@ -103,8 +118,8 @@ export class Battlefield extends StageScene {
 
   private refresh(): void {
     this.mine.setText(String(romeSave.soldiers));
-    this.score.setText(t('battle.score', { n: romeSave.beaten.length, goal: this.camps.length }));
-    this.camps.forEach((c) => c.label.setColor(c.army.size <= romeSave.soldiers ? '#7dff7a' : '#ff8a7a'));
+    this.score.setText(t('battle.score', { n: romeSave.beaten.length, goal: this.troops.length }));
+    this.troops.forEach((c) => c.label.setText(String(c.size)).setColor(c.size <= romeSave.soldiers ? '#7dff7a' : '#ff8a7a'));
   }
 
   private fadeWarn(): void {
@@ -115,7 +130,11 @@ export class Battlefield extends StageScene {
 
   update(_t: number, delta: number): void {
     if (this.leaving) return;
-    if (!this.fighting) this.move(Math.min(delta, 50) / 1000);
+    if (!this.fighting) {
+      const dt = Math.min(delta, 50) / 1000;
+      this.marchTroops(dt);
+      this.move(dt);
+    }
     this.follow();
     this.mine.setPosition(this.leader.x, this.leader.y - 190);
   }
@@ -131,19 +150,39 @@ export class Battlefield extends StageScene {
     } else l.setAngle(0);
     l.setDepth(l.y);
 
-    this.people.forEach((p, i) => {
-      if (!p || Math.hypot(p.x - l.x, p.y - l.y) > RECRUIT_R) return;
-      this.recruit(p, i);
-    });
+    for (let i = this.people.length - 1; i >= 0; i--) {
+      if (Math.hypot(this.people[i].x - l.x, this.people[i].y - l.y) <= RECRUIT_R) this.recruit(i);
+    }
 
-    const i = this.camps.findIndex((c, k) => !romeSave.beaten.includes(k) && Math.hypot(c.army.x - l.x, c.army.y - l.y) < BATTLE_R);
+    const i = this.troops.findIndex((c, k) => !romeSave.beaten.includes(k) && Math.hypot(c.x - l.x, c.y - l.y) < BATTLE_R);
     if (i >= 0) this.meet(i);
   }
 
+  /** The armies wander about the field and take along whoever they walk over. */
+  private marchTroops(dt: number): void {
+    this.troops.forEach((c, i) => {
+      if (romeSave.beaten.includes(i)) return;
+      if (march(c, c.goal, dt)) c.goal = nextGoal(c, Math.random);
+      c.body.setPosition(c.x, c.y + Math.abs(Math.sin(this.time.now / 160 + i)) * -8).setDepth(c.y);
+      c.label.setPosition(c.x, c.y - 250);
+      for (let p = this.people.length - 1; p >= 0 && c.size < ARMY_MAX; p--) {
+        const man = this.people[p];
+        if (Math.hypot(man.x - c.x, man.y - c.y) > PICKUP_R) continue;
+        this.people.splice(p, 1);
+        this.tweens.killTweensOf(man);
+        man.destroy();
+        c.size++;
+        romeSave.sizes[i] = c.size;
+        saveRome();
+        this.enlist(c);
+        this.refresh();
+      }
+    });
+  }
+
   /** A person walked over becomes a soldier. */
-  private recruit(p: Phaser.GameObjects.Image, i: number): void {
-    this.people[i] = null;
-    romeSave.joined.push(i);
+  private recruit(i: number): void {
+    const [p] = this.people.splice(i, 1);
     romeSave.soldiers++;
     saveRome();
     sfx.pop();
@@ -157,53 +196,59 @@ export class Battlefield extends StageScene {
   }
 
   private meet(i: number): void {
-    const camp = this.camps[i];
-    const result = fight(romeSave.soldiers, camp.army.size);
+    const troop = this.troops[i];
+    const result = fight(romeSave.soldiers, troop.size);
     if (!result.won) {
-      // back out of their camp, the way you came
-      const a = Math.atan2(this.leader.y - camp.army.y, this.leader.x - camp.army.x);
-      this.leader.setPosition(camp.army.x + Math.cos(a) * (BATTLE_R + 70), camp.army.y + Math.sin(a) * (BATTLE_R + 70));
+      if (this.time.now - this.pushedAt < PUSH_PAUSE_MS) return;
+      this.pushedAt = this.time.now;
+      // back out of their way
+      const a = Math.atan2(this.leader.y - troop.y, this.leader.x - troop.x);
+      this.leader.setPosition(
+        Phaser.Math.Clamp(troop.x + Math.cos(a) * (BATTLE_R + 90), 80, FIELD.w - 80),
+        Phaser.Math.Clamp(troop.y + Math.sin(a) * (BATTLE_R + 90), 200, FIELD.h - 40),
+      );
       this.joy.reset();
       sfx.growl();
-      this.warn.setText(t('battle.tooStrong', { n: camp.army.size }));
+      this.warn.setText(t('battle.tooStrong', { n: troop.size }));
       this.fadeWarn();
       return;
     }
     this.fighting = true;
     this.joy.reset();
-    camp.label.setVisible(false);
+    troop.label.setVisible(false);
     for (let k = 0; k < 10; k++) {
       this.time.delayedCall(k * 120, () => {
-        const x = camp.army.x + Phaser.Math.Between(-150, 150), y = camp.army.y + Phaser.Math.Between(-130, 90);
+        const x = troop.x + Phaser.Math.Between(-150, 150), y = troop.y + Phaser.Math.Between(-130, 90);
         const puff = this.add.circle(x, y, 40, 0xf1e3c0, 0.9).setDepth(FIELD.h);
         this.tweens.add({ targets: puff, scale: 2.2, alpha: 0, duration: 400, onComplete: () => puff.destroy() });
         sfx.chop();
       });
     }
-    camp.men.forEach((m) => this.tweens.add({ targets: m, angle: Phaser.Math.Between(-25, 25), duration: 120, yoyo: true, repeat: 4 }));
+    (troop.body.list as Phaser.GameObjects.Image[]).forEach((m) => this.tweens.add({ targets: m, angle: Phaser.Math.Between(-25, 25), duration: 120, yoyo: true, repeat: 4 }));
     this.time.delayedCall(1300, () => this.conquer(i, result.soldiers));
   }
 
   /** Their soldiers put on your colours and run over to you. */
   private conquer(i: number, soldiers: number): void {
-    const camp = this.camps[i];
+    const troop = this.troops[i];
     romeSave.beaten.push(i);
     romeSave.soldiers = soldiers;
     saveRome();
     earn(ARMY_COINS);
     this.wallet.refresh();
     sfx.yay();
-    camp.men.forEach((m, k) => {
-      m.setTexture('roman-soldier').setAngle(0);
+    (troop.body.list.slice() as Phaser.GameObjects.Image[]).forEach((m, k) => {
+      troop.body.remove(m);
+      m.setPosition(troop.x + m.x, troop.y + m.y).setDepth(troop.y + 1).setTexture('roman-soldier').setAngle(0);
+      this.add.existing(m);
       this.tweens.add({ targets: m, x: this.leader.x, y: this.leader.y, delay: k * 20, duration: 500, onComplete: () => m.destroy() });
     });
-    camp.men = [];
-    this.warn.setText(t('battle.joined', { n: camp.army.size }));
+    this.warn.setText(t('battle.joined', { n: troop.size }));
     this.fadeWarn();
     this.muster();
     this.refresh();
     this.time.delayedCall(1100, () => {
-      if (romeSave.beaten.length < this.camps.length) { this.fighting = false; return; }
+      if (romeSave.beaten.length < this.troops.length) { this.fighting = false; return; }
       restartRome(); // the next visit is a new war
       this.win(3, { pay: true, message: 'battle.won', ms: 2500 });
     });
@@ -220,8 +265,8 @@ export class Battlefield extends StageScene {
       s.y += (ty - s.y) * 0.09;
       s.setFlipX(l.flipX).setDepth(s.y).setAngle(moved ? Math.sin(this.time.now / 80 + k) * 6 : 0);
     });
-    const i = nearestBeatable(l, romeSave.soldiers, romeSave.beaten, this.camps.map((c) => c.army));
-    const c = i >= 0 ? this.camps[i].army : null;
+    const i = nearestBeatable(l, romeSave.soldiers, romeSave.beaten, this.troops);
+    const c = i >= 0 ? this.troops[i] : null;
     const far = c !== null && Math.hypot(c.x - l.x, c.y - l.y) > 700;
     this.arrow.setVisible(far);
     if (far) {

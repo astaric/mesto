@@ -468,7 +468,7 @@ export const en = {
   'forge.title': 'Forge the swords',
   'forge.heat': 'Tap the fire to heat the iron',
   'forge.hammer': 'Hammer the blade!',
-  'battle.title': 'Walk over people to recruit them. Beat the green armies!',
+  'battle.title': 'Reach the people before the other armies. Beat the green ones!',
   'battle.score': 'Armies beaten: {n} / {goal}',
   'battle.tooStrong': 'They have {n} soldiers. Get more first!',
   'battle.joined': '+{n} soldiers joined you!',

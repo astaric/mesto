@@ -10,7 +10,8 @@ import { t, type Key } from '../../../i18n';
 import { MAX_COINS, grades, schoolNav } from './curriculum';
 
 const CARD_W = 560;
-const CARD_H = 540;
+const CARD_H = 470;
+const ROW_Y = 520;
 const COLORS = [0xdcf5d0, 0xd9f2ff, 0xffe1c4, 0xe8f6ff, 0xffe9a8, 0xffe0e0];
 
 interface Card { label: Key; icon: string; stars?: number; onTap: () => void }
@@ -32,7 +33,7 @@ export class School extends GameScene {
     let cards: Card[];
     if (course) {
       cards = course.exercises.map((st) => ({ label: st.label, icon: st.icon, stars: starsEarned('school', st.id), onTap: () => this.play(st) }));
-      text(this, W / 2, 1400, t('school.reward', { n: MAX_COINS }), 56);
+      text(this, W / 2, 1440, t('school.reward', { n: MAX_COINS }), 56);
     } else if (grade) {
       cards = grade.courses.map((c) => ({ label: c.label, icon: c.icon, onTap: () => this.go({ course: c.id }) }));
     } else {
@@ -40,7 +41,7 @@ export class School extends GameScene {
     }
     cards.forEach((c, i) => {
       const row = Math.floor(i / 3), inRow = Math.min(3, cards.length - row * 3);
-      this.addCard(c, i, W / 2 + ((i % 3) - (inRow - 1) / 2) * (CARD_W + 80), 640 + row * (CARD_H + 60));
+      this.addCard(c, i, W / 2 + ((i % 3) - (inRow - 1) / 2) * (CARD_W + 80), ROW_Y + row * (CARD_H + 50));
     });
   }
 
@@ -68,8 +69,9 @@ export class School extends GameScene {
   private addCard(c: Card, i: number, x: number, y: number): void {
     const bg = this.add.rectangle(0, 0, CARD_W, CARD_H, COLORS[i % COLORS.length]).setStrokeStyle(10, INK);
     const icon = this.add.image(0, -40, c.icon);
-    icon.setScale(250 / Math.max(icon.width, icon.height));
-    const label = text(this, 0, CARD_H / 2 - 70, t(c.label), 60);
+    icon.setScale(230 / Math.max(icon.width, icon.height));
+    const label = text(this, 0, CARD_H / 2 - 60, t(c.label), 60);
+    if (label.width > CARD_W - 40) label.setScale((CARD_W - 40) / label.width); // long names shrink to fit the card
     const parts: Phaser.GameObjects.GameObject[] = [bg, icon, label];
     if (c.stars !== undefined) parts.push(...starRow(this, 0, -CARD_H / 2 + 60, c.stars, 0.4));
     const card = this.add.container(x, y, parts).setSize(CARD_W, CARD_H).setInteractive();

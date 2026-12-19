@@ -31,9 +31,9 @@ export const spots: Spot[] = [
   { id: 'pets', x: 1300, base: TOP_BASE, w: 460, wall: 0xffc6e0, roof: 0xb86bff },         // animals
   { id: 'sweets', x: 2080, base: TOP_BASE, w: 460, wall: 0xfff0a8, roof: 0xff8fb8 },         // sweets
   { id: 'fish', x: 2860, base: TOP_BASE, w: 460, wall: 0xc9ecff, roof: 0x3fa7ff },         // fish
-  { id: 'octopus', x: 2600, base: BOTTOM_BASE, w: 520, wall: 0xbfe3ff, roof: 0x2e6fd1, gable: true }, // octopus house
-  { id: 'cut', x: 1300, base: BOTTOM_BASE, w: 460, wall: 0xe4ffd0, roof: 0x4fbf6a },      // kitchen / cutting
-  { id: 'pizza', x: 1950, base: BOTTOM_BASE, w: 460, wall: 0xfff1d6, roof: 0xe8453c },      // pizzeria
+  { id: 'octopus', x: 2330, base: BOTTOM_BASE, w: 520, wall: 0xbfe3ff, roof: 0x2e6fd1, gable: true }, // octopus house
+  { id: 'cut', x: 980, base: BOTTOM_BASE, w: 460, wall: 0xe4ffd0, roof: 0x4fbf6a },      // kitchen / cutting
+  { id: 'pizza', x: 1640, base: BOTTOM_BASE, w: 460, wall: 0xfff1d6, roof: 0xe8453c },      // pizzeria
   { id: 'forest', x: PATH_X, base: FOREST_GATE_Y, w: 0, wall: 0, roof: 0, kind: 'gate' },    // forest, at the end of the path north
   { id: 'lookout', x: 1250, base: -1250, w: 0, wall: 0, roof: 0, kind: 'tower' },             // hunting lookout, in the clearing
   { id: 'mill', x: 2240, base: -1250, w: 0, wall: 0, roof: 0, kind: 'factory' },              // sawmill, in the clearing opposite the lookout
@@ -46,8 +46,8 @@ export const spots: Spot[] = [
   { id: 'sheep', x: 5750, base: BOTTOM_BASE, w: 460, wall: 0xf4efe2, roof: 0x8b8fa3, gable: true },  // farm: sheep pen (shearing)
   { id: 'rabbits', x: 6550, base: BOTTOM_BASE, w: 460, wall: 0xd9f0c4, roof: 0xff9a3c, gable: true }, // farm: rabbit hutch (carrots)
   { id: 'boat', x: 3420, base: 1950, w: 0, wall: 0, roof: 0, kind: 'ship' },                  // fishing boat, moored in a pond south-east of the town
-  { id: 'school', x: 835, base: BOTTOM_BASE, w: 440, wall: 0xffe3a0, roof: 0xc0392b, gable: true }, // school, between the funny food house and the kitchen
-  { id: 'food', x: 380, base: BOTTOM_BASE, w: 440, wall: 0xdfd3ff, roof: 0x7a6bd6 },       // funny food (monster) house
+  { id: 'school', x: 4310, base: BOTTOM_BASE, w: 440, wall: 0xffe3a0, roof: 0xc0392b, gable: true }, // school, on the country road between the pond and the farm yard
+  { id: 'food', x: 330, base: BOTTOM_BASE, w: 440, wall: 0xdfd3ff, roof: 0x7a6bd6 },       // funny food (monster) house
 ];
 
 export type Rect = { x0: number; y0: number; x1: number; y1: number };

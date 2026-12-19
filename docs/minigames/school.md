@@ -1,6 +1,6 @@
 # School
 
-A city building (bottom row, between the funny-food house and the kitchen), entered like the stadium: stage `school`
+A city building (bottom row, on the country road between the boat pond and the farm yard), entered like the stadium: stage `school`
 (`series: 'school'`), scene `School`, journey `school` with `hub: 'School'`.
 
 ## Structure (`src/scenes/minigames/school/`)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { journeys } from '../../core/stages';
-import { BOTTOM_BASE, CLEARING, FARM_X, FOREST_GATE_Y, MAX_Y, PATH, PATH_X, START, TOP_BASE, WORLD_W, YARD_END, YARD_WALK, exitPoint, inDoorZone, isBlocked, spots, type Rect } from './town';
+import { BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOREST_GATE_Y, MAX_Y, PATH, PATH_X, START, TOP_BASE, WORLD_W, YARD_END, YARD_WALK, exitPoint, inDoorZone, isBlocked, spots, type Rect } from './town';
 
 describe('town', () => {
   it('has exactly one building per stage of the city journey, matched by id', () => {
@@ -45,6 +45,23 @@ describe('town', () => {
       const sorted = [...row].sort((a, b) => a.x - b.x);
       sorted.slice(1).forEach((s, i) => expect(s.x - s.w / 2).toBeGreaterThan(sorted[i].x + sorted[i].w / 2));
     }
+  });
+});
+
+describe('walking between the buildings of the bottom row', () => {
+  // draw.ts blocks a building as its width plus 20 px each side (`walls`), and isBlocked adds 30 px more around every wall.
+  const row = spots.filter((s) => !s.kind && s.base === BOTTOM_BASE).sort((a, b) => a.x - b.x);
+  const walls: Rect[] = row.map((s) => ({ x0: s.x - s.w / 2 - 20, y0: s.base - BODY_H, x1: s.x + s.w / 2 + 20, y1: s.base }));
+  const ship = spots.find((s) => s.kind === 'ship')!;
+  walls.push({ x0: ship.x - 500, y0: ship.base - 330, x1: ship.x + 500, y1: ship.base }); // the pond
+
+  it('leaves a gap the player can cross from the street to the lawn, between any two neighbours', () => {
+    const all = [...walls].sort((a, b) => a.x0 - b.x0);
+    all.slice(1).forEach((w, i) => {
+      const mid = (all[i].x1 + w.x0) / 2;
+      for (const y of [BOTTOM_BASE - BODY_H - 40, BOTTOM_BASE - 200, BOTTOM_BASE + 40]) expect(isBlocked(walls, mid, y), `gap at x=${mid}`).toBe(false);
+      expect(w.x0 - all[i].x1, `gap at x=${mid}`).toBeGreaterThanOrEqual(150);
+    });
   });
 });
 

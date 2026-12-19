@@ -73,17 +73,15 @@ export class TownView {
     for (let y = TOP_BASE - 60; y > CLEARING.y0; y -= 130) g.fillEllipse(cx + ((y / 130) % 2 ? 50 : -50), y, 60, 22);
   }
 
-  /** The forest path goes on south: through the gap in the bottom row, over the second street's sidewalks, and through the south row. */
+  /** The forest path goes on south as a paved road like the streets: through the gap in the bottom row, over the second
+   *  street, and through the south row to the lawn. */
   private drawSouthRoad(g: Phaser.GameObjects.Graphics): void {
-    const cx = PATH_X;
-    const strip = (y0: number, y1: number): void => {
-      g.fillStyle(0xa98450).fillRect(cx - 140, y0, 280, y1 - y0);
-      g.fillStyle(0xc9a56b).fillRect(cx - 125, y0, 250, y1 - y0);
-      g.fillStyle(0xb48f58);
-      for (let y = y0 + 70; y < y1 - 30; y += 130) g.fillEllipse(cx + ((y / 130) % 2 ? 50 : -50), y, 60, 22);
-    };
-    strip(BOTTOM_BASE - BODY_H, BOTTOM_BASE + 110); // street 1's pavement to street 2's
-    strip(SOUTH_BASE - BODY_H - 110, SOUTH_ROAD_END);
+    const cx = PATH_X, y0 = BOTTOM_BASE - BODY_H, len = SOUTH_ROAD_END - y0;
+    g.fillStyle(0xd7dbe3).fillRect(cx - 140, y0, 280, len);       // pavement edges
+    g.fillStyle(0x6b7280).fillRect(cx - 110, y0, 220, len);       // asphalt
+    g.fillStyle(0xb7bdc9).fillRect(cx - 120, y0, 10, len).fillRect(cx + 110, y0, 10, len);
+    g.fillStyle(0xffffff, 0.8);
+    for (let y = y0 + 40; y < SOUTH_ROAD_END - 100; y += 280) g.fillRect(cx - 8, y, 16, 150);
   }
 
   /** The country road east of the town, fields along it, and the farm yard where it ends. */

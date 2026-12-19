@@ -8,8 +8,9 @@ import { text, tapButton } from '../../../../core/touch';
 import { circleButton, hudTitle, outlined } from '../../../../core/ui';
 import { t, type Key } from '../../../../i18n';
 import {
-  COUNTED, LAMPS, NEEDS, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, type Count, type Escape, type Item, type Thing,
+  COUNTED, LAMPS, NEEDS, ROOMS, ROOM_COUNT, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use, type Count, type Escape, type Item, type Level, type Thing,
 } from './jailLogic';
+import { readRoom, saveRoom } from './jailSave';
 import { WIRE_COLORS, guardMs, nextGuard, type Guard } from '../westLogic';
 
 const FLOOR = 1180;
@@ -24,9 +25,11 @@ const EMOJI: Record<Item, string> = { spoon: '🥄', note: '📜', screwdriver: 
 /** Where the four chalk marks are, the one with one stroke first. */
 const CHALK_AT: [number, number][] = [[860, 700], [200, 800], [1300, 620], [640, 1100]];
 
-/** Locked up in the sheriff's jail, and it takes a chain of puzzles to get out: a spoon and a loose brick, things to count for the
- *  chest, lamps behind the vent, colours chalked on the walls for the cupboard, and the guard's key, fished while he sleeps. */
+/** Locked up in the sheriff's jail: three rooms, one after the other, each a longer chain of puzzles than the one before (what is in
+ *  which is in `ROOMS`). The last has a spoon and a loose brick, things to count for the chest, lamps behind the vent, colours
+ *  chalked on the walls for the cupboard, and the guard's key, fished while he sleeps. */
 export class Jail extends StageScene {
+  private level: Level = 1;
   private escape!: Escape;
   private count!: Count;
   private entered = [0, 0, 0];
@@ -46,16 +49,20 @@ export class Jail extends StageScene {
 
   constructor() { super('Jail'); }
 
-  create(): void {
-    this.escape = newEscape(); this.count = newCount(Math.random); this.entered = [0, 0, 0];
+  /** `data` comes from the room before; on the way in from the town it is the room you had got to. */
+  create(data: { room?: Level; misses?: number } = {}): void {
+    this.level = data.room ?? readRoom();
+    this.escape = newEscape(this.level); this.count = newCount(Math.random, this.level); this.entered = this.count.order.map(() => 0);
     this.colors = newColors(Math.random); this.lamps = newLamps(Math.random); this.picked = []; this.guard = 'asleep';
-    this.misses = 0; this.busy = false; this.bag = []; this.panel = null; this.selected = null; this.things = [];
+    this.misses = data.misses ?? 0; this.busy = false; this.bag = []; this.panel = null; this.selected = null; this.things = [];
     this.backdrop(0x8a8178);
     this.drawCell();
-    this.watch();
-    hudTitle(this, t('jail.title'));
+    if (this.has('key')) this.watch();
+    hudTitle(this, t('jail.title', { n: this.level, of: ROOM_COUNT }));
     this.hint = outlined(text(this, W / 2, 220, '', 56)).setDepth(20);
   }
+
+  private has(thing: Thing): boolean { return ROOMS[this.level].things.includes(thing); }
 
   private drawCell(): void {
     const g = this.add.graphics();
@@ -69,27 +76,39 @@ export class Jail extends StageScene {
     g.fillStyle(0x7a4a2a).fillRect(130, 1000, 640, 90).fillRect(130, 900, 40, 300).fillRect(730, 990, 40, 210);
     g.fillStyle(0x9ab8d8).fillRoundedRect(170, 950, 560, 60, 20);
     this.thing('pillow', this.add.rectangle(280, 935, 190, 80, 0xffffff).setStrokeStyle(8, INK));
-    this.thing('brick', this.add.rectangle(960, 940, 190, 90, 0xb5674a).setStrokeStyle(8, INK).setAngle(4));
-    // the chest with three number wheels
-    this.thing('chest', this.add.rectangle(1180, 1250, 300, 190, 0xa0693a).setStrokeStyle(10, INK));
-    this.add.rectangle(1180, 1250, 70, 70, 0xffd23f).setStrokeStyle(6, INK);
-    // the barred door, and the guard asleep behind it with the key on a hook
+    if (this.has('brick')) this.thing('brick', this.add.rectangle(960, 940, 190, 90, 0xb5674a).setStrokeStyle(8, INK).setAngle(4));
+    if (this.has('chest')) {
+      this.thing('chest', this.add.rectangle(1180, 1250, 300, 190, 0xa0693a).setStrokeStyle(10, INK));
+      this.add.rectangle(1180, 1250, 70, 70, 0xffd23f).setStrokeStyle(6, INK);
+    }
+    this.drawDoor();
+    if (this.has('vent')) {
+      this.thing('vent', this.add.rectangle(560, 500, 220, 160, 0x55606e).setStrokeStyle(8, INK));
+      for (let y = 450; y <= 550; y += 33) this.add.rectangle(560, y, 170, 12, 0x2b2622);
+    }
+    if (this.has('cupboard')) {
+      this.thing('cupboard', this.add.rectangle(1130, 950, 200, 260, 0x8a5a2b).setStrokeStyle(10, INK));
+      this.add.circle(1190, 950, 18, 0xffd23f).setStrokeStyle(5, INK);
+      this.colors.forEach((c, k) => {
+        const [x, y] = CHALK_AT[k];
+        for (let n = 0; n <= k; n++) this.add.rectangle(x + (n - k / 2) * 30, y, 14, 80, WIRE_COLORS[c]).setAngle(8);
+      });
+    }
+    if (this.has('chest')) {
+      this.count.counts.forEach((n, k) => PLACES[k].slice(0, n).forEach(([x, y]) => text(this, x, y, COUNTED[k], 90)));
+    }
+  }
+
+  /** The barred door; where there is a key to fish for, the guard sits behind it with the key on a hook. */
+  private drawDoor(): void {
     this.thing('door', this.add.rectangle(1640, 800, 440, 760, 0x3a3430).setStrokeStyle(16, INK));
-    this.watchman = this.add.image(1680, 960, 'west-guard').setScale(1.1);
-    this.mark = text(this, 1760, 700, '💤', 100);
-    this.add.circle(1520, 720, 75, 0xffd23f, 0.55); // so the key shows against the dark doorway
-    this.thing('key', text(this, 1520, 720, '🗝️', 110));
+    if (this.has('key')) {
+      this.watchman = this.add.image(1680, 960, 'west-guard').setScale(1.1);
+      this.mark = text(this, 1760, 700, '💤', 100);
+      this.add.circle(1520, 720, 75, 0xffd23f, 0.55); // so the key shows against the dark doorway
+      this.thing('key', text(this, 1520, 720, '🗝️', 110));
+    }
     for (let x = 1460; x <= 1820; x += 90) this.add.rectangle(x, 800, 20, 760, 0x55606e).setStrokeStyle(4, INK);
-    // the air vent and the little cupboard
-    this.thing('vent', this.add.rectangle(560, 500, 220, 160, 0x55606e).setStrokeStyle(8, INK));
-    for (let y = 450; y <= 550; y += 33) this.add.rectangle(560, y, 170, 12, 0x2b2622);
-    this.thing('cupboard', this.add.rectangle(1130, 950, 200, 260, 0x8a5a2b).setStrokeStyle(10, INK));
-    this.add.circle(1190, 950, 18, 0xffd23f).setStrokeStyle(5, INK);
-    this.colors.forEach((c, k) => {
-      const [x, y] = CHALK_AT[k];
-      for (let n = 0; n <= k; n++) this.add.rectangle(x + (n - k / 2) * 30, y, 14, 80, WIRE_COLORS[c]).setAngle(8);
-    });
-    COUNTED.forEach((emoji, k) => PLACES[k].slice(0, this.count.counts[k]).forEach(([x, y]) => text(this, x, y, emoji, 90)));
   }
 
   private thing(name: Thing, o: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text): void {
@@ -142,7 +161,7 @@ export class Jail extends StageScene {
     if (other) { this.join(item, other.item); return; }
     // the key hangs in front of the door, so it is looked for first
     const hit = (['key', 'brick', 'vent', 'cupboard', 'chest', 'pillow', 'door'] as const)
-      .map((name) => this.things.find(([n]) => n === name)!)
+      .flatMap((name) => this.things.filter(([n]) => n === name))
       .find(([, o]) => o.active && o.getBounds().contains(x, y));
     if (hit) this.tap(hit[0], hit[1], item);
   }
@@ -157,8 +176,10 @@ export class Jail extends StageScene {
 
   /** The guard sleeps, stirs and wakes, over and over: fishing for his key only works while he is not looking. */
   private watch(): void {
-    this.time.delayedCall(guardMs(this.guard, Math.random), () => {
-      if (this.escape.out) return;
+    // the guard of the second room sleeps twice as long
+    const ms = guardMs(this.guard, Math.random) * (this.level === 2 && this.guard === 'asleep' ? 2 : 1);
+    this.time.delayedCall(ms, () => {
+      if (this.escape.done.door) return;
       this.guard = nextGuard(this.guard);
       this.mark.setText(this.guard === 'asleep' ? '💤' : this.guard === 'stirring' ? '❗' : '👀');
       this.watchman.setTint(this.guard === 'awake' ? 0xff9a8a : 0xffffff);
@@ -176,14 +197,15 @@ export class Jail extends StageScene {
     if (this.busy || this.panel) return;
     if (name === 'key' && item === 'rod' && this.guard === 'awake') { this.miss(); this.say('jail.awake'); return; }
     const r = use(this.escape, name, item);
-    if (r === 'spoon') {
+    if (r === 'spoon' || r === 'string') {
       sfx.pop();
       this.tweens.add({ targets: o, x: 420, angle: -12, duration: 250 });
-      this.say('jail.spoon');
-    } else if (r === 'note') {
+      this.say(r === 'spoon' ? 'jail.spoon' : 'jail.foundString');
+    } else if (r === 'note' || (r === 'key' && name === 'brick')) {
       sfx.crack();
       this.tweens.add({ targets: o, x: o.x - 90, y: o.y + 170, angle: 25, duration: 300 });
-      this.showNote();
+      if (r === 'note') this.showNote();
+      else this.say('jail.gotKey');
     } else if (r === 'code') {
       sfx.click();
       this.openLock();
@@ -201,7 +223,7 @@ export class Jail extends StageScene {
       this.busy = true;
       sfx.chest();
       this.tweens.add({ targets: o, alpha: 0.2, scaleX: 0.15, duration: 600 });
-      this.time.delayedCall(800, () => this.win(starsFor(this.misses, [2, 6]), { pay: true, message: 'jail.free' }));
+      this.time.delayedCall(800, () => this.escaped());
     } else {
       sfx.boing();
       const why: Partial<Record<Thing, Key>> = { brick: 'jail.brick', key: 'jail.farKey', door: 'jail.locked', vent: 'jail.screws' };
@@ -211,6 +233,22 @@ export class Jail extends StageScene {
       else this.say(why[name] ?? 'jail.nothing');
     }
     this.drawBag();
+  }
+
+  /** Out of this room: on into the next one, or, out of the last, free (and next time from the first again). */
+  private escaped(): void {
+    if (this.leaving) return;
+    if (this.level === ROOM_COUNT) {
+      saveRoom(1);
+      this.win(starsFor(this.misses, [2, 6]), { pay: true, message: 'jail.free' });
+      return;
+    }
+    const room = (this.level + 1) as Level;
+    saveRoom(room);
+    sfx.yay();
+    const banner = outlined(text(this, W / 2, H * 0.35, t('jail.next'), 120), '#ffffff', 16).setDepth(40).setScale(0);
+    this.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.out' });
+    this.time.delayedCall(1400, () => this.fadeToScene('Jail', { room, misses: this.misses }));
   }
 
   /** A panel over the cell, with its own ✕. */
@@ -228,9 +266,10 @@ export class Jail extends StageScene {
     this.panel = null;
   }
 
-  /** The note says what to count, in the order of the chest's wheels. Before it is found, the wheels keep their secret. */
+  /** What to count, in the order of the chest's wheels. Where there is a note saying so, they keep their secret until it is found. */
   private wheels(): string {
-    return this.escape.note ? this.count.order.map((k) => COUNTED[k]).join('     ') : '❓     ❓     ❓';
+    const secret = ROOMS[this.level].brick === 'note' && !this.escape.done.brick;
+    return this.count.order.map((k) => (secret ? '❓' : COUNTED[k])).join('     ');
   }
 
   private showNote(): void {
@@ -242,7 +281,7 @@ export class Jail extends StageScene {
     const panel = this.open(820);
     panel.add(text(this, 0, -320, this.wheels(), 100));
     this.entered.forEach((n, i) => {
-      const x = (i - 1) * 300;
+      const x = (i - (this.entered.length - 1) / 2) * 300;
       const digit = text(this, x, -60, String(n), 180);
       const box = this.add.rectangle(x, -60, 220, 260, 0xffffff).setStrokeStyle(10, INK).setInteractive();
       box.on('pointerdown', () => {
@@ -254,7 +293,7 @@ export class Jail extends StageScene {
     });
     panel.add(tapButton(this, 0, 240, t('jail.open'), () => {
       if (!openChest(this.escape, this.count, this.entered)) { this.miss(); return; }
-      this.solved('jail.screwdriver');
+      this.solved(ROOMS[this.level].chest === 'magnet' ? 'jail.magnet' : 'jail.screwdriver');
     }));
   }
 
@@ -275,7 +314,7 @@ export class Jail extends StageScene {
     bulbs.forEach((_, i) => {
       const sw = this.add.rectangle(x(i), 170, 130, 130, 0x8a8f9a).setStrokeStyle(8, INK).setInteractive();
       sw.on('pointerdown', () => {
-        if (this.escape.string) return;
+        if (this.escape.done.lamps) return;
         this.lamps = toggle(this.lamps, i);
         this.lamps.forEach((on, k) => bulbs[k].setFillStyle(on ? 0xffe27a : 0x555555));
         sfx.click();

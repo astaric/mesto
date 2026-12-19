@@ -14,6 +14,7 @@ export const SAVE_KEYS = {
   pizzaMenu: 'pizza-menu',
   pizzaShelf: 'pizza-shelf',
   rome: 'rome-save',
+  jail: 'jail-save',
 } as const;
 /** The language choice: the one thing a reset keeps. */
 export const LANG_KEY = 'lang';

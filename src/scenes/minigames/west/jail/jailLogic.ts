@@ -1,45 +1,66 @@
 // The escape from the jail: what a tap on each thing in the cell does, and the puzzles on the way. No Phaser in here.
 
 export type Thing = 'pillow' | 'brick' | 'chest' | 'vent' | 'cupboard' | 'key' | 'door';
-export interface Escape { spoon: boolean; note: boolean; screwdriver: boolean; vent: boolean; string: boolean; magnet: boolean; rod: boolean; key: boolean; out: boolean }
-export const newEscape = (): Escape => ({ spoon: false, note: false, screwdriver: false, vent: false, string: false, magnet: false, rod: false, key: false, out: false });
-
 /** What can be in the bag. `rod` is the magnet tied to the string. */
 export type Item = 'spoon' | 'note' | 'screwdriver' | 'string' | 'magnet' | 'rod' | 'key';
 
-/** The things in the bag now: what was found and not used up. */
-export function held(e: Escape): Item[] {
-  const has: [Item, boolean][] = [
-    ['spoon', e.spoon && !e.note], ['note', e.note && !e.screwdriver], ['screwdriver', e.screwdriver && !e.vent],
-    ['string', e.string && !e.rod], ['magnet', e.magnet && !e.rod], ['rod', e.rod && !e.key], ['key', e.key && !e.out],
-  ];
-  return has.filter(([, inBag]) => inBag).map(([item]) => item);
+/** The rooms to get out of, one after the other: each harder than the one before. */
+export const ROOM_COUNT = 3;
+export type Level = 1 | 2 | 3;
+
+interface Room {
+  things: readonly Thing[];
+  /** What is under the pillow, behind the loose brick and in the chest. */
+  pillow: 'spoon' | 'string';
+  brick?: 'key' | 'note';
+  chest?: 'magnet' | 'screwdriver';
 }
+export const ROOMS: Record<Level, Room> = {
+  // a spoon, a loose brick with the key behind it, the door
+  1: { things: ['pillow', 'brick', 'door'], pillow: 'spoon', brick: 'key' },
+  // count two kinds of things for the chest, then fish the guard's key
+  2: { things: ['pillow', 'chest', 'key', 'door'], pillow: 'string', chest: 'magnet' },
+  3: { things: ['pillow', 'brick', 'chest', 'vent', 'cupboard', 'key', 'door'], pillow: 'spoon', brick: 'note', chest: 'screwdriver' },
+};
+
+export interface Escape {
+  level: Level;
+  /** The things in the bag now: what was found and not used up. */
+  bag: Item[];
+  /** What has been dealt with: it gives nothing more. `vent` is unscrewed, `lamps` behind it are all lit. */
+  done: Partial<Record<Thing | 'lamps', boolean>>;
+}
+export const newEscape = (level: Level): Escape => ({ level, bag: [], done: {} });
+
+export const held = (e: Escape): Item[] => [...e.bag];
+const drop = (e: Escape, ...items: Item[]): void => { e.bag = e.bag.filter((i) => !items.includes(i)); };
 
 /** The item a thing has to be used with (the vent only until its screws are out). */
 export const NEEDS: Partial<Record<Thing, Item>> = { brick: 'spoon', vent: 'screwdriver', key: 'rod', door: 'key' };
 
-/** `code`, `lamps`, `colors`: that puzzle opens. `no`: nothing happens. */
-export type Result = 'note' | 'spoon' | 'code' | 'lamps' | 'colors' | 'key' | 'out' | 'no';
+/** An item name: it was found. `code`, `lamps`, `colors`: that puzzle opens. `no`: nothing happens. */
+export type Result = 'spoon' | 'string' | 'note' | 'key' | 'code' | 'lamps' | 'colors' | 'out' | 'no';
 
 /** Tap `thing`, or use `item` from the bag on it; the state changes when something is gained without a puzzle. */
 export function use(e: Escape, thing: Thing, item: Item | null = null): Result {
-  const has = item !== null && item === NEEDS[thing] && held(e).includes(item);
-  if (thing === 'pillow' && !e.spoon) { e.spoon = true; return 'spoon'; }
-  if (thing === 'brick' && has) { e.note = true; return 'note'; }
-  if (thing === 'chest' && !e.screwdriver) return 'code';
-  if (thing === 'vent' && !e.string && (e.vent || has)) { e.vent = true; return 'lamps'; }
-  if (thing === 'cupboard' && !e.magnet) return 'colors';
-  if (thing === 'key' && has) { e.key = true; return 'key'; }
-  if (thing === 'door' && has) { e.out = true; return 'out'; }
+  const room = ROOMS[e.level];
+  if (!room.things.includes(thing)) return 'no';
+  const has = item !== null && item === NEEDS[thing] && e.bag.includes(item);
+  if (thing === 'pillow' && !e.done.pillow) { e.done.pillow = true; e.bag.push(room.pillow); return room.pillow; }
+  if (thing === 'brick' && has && room.brick) { drop(e, 'spoon'); e.done.brick = true; e.bag.push(room.brick); return room.brick; }
+  if (thing === 'chest' && !e.done.chest) return 'code';
+  if (thing === 'vent' && !e.done.lamps && (e.done.vent || has)) { drop(e, 'screwdriver'); e.done.vent = true; return 'lamps'; }
+  if (thing === 'cupboard' && !e.done.cupboard) return 'colors';
+  if (thing === 'key' && has) { drop(e, 'rod'); e.done.key = true; e.bag.push('key'); return 'key'; }
+  if (thing === 'door' && has) { drop(e, 'key'); e.done.door = true; return 'out'; }
   return 'no';
 }
 
 /** Put two things from the bag together: the magnet on the string makes a rod to fish with. */
 export function combine(e: Escape, a: Item, b: Item): boolean {
-  const bag = held(e);
-  if (!bag.includes(a) || !bag.includes(b) || [a, b].sort().join() !== 'magnet,string') return false;
-  e.rod = true;
+  if (!e.bag.includes(a) || !e.bag.includes(b) || [a, b].sort().join() !== 'magnet,string') return false;
+  drop(e, 'magnet', 'string');
+  e.bag.push('rod');
   return true;
 }
 
@@ -51,15 +72,23 @@ const same = (a: readonly number[], b: readonly number[]): boolean => a.length =
 
 // ---------- the chest: count what the note says ----------
 
-/** Creatures and things in the cell. The note names three of them, in the order of the chest's wheels; the rest are there to confuse. */
+/** Creatures and things in the cell. The chest's wheels stand for some of them; the rest are there to confuse. */
 export const COUNTED = ['🐭', '🕯️', '🕷️', '🦇'] as const;
+/** `counts` has one entry per kind in the cell, `order` the kind each wheel of the chest stands for. */
 export interface Count { counts: number[]; order: number[] }
-export const newCount = (rand: () => number): Count => ({ counts: COUNTED.map(() => 2 + Math.floor(rand() * 5)), order: shuffle(COUNTED.length, rand).slice(0, 3) });
+/** The second room is small: two wheels, three kinds, up to 4 of each. The third has three wheels, four kinds, up to 6. */
+export function newCount(rand: () => number, level: Level = 3): Count {
+  const [kinds, wheels, most] = level === 3 ? [4, 3, 6] : [3, 2, 4];
+  return { counts: Array.from({ length: kinds }, () => 2 + Math.floor(rand() * (most - 1))), order: shuffle(kinds, rand).slice(0, wheels) };
+}
 export const chestCode = (c: Count): number[] => c.order.map((k) => c.counts[k]);
 
 export function openChest(e: Escape, c: Count, entered: readonly number[]): boolean {
-  if (!same(chestCode(c), entered)) return false;
-  e.screwdriver = true;
+  const gift = ROOMS[e.level].chest;
+  if (!gift || e.done.chest || !same(chestCode(c), entered)) return false;
+  drop(e, 'note');
+  e.done.chest = true;
+  e.bag.push(gift);
   return true;
 }
 
@@ -76,8 +105,9 @@ export function newLamps(rand: () => number): boolean[] {
 }
 
 export function lightsOn(e: Escape, lamps: readonly boolean[]): boolean {
-  if (!lamps.every(Boolean)) return false;
-  e.string = true;
+  if (e.done.lamps || !lamps.every(Boolean)) return false;
+  e.done.lamps = true;
+  e.bag.push('string');
   return true;
 }
 
@@ -88,7 +118,8 @@ export const CHALK = 4;
 export const newColors = (rand: () => number): number[] => shuffle(CHALK, rand);
 
 export function openCupboard(e: Escape, order: readonly number[], entered: readonly number[]): boolean {
-  if (!same(order, entered)) return false;
-  e.magnet = true;
+  if (e.done.cupboard || !same(order, entered)) return false;
+  e.done.cupboard = true;
+  e.bag.push('magnet');
   return true;
 }

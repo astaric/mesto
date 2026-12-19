@@ -2,11 +2,33 @@ import { describe, expect, it } from 'vitest';
 import {
   CHALK, COUNTED, LAMPS, chestCode, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, toggle, use,
 } from './jailLogic';
+import { parseRoom } from './jailSave';
 import { CODE_LENGTH, WIRE_COLORS, colorCode, wireEnds } from '../westLogic';
 
 describe('jail', () => {
-  it('escapes only by going through every puzzle', () => {
-    const e = newEscape();
+  it('the first room is two steps: a spoon for the brick, the key behind it for the door', () => {
+    const e = newEscape(1);
+    for (const thing of ['brick', 'door', 'chest', 'key'] as const) expect(use(e, thing)).toBe('no');
+    expect(use(e, 'pillow')).toBe('spoon');
+    expect(use(e, 'brick', 'spoon')).toBe('key');
+    expect(held(e)).toEqual(['key']);
+    expect(use(e, 'door', 'key')).toBe('out');
+  });
+
+  it('the second room: count two things, tie the magnet to the string and fish the key', () => {
+    const e = newEscape(2);
+    expect(use(e, 'pillow')).toBe('string');
+    expect(use(e, 'chest')).toBe('code');
+    const count = newCount(() => 0.999, 2);
+    expect(chestCode(count)).toEqual([4, 4]);
+    expect(openChest(e, count, chestCode(count))).toBe(true);
+    expect(combine(e, 'string', 'magnet')).toBe(true);
+    expect(use(e, 'key', 'rod')).toBe('key');
+    expect(use(e, 'door', 'key')).toBe('out');
+  });
+
+  it('the third room is left only by going through every puzzle', () => {
+    const e = newEscape(3);
     for (const thing of ['brick', 'vent', 'key', 'door'] as const) expect(use(e, thing)).toBe('no');
     expect(use(e, 'pillow')).toBe('spoon');
     expect(use(e, 'brick')).toBe('no'); // the spoon has to be used on it
@@ -55,6 +77,13 @@ describe('jail', () => {
 
   it('every chalk colour appears once', () => {
     expect([...newColors(() => 0.3)].sort()).toEqual(Array.from({ length: CHALK }, (_, i) => i));
+  });
+});
+
+describe('jail save', () => {
+  it('starts at the first room unless a real room was saved', () => {
+    for (const raw of [null, 0, 4, 1.5, '2']) expect(parseRoom(raw)).toBe(1);
+    expect(parseRoom(3)).toBe(3);
   });
 });
 

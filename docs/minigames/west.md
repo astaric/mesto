@@ -16,8 +16,12 @@ The Wild West (`west/`, rules and tests in `westLogic.ts`); every game pays by s
 - **Bank job** (`BankRobbery.ts`): four puzzles in a row: join the alarm wires by colour, repeat `CODE_LENGTH` flashing colours at the
   vault door, tap the safe while the needle is on green (`LOCKS` times), then take `BAGS` money bags while the guard sleeps (he stirs
   before waking). Every wrong tap is a miss.
-- **Jail** (`jail/`, `jailLogic.ts`): a hard escape room, a chain of puzzles. Spoon under the pillow, loose brick, a note naming three
-  of the four counted things (the chest's code) → screwdriver → vent with a lights-all-on puzzle → string; cupboard whose colour lock is
-  the order of the chalk marks (by number of strokes) → magnet; magnet tied to the string (drag one onto the other, or tap both) fetches the guard's key, only while he is not looking. Found things
-  sit in a bag at the bottom (`held()`) and are used by dragging them onto a thing, or tapping them and then the thing (`NEEDS`).
+- **Jail** (`jail/`, `jailLogic.ts`): an escape game of three rooms, each harder (`ROOMS`). Escaping one goes straight into the next;
+  only the room you got to is saved (`jail-save`, `jailSave.ts`), and after the last one stars and coins are paid (misses of all the
+  rooms together) and it starts from room 1 again. Room 1: spoon under the pillow → loose brick → key → door. Room 2: string under the
+  pillow, a chest with two number wheels showing what to count → magnet; tie them and fish the guard's key (he sleeps longer). Room 3:
+  spoon, loose brick, a note naming three of the four counted things (the chest's code) → screwdriver → vent with a lights-all-on puzzle
+  → string; cupboard whose colour lock is the order of the chalk marks (by number of strokes) → magnet; then fish the key. Fishing while
+  the guard is awake and wrong codes cost stars. Found things sit in a bag at the bottom (`held()`) and are used by dragging them onto a
+  thing, or tapping them and then the thing (`NEEDS`).
   Wrong codes and fishing while he is awake cost stars.

@@ -1,6 +1,6 @@
 import { removeItem, SAVE_KEYS } from './storage';
 
-// What the reload button throws away: coins, the pet, the weapons, the hunting rifles, the sawmill stock, the idle sawmill's upgrades, the football and baseball teams, the Roman war and the forest record. Stars are only kept while the
+// What the reload button throws away: coins, the pet, the weapons, the hunting rifles, the sawmill stock, the idle sawmill's upgrades, the football and baseball teams, the Roman war, the jail room you got to and the forest record. Stars are only kept while the
 // page is open, so the reload itself clears them. The language choice stays.
 
 /** Erase everything the game saved (the page is reloaded right after, so the in-memory copies do not matter). */

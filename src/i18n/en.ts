@@ -114,6 +114,7 @@ export const en = {
   'ingredient.prawns': 'prawns',
   'ingredient.anchovies': 'anchovies',
   'pizza.afterOven': 'after the oven',
+  'pizza.menu': 'Pizzas',
   'pizza.margherita': 'Margherita',
   'pizza.romana': 'Romana',
   'pizza.mushroom': 'Mushroom',

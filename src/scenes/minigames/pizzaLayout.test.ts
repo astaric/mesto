@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { H, W } from '../../core/layout';
 import { INGREDIENTS, TIERS, isAfterBake } from './pizzaData';
-import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, tinAt, type Box } from './pizzaLayout';
+import { BIN, BOARD, HATCH, MENU_BAR, MENU_OK, OVEN, SHELF, TICKET, TINS, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onMenuOk, onPizza, onTicket, pizzaTarget, tinAt, type Box } from './pizzaLayout';
 
 const overlap = (a: Box, b: Box): boolean => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h;
 
@@ -37,17 +37,28 @@ describe('pizzeria layout', () => {
     expect(pizzaTarget(BIN.x, BIN.y)).toBe('bin');
   });
 
-  it('fits every pizza in the menu, apart from each other', () => {
-    const cells = [...TIERS.flat(), 'done'].map((_, i) => menuCell(i));
+  it('fits every pizza in the menu, apart from each other and reachable by scrolling', () => {
+    const n = TIERS.flat().length;
+    const cells = TIERS.flat().map((_, i) => menuCell(i));
+    const end = maxMenuScroll(n);
     cells.forEach((a, i) => {
       expect(a.x - a.w / 2).toBeGreaterThanOrEqual(0);
       expect(a.x + a.w / 2).toBeLessThanOrEqual(W);
-      expect(a.y + a.h / 2).toBeLessThanOrEqual(H);
+      expect(a.y - a.h / 2).toBeGreaterThanOrEqual(MENU_BAR.h);
       for (const b of cells.slice(i + 1)) expect(overlap(a, b)).toBe(false);
-      expect(menuAt(a.x, a.y, cells.length)).toBe(i);
+      expect(menuAt(a.x, Math.min(a.y, H - 1), n)).toBe(i);
     });
-    expect(menuAt(0, 0, cells.length)).toBeUndefined();
+    const last = menuCell(n - 1, end);
+    expect(last.y + last.h / 2).toBeLessThanOrEqual(H);
+    expect(menuAt(last.x, last.y, n, end)).toBe(n - 1);
+    expect(menuAt(0, 0, n)).toBeUndefined();
     expect(onHatch(HATCH.x, HATCH.y)).toBe(true);
+  });
+
+  it('closes the menu from the title bar, over whatever scrolled under it', () => {
+    const n = TIERS.flat().length;
+    expect(onMenuOk(MENU_OK.x, MENU_OK.y)).toBe(true);
+    expect(menuAt(MENU_OK.x, MENU_OK.y, n, maxMenuScroll(n))).toBeUndefined();
   });
 
   it('keeps the ticket apart from the tins, the window and the oven', () => {

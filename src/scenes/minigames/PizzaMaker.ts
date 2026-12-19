@@ -11,10 +11,10 @@ import {
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
 import { loadRotation, randomPizza, saveRotation, toggle } from './pizzaRotation';
-import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, placeAt, type Box, type Tin } from './pizzaLayout';
+import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, MENU_BAR, MENU_OK, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onMenuOk, onPizza, onTicket, pizzaTarget, placeAt, type Box, type Tin } from './pizzaLayout';
 import { loadArrangement, saveArrangement, swapPlaces } from './pizzaShelf';
 import { t } from '../../i18n';
-import { INK } from '../../core/theme';
+import { CREAM, INK } from '../../core/theme';
 import { earn, lose } from '../../core/profile';
 import { bankStars } from '../../core/stages';
 import { coinCounter, outlined, type CoinCounter } from '../../core/ui';
@@ -82,6 +82,9 @@ export class PizzaMaker extends StageScene {
   private tinViews: Phaser.GameObjects.Container[] = [];
   private hold?: { id: number; timer: Phaser.Time.TimerEvent };
   private menu?: Phaser.GameObjects.Container;
+  private menuList!: Phaser.GameObjects.Container; // the cards, moved up as the menu scrolls
+  private menuFinger?: { id: number; y: number; from: number; moved: boolean };
+  private menuScroll = 0;
   private bubble?: Phaser.GameObjects.Container;
   private bubbleAt = 0;                 // when it opened: a tap right away is not an answer to it
   private pizza!: Phaser.GameObjects.Container;
@@ -96,7 +99,7 @@ export class PizzaMaker extends StageScene {
     this.served = 0; this.clean = 0; this.wrongOnce = false; this.order = [];
     this.busy = true; this.baked = false; this.drag = undefined;
     this.customer = undefined; this.ticket = undefined; this.bubble = undefined;
-    this.hold = undefined; this.menu = undefined;
+    this.hold = undefined; this.menu = undefined; this.menuFinger = undefined;
     this.rotation = loadRotation();
     this.arrangement = loadArrangement();
     this.tinViews = [];
@@ -109,6 +112,9 @@ export class PizzaMaker extends StageScene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.carry(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.drop(p));
     this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => this.drop(p));
+    this.input.on('wheel', (_p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
+      if (this.menu) this.scrollMenu(this.menuScroll + dy);
+    });
 
     this.nextCustomer();
   }
@@ -191,7 +197,7 @@ export class PizzaMaker extends StageScene {
 
   private grab(p: Phaser.Input.Pointer): void {
     if (this.leaving) return;
-    if (this.menu) { this.choose(p); return; }
+    if (this.menu) { this.menuFinger ??= { id: p.id, y: p.y, from: this.menuScroll, moved: false }; return; }
     if (this.bubble) { this.closeBubble(); return; }
     if (this.ticket && onTicket(p.x, p.y)) { this.flipTicket(); return; } // reading is always allowed
     if (this.busy || this.drag) return;
@@ -220,6 +226,12 @@ export class PizzaMaker extends StageScene {
   }
 
   private carry(p: Phaser.Input.Pointer): void {
+    const f = this.menuFinger;
+    if (f?.id === p.id) {
+      f.moved ||= p.getDistance() >= TAP_SLOP;
+      if (f.moved) this.scrollMenu(f.from + f.y - p.y);
+      return;
+    }
     if (this.hold?.id === p.id && p.getDistance() >= TAP_SLOP) this.endHold();
     const d = this.drag;
     if (!d || d.id !== p.id) return;
@@ -231,6 +243,12 @@ export class PizzaMaker extends StageScene {
   }
 
   private drop(p: Phaser.Input.Pointer): void {
+    const f = this.menuFinger;
+    if (f?.id === p.id) {
+      this.menuFinger = undefined;
+      if (!f.moved && this.menu) this.choose(p);
+      return;
+    }
     if (this.hold?.id === p.id) this.endHold();
     const d = this.drag;
     if (!d || d.id !== p.id) return;
@@ -390,27 +408,37 @@ export class PizzaMaker extends StageScene {
       const tick = this.add.image(w / 2 - 55, -h / 2 + 55, 'pizza-check').setScale(0.25).setName('tick');
       return this.add.container(x, y, [face, tick]).setName(pizza.id);
     });
-    const done = menuCell(cards.length); // the free place after the last pizza closes the menu
-    const ok = this.add.image(done.x, done.y, 'pizza-check').setScale(0.8);
-    this.menu = this.add.container(0, 0, [shade, ...cards, ok]).setDepth(9500);
+    this.menuList = this.add.container(0, 0, cards);
+    this.menuScroll = 0;
+    // the title bar lies over the list, which scrolls under it
+    const bar = this.add.rectangle(MENU_BAR.x, MENU_BAR.y, MENU_BAR.w, MENU_BAR.h, CREAM);
+    const edge = this.add.rectangle(MENU_BAR.x, MENU_BAR.h, MENU_BAR.w, 8, INK);
+    const title = text(this, MENU_BAR.x, MENU_BAR.y, t('pizza.menu'), 72);
+    const ok = fit(this.add.image(MENU_OK.x, MENU_OK.y, 'pizza-check'), 130);
+    this.menu = this.add.container(0, 0, [shade, this.menuList, bar, edge, title, ok]).setDepth(9500);
     this.showTicks();
+  }
+
+  private scrollMenu(to: number): void {
+    this.menuScroll = Phaser.Math.Clamp(to, 0, maxMenuScroll(TIERS.flat().length));
+    this.menuList.y = -this.menuScroll;
   }
 
   private showTicks(): void {
     for (const { id } of TIERS.flat()) {
-      const card = this.menu!.getByName(id) as Phaser.GameObjects.Container;
+      const card = this.menuList.getByName(id) as Phaser.GameObjects.Container;
       const on = this.rotation.has(id);
       (card.getByName('face') as Phaser.GameObjects.Container).setAlpha(on ? 1 : 0.35);
       (card.getByName('tick') as Phaser.GameObjects.Image).setVisible(on);
     }
   }
 
-  /** A tap on a pizza in the menu ticks or unticks it; a tap on the big check closes the menu. */
+  /** A tap on a pizza in the menu ticks or unticks it; a tap on the check in the title bar closes the menu. */
   private choose(p: Phaser.Input.Pointer): void {
     const all = TIERS.flat();
-    const i = menuAt(p.x, p.y, all.length + 1);
+    if (onMenuOk(p.x, p.y)) { this.closeMenu(); return; }
+    const i = menuAt(p.x, p.y, all.length, this.menuScroll);
     if (i === undefined) return;
-    if (i === all.length) { this.closeMenu(); return; }
     if (!toggle(this.rotation, all[i].id)) { sfx.boing(); return; }
     sfx.pop();
     saveRotation(this.rotation);

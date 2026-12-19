@@ -108,6 +108,7 @@ export const sl: Record<Key, string> = {
   'ingredient.prawns': 'gamberi',
   'ingredient.anchovies': 'slani fileti',
   'pizza.afterOven': 'po peki',
+  'pizza.menu': 'Pice',
   'pizza.margherita': 'Margerita',
   'pizza.romana': 'Romana',
   'pizza.mushroom': 'Gobova',

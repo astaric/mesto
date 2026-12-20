@@ -10,11 +10,12 @@ import { circleButton, outlined } from '../core/ui';
 import { t } from '../i18n';
 import { NORTH, START, WORLD_H, WORLD_W, exitPoint, inDoorZone, isBlocked, type Rect } from './city/town';
 import { TownView, type Door } from './city/draw';
+import { doorstep, findPath, followPath, tappedDoor, type Point } from './city/path';
 
 const SPEED = 560;
 const JOY = { x: 300, y: 1250, r: 140 };
 
-/** Top-down-ish town: walk with the joystick, step into a building's door to play its game. */
+/** Top-down-ish town: walk with the joystick or tap where to go, step into a building's door to play its game. */
 export class CityHub extends GameScene {
   private player!: Phaser.GameObjects.Container;
   private body!: Phaser.GameObjects.Image;
@@ -22,6 +23,8 @@ export class CityHub extends GameScene {
   private walls: Rect[] = [];
   private doors: Door[] = [];
   private joy!: Joystick;
+  private path: Point[] = []; // where a tap is taking the player; empty when they walk by hand or stand
+  private marker!: Phaser.GameObjects.Ellipse;
   private rightHud: { o: Phaser.GameObjects.GameObject & { x: number; y: number }; fromRight: number }[] = [];
   private hint!: Phaser.GameObjects.Text;
   private home!: Phaser.GameObjects.Container;
@@ -32,6 +35,7 @@ export class CityHub extends GameScene {
     this.fadeInScene(0x7fd69a);
     this.cameras.main.setBounds(0, -NORTH, WORLD_W, WORLD_H + NORTH);
 
+    this.path = [];
     const town = new TownView(this, currentJourney().stages);
     this.walls = town.walls;
     this.doors = town.doors;
@@ -81,7 +85,25 @@ export class CityHub extends GameScene {
   }
 
   private setupInput(): void {
-    this.joy = new Joystick(this, { ...JOY, zone: { maxX: 640, minY: 900 }, depth: 5000 });
+    this.joy = new Joystick(this, { ...JOY, zone: { maxX: 520, minY: 1030 }, depth: 5000 });
+    this.marker = this.add.ellipse(0, 0, 90, 44).setStrokeStyle(10, 0xffffff).setDepth(-8000).setVisible(false);
+    this.tweens.add({ targets: this.marker, scale: 1.3, duration: 450, yoyo: true, repeat: -1 });
+    // registered after the joystick's own listener, so `owns` already knows the finger that took the stick
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: unknown[]) => {
+      if (this.leaving || over.length || this.joy.owns(p)) return;
+      this.walkTo(p.worldX, p.worldY);
+    });
+  }
+
+  /** Walk to a tapped spot around the buildings; a tap on a building walks in through its door. */
+  private walkTo(x: number, y: number): void {
+    const door = tappedDoor(this.doors, x, y);
+    // other doors count as solid, or the way past a building would lead into it
+    const solid = (px: number, py: number): boolean => isBlocked(this.walls, px, py) || this.doors.some(d => d !== door && inDoorZone(d, px, py));
+    this.path = findPath(solid, this.player, door ? doorstep(door) : { x, y });
+    const end = this.path[this.path.length - 1];
+    if (end) this.marker.setPosition(end.x, end.y).setVisible(true);
+    else this.marker.setVisible(false);
   }
 
   // ---------- per-frame ----------
@@ -91,15 +113,26 @@ export class CityHub extends GameScene {
     const dt = Math.min(delta, 50) / 1000;
 
     const v = this.joy.read();
+    const byHand = v.lengthSq() > 0.01;
+    if (byHand) this.path = [];
+    const moving = byHand || this.path.length > 0;
+    let heading = v.x; // which way to face
 
-    const moving = v.lengthSq() > 0.01;
-    if (moving) {
+    if (byHand) {
       // Slide along walls: try each axis on its own.
       const nx = this.player.x + v.x * SPEED * dt;
       if (!isBlocked(this.walls, nx, this.player.y)) this.player.x = nx;
       const ny = this.player.y + v.y * SPEED * dt;
       if (!isBlocked(this.walls, this.player.x, ny)) this.player.y = ny;
-      if (Math.abs(v.x) > 0.1) this.body.setFlipX(v.x < 0);
+    } else if (moving) {
+      const next = followPath(this.player, this.path, SPEED * dt);
+      heading = (next.x - this.player.x) / (SPEED * dt);
+      this.player.setPosition(next.x, next.y);
+    }
+    if (!this.path.length) this.marker.setVisible(false);
+
+    if (moving) {
+      if (Math.abs(heading) > 0.1) this.body.setFlipX(heading < 0);
       this.body.setAngle(Math.sin(this.time.now / 70) * 4);
     } else {
       this.body.setAngle(0);
@@ -130,6 +163,8 @@ export class CityHub extends GameScene {
     const stage = d.stage;
     const target = enterStage(stage);
     sfx.whoosh();
+    this.path = [];
+    this.marker.setVisible(false);
     this.tweens.add({ targets: this.player, x: d.x, y: d.y - 20, scale: 0.7, alpha: 0, duration: 450 });
     if (this.pet) this.tweens.add({ targets: this.pet, x: d.x, y: d.y, alpha: 0, duration: 450 });
     this.fadeToScene(target.scene, target.data, 500);

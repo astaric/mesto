@@ -10,8 +10,12 @@ import {
   BODY_H, BOTTOM_BASE, CLEARING, FARM_X, FOUNTAIN, NORTH, PATH, PATH_X, ROAD_Y, ROOF_D, SOUTH_BASE, SOUTH_ROAD_END, STREET2_E, TOP_BASE, TOWN_E,
   WALL_H, WORLD_H, WORLD_W, MAX_Y, YARD_END, YARD_WALK, spots, type Rect, type Spot,
 } from './town';
+import type { TapDoor } from './path';
 
-export interface Door { x: number; y: number; stage: Stage; wide?: boolean }
+export interface Door extends TapDoor { stage: Stage }
+
+/** The rectangle `half` wide each side of `x` and `height` up from the ground line `base`: a building as tapped. */
+const above = (x: number, base: number, half: number, height: number): Rect => ({ x0: x - half, y0: base - height, x1: x + half, y1: base });
 
 const nearStadium = (x: number): boolean => spots.some(s => s.kind === 'stadium' && Math.abs(s.x - x) < s.w / 2 + 60);
 
@@ -240,7 +244,7 @@ export class TownView {
     }
     this.addSign(c, stage, 360, -400);
     this.addStars(c, stage, -400);
-    this.doors.push({ x: s.x, y: s.base, stage });
+    this.doors.push({ x: s.x, y: s.base, stage, area: above(s.x, s.base, 340, 550) });
   }
 
   /** The hunting lookout in the clearing: a wooden tower, entered by its ladder (the door is at the ladder's foot). */
@@ -252,7 +256,7 @@ export class TownView {
     this.addSign(c, stage, 360, -img.displayHeight - 70);
     this.addStars(c, stage, -img.displayHeight - 70);
     for (const dx of [-88, 88]) this.walls.push({ x0: s.x + dx - 25, y0: s.base - 40, x1: s.x + dx + 25, y1: s.base }); // the legs
-    this.doors.push({ x: s.x + 126, y: s.base, stage, wide: true });
+    this.doors.push({ x: s.x + 126, y: s.base, stage, wide: true, area: above(s.x, s.base, 180, img.displayHeight + 220) });
   }
 
   /** The sawmill in the clearing: a brick factory with a chimney (puffing smoke) and a log pile; the door is in the middle of its front. */
@@ -271,7 +275,7 @@ export class TownView {
       this.scene.tweens.add({ targets: puff, y: cy - 190, x: cx + 50, scale: 2.2, alpha: 0, duration: 3000, delay: i * 1000, repeat: -1 });
     }
     this.walls.push({ x0: s.x - 205, y0: s.base - img.displayHeight, x1: s.x + 205, y1: s.base });
-    this.doors.push({ x: s.x, y: s.base, stage });
+    this.doors.push({ x: s.x, y: s.base, stage, area: above(s.x, s.base, 230, img.displayHeight + 220) });
   }
 
   /** The stadium: a round stand with floodlights; the door is the gate in the middle. */
@@ -283,7 +287,7 @@ export class TownView {
     this.addSign(c, stage, 360, -img.displayHeight - 60);
     this.addStars(c, stage, -img.displayHeight - 60);
     this.walls.push({ x0: s.x - s.w / 2, y0: s.base - img.displayHeight, x1: s.x + s.w / 2, y1: s.base });
-    this.doors.push({ x: s.x, y: s.base, stage });
+    this.doors.push({ x: s.x, y: s.base, stage, area: above(s.x, s.base, s.w / 2, img.displayHeight + 210) });
   }
 
   /** The fishing boat: moored in a pond with a wooden jetty to its door at the pond's near edge. */
@@ -300,7 +304,7 @@ export class TownView {
     c.add([img, g]);
     this.addSign(c, stage, 360, -430);
     this.addStars(c, stage, -430);
-    this.doors.push({ x: s.x, y: s.base, stage });
+    this.doors.push({ x: s.x, y: s.base, stage, area: above(s.x, s.base, 300, 580) });
     this.walls.push({ x0: s.x - 500, y0: s.base - 330, x1: s.x + 500, y1: s.base }); // the pond
   }
 
@@ -311,7 +315,7 @@ export class TownView {
     this.addSign(c, stage, 360, -430);
     this.addStars(c, stage, -430);
     for (const dx of [-135, 135]) this.walls.push({ x0: s.x + dx - 25, y0: s.base - 40, x1: s.x + dx + 25, y1: s.base }); // the sides of the arch
-    this.doors.push({ x: s.x, y: s.base, stage });
+    this.doors.push({ x: s.x, y: s.base, stage, area: above(s.x, s.base, 180, 580) });
   }
 
   private addBuilding(s: Spot): void {
@@ -351,7 +355,7 @@ export class TownView {
 
     this.addSign(c, stage, s.w - 100, -WALL_H + 80);
     this.addStars(c, stage, -WALL_H + 80);
-    this.doors.push({ x: s.x, y: s.base, stage });
+    this.doors.push({ x: s.x, y: s.base, stage, area: above(s.x, s.base, hw + 24, BODY_H + 70) });
     this.walls.push({ x0: s.x - hw - 20, y0: s.base - BODY_H, x1: s.x + hw + 20, y1: s.base });
   }
 

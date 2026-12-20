@@ -51,7 +51,7 @@ export const sl: Record<Key, string> = {
   'transform.done': 'Ta-da! Čas za nugete!',
   'feed.nugget': 'Vrzi nuget v usta!',
   'feed.monster': 'Nahrani pošast!',
-  'city.hint': 'Vstopi v stavbo!',
+  'city.hint': 'Tapni stavbo in pojdi tja!',
   'checkout.scan': 'Skeniraj izdelke!',
   'pets.choose': 'Izberi žival!',
   'pets.friend': 'Nov prijatelj!',

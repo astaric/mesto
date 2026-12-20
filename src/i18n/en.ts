@@ -56,7 +56,7 @@ export const en = {
   'transform.done': 'Ta-da! Time for nuggets!',
   'feed.nugget': 'Throw the nugget in its mouth!',
   'feed.monster': 'Feed the monster!',
-  'city.hint': 'Walk into a building!',
+  'city.hint': 'Tap a building to go there!',
   'checkout.scan': 'Scan the items!',
   'pets.choose': 'Pick an animal!',
   'pets.friend': 'New friend!',

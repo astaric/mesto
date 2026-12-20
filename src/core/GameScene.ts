@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import type { SceneKey } from '../scenes/registry';
 import { CREAM, FADE_RGB } from './theme';
 import { loadSceneArt } from './loadArt';
-import { W, H, viewSize } from './layout';
+import { W, H, fitScreen } from './layout';
+import { safeInsets } from './safeArea';
 
 /** Base for the scenes that fade in and out: one place for the fade colour and the fade-then-start sequence. */
 export abstract class GameScene extends Phaser.Scene {
@@ -10,6 +11,12 @@ export abstract class GameScene extends Phaser.Scene {
   /** The visible part of the screen, in the coordinates HUD objects are placed in (see `fillScreen`). */
   get screenRect(): Phaser.Geom.Rectangle { return this.rect ??= new Phaser.Geom.Rectangle(0, 0, W, H); }
   private rect?: Phaser.Geom.Rectangle;
+  /** The part of `screenRect` the status bar and the like do not cover: HUD goes inside it. */
+  get safeRect(): Phaser.Geom.Rectangle { return this.safeBox ??= new Phaser.Geom.Rectangle(0, 0, W, H); }
+  private safeBox?: Phaser.Geom.Rectangle;
+  /** Where the design area sits on the canvas when it is in the middle: for scenes that place the camera themselves. */
+  get designOrigin(): { x: number; y: number } { return this.origin ??= { x: 0, y: 0 }; }
+  private origin?: { x: number; y: number };
   private watchers: ((view: Phaser.Geom.Rectangle) => void)[] = [];
   private unfill?: () => void;
 
@@ -38,19 +45,22 @@ export abstract class GameScene extends Phaser.Scene {
   }
 
   /** Use the whole screen instead of letterboxing the W x H design area (`fadeInScene` does this). By default the
-   *  camera keeps the design area in the middle, so coordinates stay as designed and `screenRect` reaches past it (its
-   *  `x`/`y` are zero or negative). A scene that moves the camera itself calls this again with `centre: false`, and
-   *  `screenRect` is then the canvas, the coordinates of its `setScrollFactor(0)` objects. The next scene starts over. */
+   *  camera keeps the design area in the middle of the safe part of the screen, so coordinates stay as designed and
+   *  `screenRect` reaches past it (its `x`/`y` are zero or negative). A scene that moves the camera itself calls this
+   *  again with `centre: false`, and `screenRect` and `safeRect` are then in canvas coordinates, those of its
+   *  `setScrollFactor(0)` objects. The next scene starts over. */
   fillScreen({ centre = true } = {}): void {
     this.unfill?.();
     if (!centre) this.cameras.main.setScroll(0, 0);
     const apply = (): void => {
-      const { width, height } = viewSize(this.scale.parentSize.width, this.scale.parentSize.height);
+      const { width, height, safe, origin } = fitScreen(this.scale.parentSize.width, this.scale.parentSize.height, safeInsets());
       // setGameSize comes back here through 'resize'
       if (width !== this.scale.width || height !== this.scale.height) { this.scale.setGameSize(width, height); return; }
-      if (centre) this.screenRect.setTo((W - width) / 2, (H - height) / 2, width, height);
-      else this.screenRect.setTo(0, 0, width, height);
-      if (centre) this.cameras.main.setScroll(this.screenRect.x, this.screenRect.y);
+      this.origin = origin;
+      const dx = centre ? -origin.x : 0, dy = centre ? -origin.y : 0;
+      this.screenRect.setTo(dx, dy, width, height);
+      this.safeRect.setTo(dx + safe.x, dy + safe.y, safe.width, safe.height);
+      if (centre) this.cameras.main.setScroll(dx, dy);
       this.watchers.forEach((watch) => watch(this.screenRect));
     };
     const stop = (): void => {
@@ -75,15 +85,16 @@ export abstract class GameScene extends Phaser.Scene {
     });
   }
 
-  /** Run `watch` now and whenever the screen changes shape: for what depends on `screenRect`. */
+  /** Run `watch` now and whenever the screen changes shape: for what depends on `screenRect` or `safeRect`. */
   onView(watch: (view: Phaser.Geom.Rectangle) => void): void {
     this.watchers.push(watch);
     watch(this.screenRect);
   }
 
-  /** Place a HUD object at design position (x, y), keeping its distance from the nearest screen edge (or the middle). */
+  /** Place a HUD object at design position (x, y), keeping its distance from the nearest edge (or the middle) of `safeRect`. */
   pin<T extends { setPosition(x: number, y: number): unknown }>(o: T, x: number, y: number): T {
-    this.onView((v) => {
+    this.onView(() => {
+      const v = this.safeRect;
       const at = (p: number, size: number, start: number, length: number): number =>
         p < size * 0.3 ? start + p : p > size * 0.7 ? start + length - (size - p) : start + length / 2 + (p - size / 2);
       o.setPosition(at(x, W, v.x, v.width), at(y, H, v.y, v.height));

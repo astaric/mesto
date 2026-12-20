@@ -26,6 +26,8 @@ export class Joystick {
   private readonly fixed: boolean;
   private id: number | null = null;
   private enabled = true;
+  // how far the safe part of the screen is from where the design area's left and bottom edges would be
+  private shift = 0;
   private lift = 0;
   private readonly origin = new Phaser.Math.Vector2();
   private readonly stick = new Phaser.Math.Vector2(); // -1..1 per axis
@@ -49,10 +51,12 @@ export class Joystick {
     const kb = scene.input.keyboard;
     if (kb) { this.keys = kb.createCursorKeys(); this.wasd = kb.addKeys('W,A,S,D') as typeof this.wasd; }
 
-    // the stick and its zone keep their distance from the bottom of the screen (the canvas's left edge is the screen's)
+    // the stick and its zone keep their distance from the left and bottom of the safe part of the screen
     if (scene instanceof GameScene) scene.onView(() => {
-      this.lift = scene.scale.height - H;
-      if (this.fixed) { this.origin.set(opts.x!, opts.y! + this.lift); this.base.setPosition(this.origin.x, this.origin.y); }
+      // canvas coordinates, whether or not the camera is centred on the design area
+      this.shift = scene.safeRect.x - scene.screenRect.x;
+      this.lift = scene.safeRect.bottom - scene.screenRect.y - H;
+      if (this.fixed) { this.origin.set(opts.x! + this.shift, opts.y! + this.lift); this.base.setPosition(this.origin.x, this.origin.y); }
       this.reset();
     });
 
@@ -100,7 +104,7 @@ export class Joystick {
     if (!this.fixed) { this.base.setVisible(false); this.knob.setVisible(false); }
   }
 
-  private inZone(p: Phaser.Input.Pointer): boolean { return p.x < this.o.zone.maxX && p.y > this.o.zone.minY + this.lift; }
+  private inZone(p: Phaser.Input.Pointer): boolean { return p.x < this.o.zone.maxX + this.shift && p.y > this.o.zone.minY + this.lift; }
 
   private onDown(p: Phaser.Input.Pointer): void {
     if (!this.enabled || this.id !== null || !this.inZone(p)) return;

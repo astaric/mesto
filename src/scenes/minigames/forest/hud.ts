@@ -38,7 +38,7 @@ export class ForestHud {
     this.ammoBar = scene.add.graphics().setDepth(1000);
     this.ammoText = scene.pin(this.label(W - 310, H - 150, '', 54).setOrigin(0.5), W - 310, H - 150);
     // drawn in design coordinates, moved to the bottom-right corner as a whole
-    scene.onView((v) => this.ammoBar.setPosition(v.right - W, v.bottom - H));
+    scene.onView(() => this.ammoBar.setPosition(scene.safeRect.right - W, scene.safeRect.bottom - H));
     this.bossBar = scene.add.graphics().setDepth(1100);
 
     // The first few runs also explain what not to shoot and what to dodge, and keep the hint up longer.

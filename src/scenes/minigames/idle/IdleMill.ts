@@ -89,8 +89,9 @@ export class IdleMill extends StageScene {
       const top = this.add.rectangle(W / 2, 0, W, TOP_BAND, 0xffffff, 0.3);
       const bottom = this.add.rectangle(W / 2, 0, W, H - BOTTOM_BAND, 0xffffff, 0.35);
       this.onView((v) => {
-        top.setPosition(W / 2, v.y + TOP_BAND / 2).setSize(v.width, TOP_BAND);
-        bottom.setPosition(W / 2, v.bottom - (H - BOTTOM_BAND) / 2).setSize(v.width, H - BOTTOM_BAND);
+        const high = this.safeRect.y + TOP_BAND - v.y, deep = v.bottom - this.safeRect.bottom + H - BOTTOM_BAND;
+        top.setPosition(W / 2, v.y + high / 2).setSize(v.width, high);
+        bottom.setPosition(W / 2, v.bottom - deep / 2).setSize(v.width, deep);
       });
       this.pin(hudTitle(this, t('idle.title')), W / 2, HUD.titleY);
       this.coins = coinCounter(this);
@@ -100,8 +101,8 @@ export class IdleMill extends StageScene {
         const name = text(this, x, y - 55, t(key), 40).setWordWrapWidth(250);
         const count = text(this, x, y + 30, '0', 90);
         this.counters.push(count);
-        this.onView((v) => { // the row of cards stays together, at the bottom of the screen
-          const low = v.bottom - H;
+        this.onView(() => { // the row of cards stays together, at the bottom of the screen
+          const low = this.safeRect.bottom - H;
           card.setY(y + low); name.setY(y - 55 + low); count.setY(y + 30 + low);
         });
       });
@@ -173,7 +174,7 @@ export class IdleMill extends StageScene {
       if (d?.id !== p.id) return;
       this.drag = null;
       const onHud = ui.getWorldPoint(p.x, p.y).y;
-      if (d.moved || onHud < this.screenRect.y + TOP_BAND || onHud > this.screenRect.bottom - (H - BOTTOM_BAND)) return;
+      if (d.moved || onHud < this.safeRect.y + TOP_BAND || onHud > this.safeRect.bottom - (H - BOTTOM_BAND)) return;
       const w = cam.getWorldPoint(p.x, p.y);
       const hit = this.view.hit(w.x, w.y);
       if (!hit) return;

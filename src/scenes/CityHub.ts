@@ -22,7 +22,7 @@ export class CityHub extends GameScene {
   private walls: Rect[] = [];
   private doors: Door[] = [];
   private joy!: Joystick;
-  private rightHud: { o: Phaser.GameObjects.GameObject & { x: number }; fromRight: number }[] = [];
+  private rightHud: { o: Phaser.GameObjects.GameObject & { x: number; y: number }; fromRight: number }[] = [];
   private hint!: Phaser.GameObjects.Text;
   private home!: Phaser.GameObjects.Container;
 
@@ -52,14 +52,14 @@ export class CityHub extends GameScene {
     this.fillScreen({ centre: false });
     this.setupInput();
     this.pin(this.home, 100, 100);
-    this.onView((view) => this.placeHud(view));
+    this.onView(() => this.placeHud(this.safeRect));
     this.cameras.main.centerOn(start.x, start.y);
   }
 
   /** The camera follows the player, so the HUD is in screen coordinates: keep it against the screen's edges. */
-  private placeHud({ width }: Phaser.Geom.Rectangle): void {
-    this.rightHud.forEach(r => { r.o.x = width - r.fromRight; });
-    this.hint.x = width / 2;
+  private placeHud(safe: Phaser.Geom.Rectangle): void {
+    this.rightHud.forEach(r => { r.o.x = safe.right - r.fromRight; r.o.y = safe.y + 90; });
+    this.hint.setPosition(safe.centerX, safe.y + 140);
   }
 
   // ---------- HUD + input ----------

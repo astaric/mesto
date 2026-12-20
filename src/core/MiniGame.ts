@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { H } from './layout';
+import { W, H } from './layout';
 import { progress, currentJourney, hubScene, advanceFlow, bankStars } from './stages';
 import { sfx } from './sfx';
 import { GameScene } from './GameScene';
@@ -29,7 +29,7 @@ export abstract class StageScene extends GameScene {
     const { message = 'common.bravo', ms = WIN_MS, pay = false, noStars = false } = opts;
     sfx.yay();
     // screen coordinates (nothing here scrolls): the middle of the canvas, which `fillScreen` may have made bigger
-    const cx = this.scale.width / 2, cy = (this.scale.height - H) / 2 + H * 0.3;
+    const cx = this.designOrigin.x + W / 2, cy = this.designOrigin.y + H * 0.3;
     const banner = outlined(text(this, cx, cy, t(message), 130).setDepth(8000), '#ffffff', 16).setScale(0).setScrollFactor(0);
     this.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.out' });
     // `noStars`: a game with no result to bank (two children playing each other) shows only the banner

@@ -298,7 +298,7 @@ export class Sawmill extends StageScene {
   }
 
   /** The screen position of an icon in the stock bar, which hangs at the top middle. */
-  private stockAt(icon: { x: number; y: number }): { x: number; y: number } { return { x: icon.x + this.spare.x, y: icon.y }; }
+  private stockAt(icon: { x: number; y: number }): { x: number; y: number } { return { x: icon.x + this.designOrigin.x, y: icon.y + this.safeRect.y - this.screenRect.y }; }
 
   /** The hired workers standing outside: the lumberjack in the forest, the others by their workplace. Rebuilt when something changes. */
   private buildTownWorkers(): void {
@@ -370,17 +370,12 @@ export class Sawmill extends StageScene {
 
   /** Inside a building the camera stands still with the design area in the middle of the screen. */
   private centreInside(): void {
-    this.cameras.main.removeBounds().setScroll(-this.spare.x, -this.spare.y);
+    this.cameras.main.removeBounds().setScroll(-this.designOrigin.x, -this.designOrigin.y);
   }
 
   private followWorldAgain(): void {
     const w = Math.max(WORLD_W, this.screenRect.width);
-    this.cameras.main.setBounds((WORLD_W - w) / 2, -this.spare.y, w, this.screenRect.height);
-  }
-
-  /** How much more than the design area the screen shows on each side, and above and below it. */
-  private get spare(): { x: number; y: number } {
-    return { x: (this.screenRect.width - W) / 2, y: (this.screenRect.height - H) / 2 };
+    this.cameras.main.setBounds((WORLD_W - w) / 2, -this.designOrigin.y, w, this.screenRect.height);
   }
 
   private showTab(tab: Place): void {
@@ -411,9 +406,9 @@ export class Sawmill extends StageScene {
     this.logLabel = text(this, LOG_ICON.x + 200, STOCK_Y, String(this.s.logs), 76).setDepth(HUD + 1);
     this.plankLabel = text(this, PLANK_ICON.x + 230, STOCK_Y, String(this.s.planks), 76).setDepth(HUD + 1);
     // `pin` reads x from the thirds of the design width; the bar is one piece in the middle
-    this.onView((v) => {
-      this.logLabel.setX(LOG_ICON.x + 200 + (v.width - W) / 2);
-      this.plankLabel.setX(PLANK_ICON.x + 230 + (v.width - W) / 2);
+    this.onView(() => {
+      this.logLabel.setX(LOG_ICON.x + 200 + this.designOrigin.x);
+      this.plankLabel.setX(PLANK_ICON.x + 230 + this.designOrigin.x);
     });
   }
 
@@ -444,8 +439,8 @@ export class Sawmill extends StageScene {
     if (fresh < 0) return;
     bankStars(millStars(this.s));
     sfx.ding();
-    const star = this.add.image(W / 2 + this.spare.x, 560 + this.spare.y, 'star').setDepth(7000).setScale(0).setScrollFactor(0);
-    const label = outlined(text(this, W / 2 + this.spare.x, 720 + this.spare.y, t(GOAL_KEY[fresh]), 72).setDepth(7000)).setScale(0).setScrollFactor(0);
+    const star = this.add.image(W / 2 + this.designOrigin.x, 560 + this.designOrigin.y, 'star').setDepth(7000).setScale(0).setScrollFactor(0);
+    const label = outlined(text(this, W / 2 + this.designOrigin.x, 720 + this.designOrigin.y, t(GOAL_KEY[fresh]), 72).setDepth(7000)).setScale(0).setScrollFactor(0);
     this.tweens.add({ targets: [star, label], scale: 1, duration: 350, ease: 'Back.out' });
     this.tweens.add({ targets: [star, label], alpha: 0, delay: 1700, duration: 500, onComplete: () => { star.destroy(); label.destroy(); } });
   }

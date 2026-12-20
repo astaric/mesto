@@ -159,7 +159,7 @@ export class HuntLookout extends StageScene {
     this.buildWorld();
 
     // your own rifle at the bottom of the screen, and the deer on your shoulder when you carry one
-    this.gun = this.add.image(W / 2 + this.spare.x, GUN_Y + 2 * this.spare.y, this.weapon.tex).setOrigin(0.5, 1).setDepth(2000).setScrollFactor(0);
+    this.gun = this.add.image(W / 2 + this.designOrigin.x, GUN_Y + this.drop, this.weapon.tex).setOrigin(0.5, 1).setDepth(2000).setScrollFactor(0);
     this.gun.setScale(640 / this.gun.height);
     this.carryImg = this.add.image(this.screenRect.width - 430, this.screenRect.height - 190, 'deer-dead').setScale(0.9).setAngle(-12).setDepth(2100).setScrollFactor(0).setVisible(false);
 
@@ -197,13 +197,11 @@ export class HuntLookout extends StageScene {
   /** Point the camera `dx` to the side of the design area, which stays in the middle of the screen. */
   private look(dx: number): void {
     this.lookX = dx;
-    this.cameras.main.setScroll(dx - (this.screenRect.width - W) / 2, -(this.screenRect.height - H) / 2);
+    this.cameras.main.setScroll(dx - this.designOrigin.x, -this.designOrigin.y);
   }
 
-  /** How much more than the design area the screen shows on each side, and below it. */
-  private get spare(): { x: number; y: number } {
-    return { x: (this.screenRect.width - W) / 2, y: (this.screenRect.height - H) / 2 };
-  }
+  /** How far below `y` the design area's bottom edge the bottom of the screen is. */
+  private get drop(): number { return this.screenRect.height - H; }
 
   // ---------- world and HUD ----------
 
@@ -252,7 +250,7 @@ export class HuntLookout extends StageScene {
     this.ammoGfx = this.add.graphics().setDepth(5000).setScrollFactor(0);
     this.actionBtn = tapButton(this, W - 380, 1400, '', () => this.onAction()).setDepth(5000).setScrollFactor(0);
     this.pin(this.actionBtn, W - 380, 1400);
-    this.onView(() => this.ammoGfx.setPosition(0, this.screenRect.height - H));
+    this.onView(() => this.ammoGfx.setPosition(0, this.safeRect.bottom - H));
     // on the ground: arrows to the deer (or the ladder) that are out of sight
     this.arrowL = outlined(text(this, 90, 900, '◀', 130), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
     this.arrowR = outlined(text(this, W - 90, 900, '▶', 130), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
@@ -341,7 +339,7 @@ export class HuntLookout extends StageScene {
     } else if (!this.state.carrying) {
       this.mode = 'tower';
       this.look(0);
-      this.gun.setRotation(0).setY(GUN_Y + 2 * this.spare.y);
+      this.gun.setRotation(0).setY(GUN_Y + this.drop);
       this.joy.reset();
       this.joyZone.maxX = 0;
       this.applyMode();
@@ -408,7 +406,7 @@ export class HuntLookout extends StageScene {
       ty = Phaser.Math.Between(FIELD.y0 + 20, FIELD.y1);
       const side = Math.random();
       if (side < 0.4) { fromTrees = true; x = tx + Phaser.Math.Between(-250, 250); y = HORIZON + 25; }
-      else { x = side < 0.7 ? FIELD.x0 - 150 - this.spare.x : FIELD.x1 + 300 + this.spare.x; y = ty; }
+      else { x = side < 0.7 ? FIELD.x0 - 150 - this.designOrigin.x : FIELD.x1 + 300 + this.designOrigin.x; y = ty; }
     }
     const shadow = this.add.ellipse(x, this.sy(y), 200, 44, 0x000000, 0.28);
     const img = this.add.image(x, this.sy(y), 'deer-1').setOrigin(0.5, FEET);
@@ -538,7 +536,7 @@ export class HuntLookout extends StageScene {
     }
     if (d.leaving) {                                  // no fence: they run out of the meadow and are gone
       d.x += vx * dt; d.y += vy * dt;
-      if (hasLeft(d.x, d.y, { ...FIELD, x0: FIELD.x0 - this.spare.x, x1: FIELD.x1 + this.spare.x })) { this.removeDeer(d); return; }
+      if (hasLeft(d.x, d.y, { ...FIELD, x0: FIELD.x0 - this.designOrigin.x, x1: FIELD.x1 + this.designOrigin.x })) { this.removeDeer(d); return; }
     } else if (d.entering) {
       d.x += vx * dt; d.y += vy * dt;
     } else {
@@ -670,7 +668,7 @@ export class HuntLookout extends StageScene {
 
     if (this.mode === 'tower') {
       // first person: the rifle kicks back and settles
-      this.gun.setPosition(W / 2 + this.spare.x, GUN_Y + 2 * this.spare.y + this.recoil * 40).setRotation(this.gun.rotation * 0.9)
+      this.gun.setPosition(W / 2 + this.designOrigin.x, GUN_Y + this.drop + this.recoil * 40).setRotation(this.gun.rotation * 0.9)
         .setScale((640 / this.gun.height) * (1 + this.recoil * 0.05));
       return;
     }
@@ -686,7 +684,7 @@ export class HuntLookout extends StageScene {
     }
     if (!this.done) this.look(this.hx - W / 2);   // the view follows you
     // the rifle hangs low on the ground and sways as you walk
-    this.gun.setPosition(W / 2 + this.spare.x, GUN_Y + 2 * this.spare.y + 170 + (moving ? Math.sin(this.walkPhase * Math.PI) * 14 : 0)).setRotation(0.12)
+    this.gun.setPosition(W / 2 + this.designOrigin.x, GUN_Y + this.drop + 170 + (moving ? Math.sin(this.walkPhase * Math.PI) * 14 : 0)).setRotation(0.12)
       .setScale(640 / this.gun.height);
     if (this.state.carrying && !this.carryLocked) this.carryImg.setVisible(true).setAlpha(1).setPosition(this.screenRect.width - 430, this.screenRect.height - 190).setScale(0.9);
     this.tryPickUp();

@@ -83,11 +83,12 @@ export interface CoinCounter { icon: Phaser.GameObjects.Image; label: Phaser.Gam
 export function coinCounter(scene: Phaser.Scene): CoinCounter {
   const icon = scene.add.image(W - 330, HUD.coinY, 'coin').setScale(0.7).setDepth(1000);
   const label = outlined(text(scene, W - 200, HUD.coinY, formatNumber(profile.coins), 80)).setDepth(1000);
-  if (scene instanceof GameScene) scene.onView((view) => {
+  if (scene instanceof GameScene) scene.onView(() => {
+    const safe = scene.safeRect;
     // stay left of the page's reload button (index.html), which is 62 CSS px wide whatever the canvas scale is
     const inset = Math.max(200, 62 * scene.scale.displayScale.x + 100);
-    icon.setPosition(view.right - inset - 130, view.y + HUD.coinY);
-    label.setPosition(view.right - inset, view.y + HUD.coinY);
+    icon.setPosition(safe.right - inset - 130, safe.y + HUD.coinY);
+    label.setPosition(safe.right - inset, safe.y + HUD.coinY);
   });
   return {
     icon, label,

@@ -45,14 +45,15 @@ export class GameSelect extends GameScene {
     this.fillScreen({ centre: false });
     this.pin(back, 100, 100);
     this.onView((view) => {
-      const room = view.height - HEADER;
+      const head = this.safeRect.y + HEADER; // the header reaches up under the status bar
+      const room = view.height - head;
       const scrolls = gridH + 2 * GAP > room;
-      const top = scrolls ? HEADER + GAP : HEADER + (room - gridH) / 2; // a short list is centred below the header
+      const top = scrolls ? head + GAP : head + (room - gridH) / 2; // a short list is centred below the header
       const worldH = scrolls ? top + gridH + GAP : view.height;
       max = worldH - view.height;
       cards.forEach((card, i) => card.setY(top + CARD_H / 2 + Math.floor(i / COLS) * (CARD_H + GAP)));
-      header.setSize(view.width, HEADER);
-      title.setX(view.width / 2);
+      header.setSize(view.width, head);
+      title.setPosition(view.width / 2, this.safeRect.y + 170);
       this.cameras.main.setBounds((W - view.width) / 2, 0, view.width, worldH).setScroll((W - view.width) / 2, 0);
     });
     this.enableScroll(() => max);

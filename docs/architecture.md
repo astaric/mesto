@@ -30,12 +30,14 @@ A series whose journey has its own `hub` (`stadium`) opens that lobby instead: s
 
 ## Screen size
 
-Scenes are laid out in the 2048×1536 design area, and every scene fills the screen: the canvas takes the screen's shape (`viewSize` in `core/layout.ts`), wider than the design area on wide screens, taller on tall ones. `fadeInScene` (so also `StageScene.backdrop`) does this through `GameScene.fillScreen`; nothing is letterboxed and a new scene has nothing to call. The camera keeps the design area in the middle, so play areas and coordinates do not change. `screenRect` is what is visible, in design coordinates (`x`/`y` zero or negative).
+Scenes are laid out in the 2048×1536 design area, and every scene fills the screen: the canvas takes the screen's shape (`fitScreen` in `core/layout.ts`), wider than the design area on wide screens, taller on tall ones. `fadeInScene` (so also `StageScene.backdrop`) does this through `GameScene.fillScreen`; nothing is letterboxed and a new scene has nothing to call. The camera keeps the design area in the middle, so play areas and coordinates do not change. `screenRect` is what is visible, in design coordinates (`x`/`y` zero or negative).
+
+Backgrounds go under the status bar, Dynamic Island and home indicator; nothing else does. `safeRect` is the part of the screen they leave free (`core/safeArea.ts` reads the insets): the design area is fitted and centred inside it, and HUD anchored to a screen edge is anchored to its edges. Test this in the iOS simulator with the game added to the home screen: in Safari and desktop browsers the insets are zero.
 
 What a scene has to do:
 
 - **Backgrounds** are drawn past the design area by `BLEED` (`core/layout.ts`); `band(scene, y, h, color)` (`core/ui.ts`) is a full-width strip that does. Static overdraw needs no redraw on rotation. A flat `backdrop(color)` needs nothing.
-- **Corner HUD** follows the screen edges: `circleButton` in a top corner and `coinCounter` do it themselves, `Joystick` keeps to the bottom, and anything else uses `this.pin(obj, x, y)` (design position, anchored by thirds) or `this.onView(() => ...)`, which also runs on rotation.
+- **Corner HUD** follows the screen edges: `circleButton` in a top corner and `coinCounter` do it themselves, `Joystick` keeps to the bottom, and anything else uses `this.pin(obj, x, y)` (design position, anchored by thirds) or `this.onView(() => ...)`, which also runs on rotation; both measure from `safeRect`, never from the screen's edge. A camera placed by hand puts the design area at `designOrigin`.
 - **Pointer input** uses `p.worldX`/`worldY`, not `p.x`/`y` (those are canvas pixels, offset from design coordinates).
 - **Things entering or leaving the screen** start and end outside `screenRect`, not outside `W`×`H` (see `CrumbCatch`).
 - **A scene with a moving camera** calls `this.followWorld(x, y, w, h)` (a walkable world: more of it shows) or `this.fillScreen({ centre: false })` and places the camera itself (`CityHub`, `HuntLookout`). Then `screenRect` is the canvas, and `setScrollFactor(0)` objects are placed in canvas coordinates. In a centred scene do not use `setScrollFactor(0)`.

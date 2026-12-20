@@ -25,6 +25,12 @@
       }
       #game { position: fixed; inset: 0; overflow: hidden; }
       canvas { display: block; touch-action: none; }
+      /* Added to the home screen with a see-through status bar, iOS makes the page a status bar shorter than the
+         screen; 100vh is the whole screen. Not in a browser tab, where 100vh reaches behind the toolbar. */
+      @media (display-mode: standalone), (display-mode: fullscreen) {
+        html, body { height: 100vh; }
+        #game { bottom: auto; height: 100vh; }
+      }
       /* Shown from the first paint until the art is ready (Boot fills it and removes it). */
       #loading {
         position: fixed; left: 20%; right: 20%; top: calc(50% - 14px); height: 28px;

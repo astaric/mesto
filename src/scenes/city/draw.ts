@@ -1,3 +1,4 @@
+import { BLEED } from '../../core/layout';
 import Phaser from 'phaser';
 import { INK } from '../../core/theme';
 import { text } from '../../core/touch';
@@ -33,7 +34,7 @@ export class TownView {
   private drawGround(): void {
     // Far below every object's depth (= its ground y, which is negative up in the forest).
     const g = this.scene.add.graphics().setDepth(-10000);
-    g.fillStyle(0x7fd69a).fillRect(0, -NORTH, WORLD_W, WORLD_H + NORTH);
+    g.fillStyle(0x7fd69a).fillRect(0, -NORTH, WORLD_W, WORLD_H + NORTH + BLEED); // on past the south edge, for screens taller than the town
     // back lawn behind the top row, and darker forest floor in the north
     g.fillStyle(0x5fbf80).fillRect(0, -NORTH, WORLD_W, NORTH + TOP_BASE - 300);
     g.fillStyle(0x4aa564).fillRect(500, -NORTH, 2400, NORTH + TOP_BASE - 300);

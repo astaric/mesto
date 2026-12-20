@@ -5,7 +5,7 @@
 
 Writes pizza-art-sample.html next to this file; with an ingredient id as argument,
 pizza-art-one.html with only that one, large. With `export`, writes the agreed
-ingredients (pizza-plan.md) to src/art; the other drawings stay drafts.
+ingredients (NEW_IDS) to src/art; the other drawings stay drafts. See pizzeria.md.
 """
 import base64
 import math
@@ -1057,7 +1057,7 @@ NEW_IDS = ['salami', 'sour-cream', 'ajvar', 'pancetta', 'sausage', 'garlic', 'fe
 
 
 def export():
-    """Write the SVGs of the ids in pizza-plan.md (the other drawings here stay drafts)."""
+    """Write the SVGs of the agreed ids (the other drawings here stay drafts)."""
     files = {'pizza-ico-sauce': sauce_icon()}
     for k in NEW_IDS:
         files[f'pizza-ico-{k}'] = ICONS[k]

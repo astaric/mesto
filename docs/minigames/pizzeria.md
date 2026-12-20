@@ -21,6 +21,15 @@ A pizza is stacked 500×500 layer textures on `pizza-dough`; the customer's orde
 
 Each pizza has a `base` (sauce and mozzarella, or sauce only for Feta and Rocket, or mozzarella only for Beer) and `toppings`. `TIERS` rows go from easy to hard (the order of the menu); each customer orders a random pizza in rotation. `mistakes()` wants the base first, then exactly the toppings in any order (`check()` = no mistakes); a wrong pizza repeats the same customer. Pizza names are the keys `pizza.${id}`.
 
+## Topping art
+
+On top of `docs/art-style.md`:
+
+- All art is code in `pizza-art-sample.py`. Without arguments it writes a review page of every ingredient and menu pizza (`pizza-art-sample.html`), with an ingredient id that one large (`pizza-art-one.html`), with `export` the agreed ids (`NEW_IDS`) to `src/art`. The HTML files are git-ignored; view them with the `dev` server at `/docs/minigames/pizza-art-sample.html`.
+- Each ingredient is reviewed as button, on the unbaked pizza and on the baked one. Before the oven it looks raw.
+- The button shows the thing as it comes (a whole egg, a jar, a bowl of sauce); the pizza shows what is scattered or spooned on. Sauces go on as a few spoonfuls, with their bits spread evenly in the jar and on the pizza.
+- One tap, one helping: one egg, one hot pepper.
+
 ## Where the toppings lie (`pizzaScatter.ts`)
 
 Most toppings are not shown as their whole 500×500 layer: each drop puts a few of its pieces (`PER_DROP`) into the next free places of one layout shared by all toppings (`SLOTS`, each as far as possible from the ones before), so they lie side by side. Pieces already on the pizza never move, and the ticket picture uses the same layout. Pieces keep the size they have in the layer; to thin a crowded pizza, lower a count. `Boot` cuts the pieces out of the layer drawing (the first `PER_DROP` `<g transform="translate(…)">` groups of its top group), so the art stays one layer per ingredient, and a scattered drawing must be built that way. The egg is one piece a drop. Sauce, cheese, sour cream, ajvar, olive, peppers, tabasco, parmesan, rosemary, chilli, capers, horseradish, Trieste sauce and rocket (a heap over the whole pizza) are one drawing each.

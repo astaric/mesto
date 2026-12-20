@@ -208,12 +208,10 @@ export class PizzaMaker extends StageScene {
     }
     const place = placeAt(p.worldX, p.worldY);
     if (place >= 0) {
-      sfx.pop();
       const tin: Tin = { ...TINS[place], k: this.arrangement[place] };
       const ghost = fit(this.add.image(p.worldX, p.worldY - LIFT, `pizza-ico-${tin.k}`), GHOST).setDepth(10);
       this.drag = { id: p.id, tin, place, ghost };
     } else if (this.order.length && onPizza(p.worldX, p.worldY)) {
-      sfx.pop();
       this.tweens.killTweensOf(this.pizza);
       this.pizza.setPosition(BOARD.x, BOARD.y).setScale(0.8).setDepth(10);
       this.drag = { id: p.id, fromX: p.worldX, fromY: p.worldY };

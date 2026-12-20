@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { enterStage, startSolo, leaveMap, advanceFlow, bankStars, currentCatch, currentJourney, endSeries, hubScene, journeys, leaveSeries, progress, startJourney, startSeries, stageKey, starsEarned, totalStars, type JourneyId } from './stages';
+import { enterStage, prepareScene, startSolo,leaveMap, advanceFlow, bankStars, currentCatch, currentJourney, endSeries, hubScene, journeys, leaveSeries, progress, startJourney, startSeries, stageKey, starsEarned, totalStars, type JourneyId } from './stages';
 import { artKeys } from '../test/art';
 import { en } from '../i18n/en';
 
@@ -172,6 +172,31 @@ describe('a stage played from the minigame list', () => {
     startJourney('city');
     expect(enterStage(stage('octopus')).scene).toBe('StageMap');
     expect(progress).toMatchObject({ building: 'octopus', sub: 'octopus' });
+  });
+});
+
+describe('opening a scene from the dev address bar', () => {
+  it('a city stage plays as from the minigame list', () => {
+    prepareScene('PizzaMaker');
+    expect(progress).toMatchObject({ building: 'pizza', solo: true, sub: null });
+    expect(hubScene()).toBe('GameSelect');
+  });
+
+  it('a stage inside a series is set up in that series, with its data', () => {
+    expect(prepareScene('Cook')).toBeUndefined();
+    expect(stageKey()).toBe('octopus:cook');
+    prepareScene('Hockey');
+    expect(stageKey()).toBe('stadium:hockey');
+    expect(hubScene()).toBe('Stadium');
+    prepareScene('Forge');
+    expect(stageKey()).toBe('rome:forge');
+    expect(prepareScene('FarmShoot')).toBe(journeys.farm.stages[0].data);
+  });
+
+  it('any other scene starts in the town', () => {
+    startSolo(journeys.city.stages[0]);
+    prepareScene('ForestShop');
+    expect(progress).toMatchObject({ journey: 'city', solo: false, building: null });
   });
 });
 

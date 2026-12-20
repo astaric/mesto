@@ -29,8 +29,7 @@ The plan's older notes can be out of date (the last entries and `idle-rules.md` 
 
 ## Verify
 
-`npm run build` and `npm test` pass AND you looked at it in the browser: `preview_start` with name `dev`. To open the scene directly, wait about 3.5 s after load for Boot to finish, then run
-in the page `window.__game.scene.getScenes(true).forEach(s => s.scene.start('IdleMill'))` (earlier gets overwritten by the Title scene). `__game.scene.getScene('IdleMill').speed = 8` speeds
+`npm run build` and `npm test` pass AND you looked at it in the browser: `preview_start` with name `dev`. Open the scene directly with `?scene=IdleMill` in the URL. `__game.scene.getScene('IdleMill').speed = 8` speeds
 up the clock. The pane runs at about 1 fps while hidden, so front the tab first. Check the console for errors and screenshot what you changed. The only check left to the user is the iPad.
 
 ## When you finish

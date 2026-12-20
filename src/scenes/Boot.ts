@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { prepareScene } from '../core/stages';
 import { SCATTERED_LAYERS, splitPieces } from './minigames/pizzaScatter';
 
 // Every SVG in src/art becomes a texture keyed by its filename. The sources are packed into the code, so a cold
@@ -34,6 +35,9 @@ export class Boot extends Phaser.Scene {
       document.body.appendChild(el);
       this.game.events.on('step', () => { el.textContent = `${Math.round(this.game.loop.actualFps)} fps`; });
     }
-    this.scene.start('Title');
+    // Dev server only: `?scene=PizzaMaker` opens that scene instead of the title.
+    const wanted = import.meta.env.DEV ? new URLSearchParams(location.search).get('scene') : null;
+    if (wanted && wanted !== 'Boot' && this.scene.manager.keys[wanted]) this.scene.start(wanted, prepareScene(wanted));
+    else this.scene.start('Title');
   }
 }

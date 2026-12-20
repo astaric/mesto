@@ -32,6 +32,6 @@ Art first, one ingredient at a time. Do not touch game code until it is approved
 
 ## Done
 
-`npm run build` and `npm test` pass, you made and served the pizza in the browser (`preview_start` `dev`; bake before
-adding after-baking toppings), `pizzeria.md` matches the code, committed. New preferences from the review go into
+`npm run build` and `npm test` pass, you made and served the pizza in the browser (`preview_start` `dev`, `?scene=PizzaMaker`; bake
+before adding after-baking toppings), `pizzeria.md` matches the code, committed. New preferences from the review go into
 `pizzeria.md` or `docs/art-style.md`.

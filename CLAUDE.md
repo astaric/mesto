@@ -9,12 +9,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm test` — Vitest (jsdom), `src/**/*.test.ts`, next to the code they cover. Only logic without Phaser is tested (rules, data tables, saves, journey flow, translations): whatever you add of that kind gets a test next to it. Data-integrity tests check that every texture key a table names is a file in `src/art` (`src/test/art.ts`), so a typo in a `DEFS`/`biomes`/`stages` row fails a test, not the player. Logic that should be tested goes in a module that does not import Phaser (that is why `motion.ts`, `director.ts`, `quests.ts`, `town.ts` and `pizzaData.ts` are separate); keep Phaser out of them.
 - `npm run preview` — serve the production build (also `preview` in `.claude/launch.json`, port 4173).
 - The latest commit's date/time and subject are injected at build/dev-start as `__BUILD_COMMIT__` (`define` in `vite.config.ts`, typed in `src/build-info.d.ts`) and shown faintly at the bottom of `Title`. In dev it only updates when the dev server restarts.
-- Dev-only helpers: `window.__game` exposes the Phaser game instance; `?debug` in the URL shows an FPS counter.
+- Dev-only helpers: `?scene=<SceneKey>` in the URL (e.g. `?scene=PizzaMaker`) opens that scene straight away, `window.__game` exposes the Phaser game instance, `?debug` shows an FPS counter.
 
 ## Workflow
 
 - **Start of work:** always pull the latest `main` (`git pull`) before starting new work, so you do not build on a stale checkout and end up with merge conflicts.
 - **Ownership:** all code and docs here are written by Claude; there are no manual edits to preserve. When a design is getting in the way, restructuring or rewriting it is on the table: don't work around it just to keep the diff small. Keep what players rely on (their saves and how the games play) unless the task changes it, and keep the tests passing. Propose a large rewrite before starting it.
+- **Shared checkout:** other sessions may be working in the same folder. Changes you did not make are theirs: do not commit, stash, revert or overwrite them, and do not merge or rebase while they are uncommitted; say what is in the way and ask. Commit only your own files, by name. Sessions that change code side by side should each have their own worktree.
+- **Edit files with the edit tools**, not with `sed` or Python one-offs in the shell, so each change shows as a diff. Scripts are for generating files (art) and for the same mechanical change across many files.
 - Adding a minigame, stage or town building: follow `docs/new-minigame.md` (the `new-minigame` skill) instead of surveying the existing scenes.
 - Always commit when you are done with a task (after `npm run build` and `npm test` pass). Don't wait to be asked.
 - **Record decisions in the repo:** preferences, taste and decisions that should outlast a session go into the docs, skills or this file, not into Claude's own memory, so everyone working on the game shares them. Art preferences: `docs/art-style.md`.

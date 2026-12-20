@@ -251,3 +251,27 @@ export function startSolo(stage: Stage): { scene: SceneKey; data?: object } {
   progress.solo = true;
   return enterStage(stage);
 }
+
+/** For the dev server's `?scene=<SceneKey>`: put `progress` where the game would be on the way to that scene, so that
+ *  winning and ◀ lead somewhere sensible, and return the `data` the scene is started with. A scene that several
+ *  stages share gets the first; one that no stage names (a shop, a lobby's inner game) starts in the town. */
+export function prepareScene(scene: string): object | undefined {
+  const own = journeys.city.stages.find((s) => s.scene === scene);
+  if (own) {
+    startSolo(own);
+    return own.data;
+  }
+  for (const id of Object.keys(journeys) as JourneyId[]) {
+    const index = journeys[id].stages.findIndex((s) => s.scene === scene);
+    const door = journeys.city.stages.find((s) => s.series === id || s.eras?.includes(id));
+    if (index < 0 || !door) continue;
+    const stage = journeys[id].stages[index];
+    startSolo(door);
+    startSeries(id);
+    progress.index = index;
+    if (journeys[id].hub) progress.building = stage.id;
+    return stage.data;
+  }
+  startJourney('city');
+  return undefined;
+}

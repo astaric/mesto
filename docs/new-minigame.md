@@ -31,7 +31,7 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
    next to it (see `barnyard/barnyardLogic.ts`). The scene only draws and wires input. Never import Phaser in the logic file.
 9. **Docs**: one short paragraph in `CLAUDE.md` if it adds a rule the others must know; the game's own details go in
    `docs/minigames/<area>.md` (create it if the game is new).
-10. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`; `?scene=<SceneKey>` opens it directly), commit.
+10. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`; `?scene=<SceneKey>` opens it directly), `?check` reports no problems, commit.
 
 Other things a game may need: a saved value (a module in the game's folder using `core/storage.ts`, with its key in
 `SAVE_KEYS` there, which makes `resetProgress()` erase it), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),

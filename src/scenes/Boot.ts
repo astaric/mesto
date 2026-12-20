@@ -35,6 +35,12 @@ export class Boot extends Phaser.Scene {
       document.body.appendChild(el);
       this.game.events.on('step', () => { el.textContent = `${Math.round(this.game.loop.actualFps)} fps`; });
     }
+    // Dev server only: `?check` opens every scene in turn and lists what went wrong.
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has('check')) {
+      // After this create() has returned: the check steps the game itself.
+      window.setTimeout(() => void import('../dev/runSceneCheck').then((m) => m.runSceneCheck(this.game)));
+      return;
+    }
     // Dev server only: `?scene=PizzaMaker` opens that scene instead of the title.
     const wanted = import.meta.env.DEV ? new URLSearchParams(location.search).get('scene') : null;
     if (wanted && wanted !== 'Boot' && this.scene.manager.keys[wanted]) this.scene.start(wanted, prepareScene(wanted));

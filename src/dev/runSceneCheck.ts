@@ -1,0 +1,23 @@
+// The `?check` page: run the scene check in the real game and write the result over it.
+import type Phaser from 'phaser';
+import { prepareScene } from '../core/stages';
+import { checkScenes } from './checkScenes';
+
+export async function runSceneCheck(game: Phaser.Game): Promise<void> {
+  const out = document.createElement('pre');
+  out.id = 'scene-check';
+  out.style.cssText = 'position:fixed;inset:0;margin:0;padding:16px;overflow:auto;background:#fff;color:#000;z-index:99;white-space:pre-wrap';
+  document.body.appendChild(out);
+  // Scenes may save while open: put the developer's own saves back afterwards.
+  const saved = Object.entries(localStorage);
+  game.loop.sleep();
+  const { checked, problems } = await checkScenes(game, prepareScene, (scene, done, total) => {
+    out.textContent = `Checking ${done + 1}/${total}: ${scene}`;
+  });
+  localStorage.clear();
+  for (const [key, value] of saved) localStorage.setItem(key, value);
+  out.textContent = [
+    `Scene check done: ${checked} scenes, problems: ${problems.length}.`,
+    ...problems.map((p) => `${p.scene}: ${p.problem}`),
+  ].join('\n');
+}

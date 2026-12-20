@@ -2,6 +2,8 @@
 import type Phaser from 'phaser';
 import { prepareScene } from '../core/stages';
 import { checkScenes } from './checkScenes';
+import { isArt } from '../core/loadArt';
+import { matchArt, SHARED_ART } from '../core/sceneArt';
 
 export async function runSceneCheck(game: Phaser.Game): Promise<void> {
   const out = document.createElement('pre');
@@ -11,9 +13,25 @@ export async function runSceneCheck(game: Phaser.Game): Promise<void> {
   // Scenes may save while open: put the developer's own saves back afterwards.
   const saved = Object.entries(localStorage);
   game.loop.sleep();
+  // A scene that draws a picture it did not load shows a green box without a word: report it.
+  const get = game.textures.get.bind(game.textures);
+  game.textures.get = (key) => {
+    if (typeof key === 'string' && isArt(key) && !game.textures.exists(key)) console.warn(`picture not loaded: ${key}`);
+    return get(key);
+  };
   const { checked, problems } = await checkScenes(game, prepareScene, (scene, done, total) => {
     out.textContent = `Checking ${done + 1}/${total}: ${scene}`;
+  }, {
+    busy: () => game.scene.getScenes(false).some((s) => s.load.isLoading()),
+    unload: () => {
+      const shared = new Set(matchArt(SHARED_ART, game.textures.getTextureKeys()));
+      // `-piece-`: the pizza toppings are textures of their own pieces.
+      for (const key of game.textures.getTextureKeys()) {
+        if (!shared.has(key) && (isArt(key) || key.includes('-piece-'))) game.textures.remove(key);
+      }
+    },
   });
+  game.textures.get = get;
   localStorage.clear();
   for (const [key, value] of saved) localStorage.setItem(key, value);
   out.textContent = [

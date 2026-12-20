@@ -45,7 +45,7 @@ export function placed(order: Ingredient[], i: number, look: Look): Placed[] {
   return Array.from({ length: n }, (_, j) => ({ key: pieceKey(layerTexture(k, look), j), ...SLOTS[(first + j) % SLOTS.length] }));
 }
 
-const pieceKey = (layer: string, j: number): string => `${layer}-piece-${j}`;
+export const pieceKey = (layer: string, j: number): string => `${layer}-piece-${j}`;
 
 /** The layer textures that are only ever shown piece by piece, with how many pieces of each are needed. */
 export const SCATTERED_LAYERS: ReadonlyMap<string, number> = new Map(

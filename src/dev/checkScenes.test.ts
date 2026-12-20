@@ -23,6 +23,16 @@ function fakeGame(broken: { create?: string; update?: string; warns?: string }) 
 }
 
 describe('scene check', () => {
+  it('keeps stepping while pictures load, then runs the scene for its full time', async () => {
+    const { game } = fakeGame({});
+    let loading = 0;
+    let steps = 0;
+    const step = game.step;
+    game.step = (time, delta) => { steps++; if (loading > 0) loading--; step(time, delta); };
+    await checkScenes(game, () => undefined, () => {}, { unload: () => { loading = 2; }, busy: () => loading > 0 });
+    expect(steps).toBe(5 * (2 + 180));
+  });
+
   it('opens every scene but Boot, and a broken one does not stop the rest', async () => {
     const { game, stopped } = fakeGame({ create: 'BadCreate', update: 'BadUpdate', warns: 'Noisy' });
     const opened: string[] = [];

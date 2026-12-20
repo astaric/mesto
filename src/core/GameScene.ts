@@ -1,10 +1,14 @@
 import Phaser from 'phaser';
 import type { SceneKey } from '../scenes/registry';
 import { CREAM, FADE_RGB } from './theme';
+import { loadSceneArt } from './loadArt';
 
 /** Base for the scenes that fade in and out: one place for the fade colour and the fade-then-start sequence. */
 export abstract class GameScene extends Phaser.Scene {
   private exiting = false;
+
+  /** Load the pictures this scene draws (`sceneArt.ts`). A scene with a `preload()` of its own calls this one too. */
+  preload(): void { loadSceneArt(this); }
 
   /** True once an exit has been taken: check it before changing any state on the way out. */
   protected get leaving(): boolean { return this.exiting; }

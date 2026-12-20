@@ -39,6 +39,7 @@ export class Karate extends StageScene {
   constructor() { super('Karate'); }
 
   preload(): void {
+    super.preload();
     for (const f of FIGHTERS) for (const pose of POSES) {
       this.load.svg(textureOf(f, pose), `data:image/svg+xml;base64,${btoa(fighterSvg(f, pose))}`, { scale: 1.5 });
     }

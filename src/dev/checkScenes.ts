@@ -13,12 +13,23 @@ export interface Problem { scene: string; problem: string }
 const FRAMES = 180;
 const FRAME_MS = 1000 / 60;
 
+const LOAD_TIMEOUT_MS = 20_000;
+
+/** What a scene's pictures need from the page. */
+export interface Loading {
+  /** Some scene is still making its pictures. */
+  busy(): boolean;
+  /** Forget the pictures the last scene loaded, so the next has only its own, as on a fresh start. */
+  unload(): void;
+}
+
 const describe = (e: unknown): string => (e instanceof Error ? (e.stack ?? e.message).split('\n').slice(0, 3).join(' ') : String(e));
 
 export async function checkScenes(
   game: CheckedGame,
   setUp: (scene: string) => object | undefined,
   onScene: (scene: string, done: number, total: number) => void = () => {},
+  loading: Loading = { busy: () => false, unload: () => {} },
 ): Promise<{ checked: number; problems: Problem[] }> {
   const scenes = Object.keys(game.scene.keys).filter((k) => k !== 'Boot');
   const problems: Problem[] = [];
@@ -33,7 +44,14 @@ export async function checkScenes(
     };
     console.error = console.warn = note;
     try {
+      attempt(() => loading.unload());
       if (attempt(() => game.scene.start(scene, setUp(scene)))) {
+        // The loader takes on more files on each step, and finishes them between tasks.
+        for (const from = Date.now(); loading.busy() && Date.now() - from < LOAD_TIMEOUT_MS;) {
+          if (!attempt(() => game.step((time += FRAME_MS), FRAME_MS))) break;
+          await new Promise((r) => setTimeout(r, 4));
+        }
+        if (loading.busy()) note(`still loading after ${LOAD_TIMEOUT_MS / 1000} s`);
         for (let f = 0; f < FRAMES; f++) if (!attempt(() => game.step((time += FRAME_MS), FRAME_MS))) break;
       }
       // Everything, not just `scene`: it may have moved on to another scene or launched one beside it.

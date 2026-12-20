@@ -21,9 +21,9 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
 5. **Text** in `src/i18n/en.ts` **and** `sl.ts` (the Slovene one is `Record<Key, string>`, so a missing key fails `tsc`):
    `stage.<id>` (label of the door/card) and `<id>.title` (the instruction at the top of the scene), plus whatever else shows.
    Namespaced keys, English key names, Slovene only as a value.
-6. **Art** (style: `art-style.md`) `src/art/<name>.svg`, English file names; auto-loaded by `Boot` under the file name without extension. The art
+6. **Art** (style: `art-style.md`) `src/art/<name>.svg`, English file names; a texture under the file name without extension. The art
    is rasterised at 1.5x, so a sprite's display size is its SVG size times 1.5 times its scale. Reuse what exists first
-   (`ls src/art | grep <word>`). A texture key in a table that has no file fails a test (`src/test/art.ts`).
+   (`ls src/art | grep <word>`). A texture key in a table that has no file fails a test (`src/test/art.ts`). The scene gets a row in `SCENE_ART` (`src/core/sceneArt.ts`, `[]` if it draws no picture of its own; `tsc` asks for it) naming every picture it draws.
 7. **Sound**: reuse `sfx.*` (list in `src/core/sfx.ts`: pop, boing, whoosh, chomp, burp, yay, beep, coin, poof, bang, cluck,
    chop, crack, splash, sizzle, hurt, reload, click, growl, ding, chest, shotgun, moo, baa, snip, squirt, oink ...). A new
    sound is a one-line `tone()` entry in `sfx`.

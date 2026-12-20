@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H } from '../../../core/layout';
+import { W, H, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { Joystick } from '../../../core/Joystick';
 import { huntSave } from './huntSave';
@@ -8,7 +8,7 @@ import { sfx } from '../../../core/sfx';
 import { starsFor } from '../../../core/stars';
 import { INK } from '../../../core/theme';
 import { tapButton, text } from '../../../core/touch';
-import { counter, hudTitle, outlined, type Counter } from '../../../core/ui';
+import { counter, hudTitle, outlined, type Counter, HUD } from '../../../core/ui';
 import { t } from '../../../i18n';
 import {
   CARRY_GOAL, canClimbDown, DEER_HP, SHOOT_GOAL, Magazine, deerToSpawn, hasLeft, isWon, leaveDir, newHunt, onDeliver, onDogDeliver, onDogPickUp, onKill, onPickUp, pickTarget, stepToward,
@@ -26,7 +26,7 @@ const HORIZON = 700;               // y of the far edge of the grass
 const FRONT = 1480;                // y of the near edge
 const FEET = 0.96;                 // origin y of the deer: where the feet are in the art
 const DEER_K = 0.5;                // sprite scale: the art is rasterised at 1.5x (Boot), so this is relative to that
-const PAD = 1300;                  // the scenery reaches this far left and right of the screen: the view follows you on the ground
+const PAD = BLEED;                  // the scenery reaches this far left and right of the screen: the view follows you on the ground
 const TX = 270;                    // the lookout: centre x ...
 const FOOT = 1230;                 // ... and the y of the ground it stands on
 const TOWER_S = 1.2;               // screen px per unit of lookout.svg (440 x 780 units)
@@ -123,6 +123,7 @@ export class HuntLookout extends StageScene {
   private hold: { id: number; x: number; y: number } | null = null;
 
   private joy!: Joystick;
+  private lookX = 0;
   private joyZone = { maxX: 0, minY: 700 };
 
   private shotC!: Counter;
@@ -149,16 +150,18 @@ export class HuntLookout extends StageScene {
     this.hold = null; this.actionLabel = null; this.carryLocked = false;
     this.joyZone.maxX = 0;
 
-    this.cameras.main.setScroll(0, 0);
     const before = this.children.length;
     this.backdrop(0x9fd4f5);
     for (const o of this.children.list.slice(before)) (o as Phaser.GameObjects.Image).setScrollFactor(0);   // the back button stays put
+    this.fillScreen({ centre: false });   // this camera follows you: see `look`
+    this.lookX = 0;
+    this.onView(() => this.look(this.lookX));
     this.buildWorld();
 
     // your own rifle at the bottom of the screen, and the deer on your shoulder when you carry one
-    this.gun = this.add.image(W / 2, GUN_Y, this.weapon.tex).setOrigin(0.5, 1).setDepth(2000).setScrollFactor(0);
+    this.gun = this.add.image(W / 2 + this.spare.x, GUN_Y + 2 * this.spare.y, this.weapon.tex).setOrigin(0.5, 1).setDepth(2000).setScrollFactor(0);
     this.gun.setScale(640 / this.gun.height);
-    this.carryImg = this.add.image(W - 430, H - 190, 'deer-dead').setScale(0.9).setAngle(-12).setDepth(2100).setScrollFactor(0).setVisible(false);
+    this.carryImg = this.add.image(this.screenRect.width - 430, this.screenRect.height - 190, 'deer-dead').setScale(0.9).setAngle(-12).setDepth(2100).setScrollFactor(0).setVisible(false);
 
     this.dog = null;
     // dev only: `?hound` gives you the hunting dog without buying it
@@ -191,10 +194,21 @@ export class HuntLookout extends StageScene {
     } });
   }
 
+  /** Point the camera `dx` to the side of the design area, which stays in the middle of the screen. */
+  private look(dx: number): void {
+    this.lookX = dx;
+    this.cameras.main.setScroll(dx - (this.screenRect.width - W) / 2, -(this.screenRect.height - H) / 2);
+  }
+
+  /** How much more than the design area the screen shows on each side, and below it. */
+  private get spare(): { x: number; y: number } {
+    return { x: (this.screenRect.width - W) / 2, y: (this.screenRect.height - H) / 2 };
+  }
+
   // ---------- world and HUD ----------
 
   private buildWorld(): void {
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 18; i++) {
       this.add.image(-PAD + i * 330 + Phaser.Math.Between(0, 200), Phaser.Math.Between(60, 340), 'cloud')
         .setScale(Phaser.Math.FloatBetween(0.5, 1.1)).setDepth(-90);
     }
@@ -207,9 +221,9 @@ export class HuntLookout extends StageScene {
           .setScale(row.k * Phaser.Math.FloatBetween(0.85, 1.1)).setTint(row.tint).setDepth(row.depth);
       }
     }
-    this.add.rectangle(-PAD, HORIZON, W + 2 * PAD, H - HORIZON + 60, 0x7fc46a).setOrigin(0);
+    this.add.rectangle(-PAD, HORIZON, W + 2 * PAD, H - HORIZON + BLEED, 0x7fc46a).setOrigin(0);
     this.add.rectangle(-PAD, HORIZON - 20, W + 2 * PAD, 40, 0x6ab358).setOrigin(0);
-    for (let i = 0; i < 230; i++) {
+    for (let i = 0; i < 330; i++) {
       const y = Phaser.Math.Between(HORIZON + 30, FRONT + 40);
       const k = Phaser.Math.FloatBetween(0.5, 1);
       const tuft = this.add.image(Phaser.Math.Between(-PAD, W + PAD), y, 'grass-tuft').setOrigin(0.5, 1)
@@ -223,22 +237,29 @@ export class HuntLookout extends StageScene {
   }
 
   private buildHud(): void {
-    hudTitle(this, t('hunt.title'), { fade: true }).setDepth(1000).setScrollFactor(0);
+    this.pin(hudTitle(this, t('hunt.title'), { fade: true }).setDepth(1000).setScrollFactor(0), W / 2, HUD.titleY);
     this.shotC = counter(this, SHOOT_GOAL);
     this.carriedC = counter(this, CARRY_GOAL);
-    this.shotC.label.setPosition(W / 2 - 330, 240).setDepth(1000).setScrollFactor(0);
-    this.carriedC.label.setPosition(W / 2 + 330, 240).setDepth(1000).setScrollFactor(0);
-    outlined(text(this, W / 2 - 330, 315, t('hunt.shot'), 44), '#ffffff', 8).setDepth(1000).setScrollFactor(0);
-    outlined(text(this, W / 2 + 330, 315, t('hunt.carried'), 44), '#ffffff', 8).setDepth(1000).setScrollFactor(0);
+    this.pin(this.shotC.label, W / 2 - 330, 240).setDepth(1000).setScrollFactor(0);
+    this.pin(this.carriedC.label, W / 2 + 330, 240).setDepth(1000).setScrollFactor(0);
+    this.pin(outlined(text(this, W / 2 - 330, 315, t('hunt.shot'), 44), '#ffffff', 8).setDepth(1000).setScrollFactor(0), W / 2 - 330, 315);
+    this.pin(outlined(text(this, W / 2 + 330, 315, t('hunt.carried'), 44), '#ffffff', 8).setDepth(1000).setScrollFactor(0), W / 2 + 330, 315);
     this.prompt = outlined(text(this, W / 2, 420, '', 56), '#ffffff', 10).setDepth(1000).setScrollFactor(0);
     const hint = outlined(text(this, W / 2, 560, t('hunt.hint'), 50), '#ffffff', 8).setDepth(1000).setScrollFactor(0);
+    this.pin(this.prompt, W / 2, 420);
+    this.pin(hint, W / 2, 560);
     this.tweens.add({ targets: hint, alpha: 0, delay: 5000, duration: 800 });
     this.ammoGfx = this.add.graphics().setDepth(5000).setScrollFactor(0);
     this.actionBtn = tapButton(this, W - 380, 1400, '', () => this.onAction()).setDepth(5000).setScrollFactor(0);
+    this.pin(this.actionBtn, W - 380, 1400);
+    this.onView(() => this.ammoGfx.setPosition(0, this.screenRect.height - H));
     // on the ground: arrows to the deer (or the ladder) that are out of sight
     this.arrowL = outlined(text(this, 90, 900, '◀', 130), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
     this.arrowR = outlined(text(this, W - 90, 900, '▶', 130), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
     this.arrowB = outlined(text(this, W / 2 - 420, H - 170, '↓', 150), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
+    this.pin(this.arrowL, 90, 900);
+    this.pin(this.arrowR, W - 90, 900);
+    this.pin(this.arrowB, W / 2 - 420, H - 170);
     for (const a of [this.arrowL, this.arrowR, this.arrowB]) this.tweens.add({ targets: a, scale: 1.2, duration: 450, yoyo: true, repeat: -1 });
   }
 
@@ -319,8 +340,8 @@ export class HuntLookout extends StageScene {
       }
     } else if (!this.state.carrying) {
       this.mode = 'tower';
-      this.cameras.main.setScroll(0, 0);
-      this.gun.setRotation(0).setY(GUN_Y);
+      this.look(0);
+      this.gun.setRotation(0).setY(GUN_Y + 2 * this.spare.y);
       this.joy.reset();
       this.joyZone.maxX = 0;
       this.applyMode();
@@ -331,12 +352,12 @@ export class HuntLookout extends StageScene {
 
   private onDown(p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
     if (this.done || this.mode !== 'tower' || over.length > 0) return;
-    if (this.weapon.auto) this.hold = { id: p.id, x: p.x, y: p.y };
-    this.shoot(p.x, p.y);
+    if (this.weapon.auto) this.hold = { id: p.id, x: p.worldX, y: p.worldY };
+    this.shoot(p.worldX, p.worldY);
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
-    if (this.hold && this.hold.id === p.id) { this.hold.x = p.x; this.hold.y = p.y; }
+    if (this.hold && this.hold.id === p.id) { this.hold.x = p.worldX; this.hold.y = p.worldY; }
   }
 
   private onUp(p: Phaser.Input.Pointer): void {
@@ -387,7 +408,7 @@ export class HuntLookout extends StageScene {
       ty = Phaser.Math.Between(FIELD.y0 + 20, FIELD.y1);
       const side = Math.random();
       if (side < 0.4) { fromTrees = true; x = tx + Phaser.Math.Between(-250, 250); y = HORIZON + 25; }
-      else { x = side < 0.7 ? FIELD.x0 - 150 : FIELD.x1 + 300; y = ty; }
+      else { x = side < 0.7 ? FIELD.x0 - 150 - this.spare.x : FIELD.x1 + 300 + this.spare.x; y = ty; }
     }
     const shadow = this.add.ellipse(x, this.sy(y), 200, 44, 0x000000, 0.28);
     const img = this.add.image(x, this.sy(y), 'deer-1').setOrigin(0.5, FEET);
@@ -517,7 +538,7 @@ export class HuntLookout extends StageScene {
     }
     if (d.leaving) {                                  // no fence: they run out of the meadow and are gone
       d.x += vx * dt; d.y += vy * dt;
-      if (hasLeft(d.x, d.y, FIELD)) { this.removeDeer(d); return; }
+      if (hasLeft(d.x, d.y, { ...FIELD, x0: FIELD.x0 - this.spare.x, x1: FIELD.x1 + this.spare.x })) { this.removeDeer(d); return; }
     } else if (d.entering) {
       d.x += vx * dt; d.y += vy * dt;
     } else {
@@ -627,7 +648,7 @@ export class HuntLookout extends StageScene {
     });
     this.carryLocked = true;
     this.time.delayedCall(520, () => { this.carryLocked = false; });
-    const coin = this.add.image(W / 2, H * 0.6, 'coin').setScale(0.6).setDepth(3000).setScrollFactor(0);
+    const coin = this.add.image(this.screenRect.width / 2, this.screenRect.height * 0.6, 'coin').setScale(0.6).setDepth(3000).setScrollFactor(0);
     this.tweens.add({ targets: coin, y: coin.y - 200, alpha: 0, duration: 900, onComplete: () => coin.destroy() });
     this.updatePrompt();
     this.checkWin();
@@ -636,7 +657,7 @@ export class HuntLookout extends StageScene {
   private checkWin(): void {
     if (this.done || !isWon(this.state)) return;
     this.done = true;
-    this.cameras.main.setScroll(0, 0);   // the win banner is laid out in screen coordinates
+    this.look(0);
     this.joy.reset();
     this.hold = null;
     this.time.delayedCall(700, () => this.win(starsFor(this.state.misses, [20, 50]), { message: 'hunt.win' }));
@@ -649,7 +670,7 @@ export class HuntLookout extends StageScene {
 
     if (this.mode === 'tower') {
       // first person: the rifle kicks back and settles
-      this.gun.setY(GUN_Y + this.recoil * 40).setRotation(this.gun.rotation * 0.9)
+      this.gun.setPosition(W / 2 + this.spare.x, GUN_Y + 2 * this.spare.y + this.recoil * 40).setRotation(this.gun.rotation * 0.9)
         .setScale((640 / this.gun.height) * (1 + this.recoil * 0.05));
       return;
     }
@@ -663,11 +684,11 @@ export class HuntLookout extends StageScene {
       this.hz = Phaser.Math.Clamp(this.hz + iy * speed * 0.5 * dt, HZ_MIN, FRONT);   // stick up = forward = smaller z
       this.walkPhase += dt * 8 * Math.max(0.5, mag);
     }
-    if (!this.done) this.cameras.main.setScroll(this.hx - W / 2, 0);   // the view follows you
+    if (!this.done) this.look(this.hx - W / 2);   // the view follows you
     // the rifle hangs low on the ground and sways as you walk
-    this.gun.setY(GUN_Y + 170 + (moving ? Math.sin(this.walkPhase * Math.PI) * 14 : 0)).setRotation(0.12)
+    this.gun.setPosition(W / 2 + this.spare.x, GUN_Y + 2 * this.spare.y + 170 + (moving ? Math.sin(this.walkPhase * Math.PI) * 14 : 0)).setRotation(0.12)
       .setScale(640 / this.gun.height);
-    if (this.state.carrying && !this.carryLocked) this.carryImg.setVisible(true).setAlpha(1).setPosition(W - 430, H - 190).setScale(0.9);
+    if (this.state.carrying && !this.carryLocked) this.carryImg.setVisible(true).setAlpha(1).setPosition(this.screenRect.width - 430, this.screenRect.height - 190).setScale(0.9);
     this.tryPickUp();
     this.tryDeliver();
     this.updateArrows();
@@ -683,11 +704,11 @@ export class HuntLookout extends StageScene {
       const c = this.carcasses.reduce((a, b) => (dist(b) < dist(a) ? b : a));
       target = { x: c.x, z: c.y };
     }
-    const sx = target ? target.x - this.cameras.main.scrollX : W / 2;
+    const sx = target ? target.x - this.cameras.main.scrollX : this.screenRect.width / 2;
     const behind = target ? this.sy(target.z) > BEHIND : false;
     this.arrowL.setAlpha(target && sx < 0 ? 0.9 : 0);
-    this.arrowR.setAlpha(target && sx > W ? 0.9 : 0);
-    this.arrowB.setAlpha(target && behind && sx >= 0 && sx <= W ? 0.9 : 0);
+    this.arrowR.setAlpha(target && sx > this.screenRect.width ? 0.9 : 0);
+    this.arrowB.setAlpha(target && behind && sx >= 0 && sx <= this.screenRect.width ? 0.9 : 0);
   }
 
   update(_t: number, delta: number): void {

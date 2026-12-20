@@ -1,11 +1,10 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import type { Pet } from '../../core/stages';
 import { hasColors, hasPet, isCurrentPet, PET_COLORS, petTexture, profile, spend, takePet, type PetColor } from '../../core/profile';
 import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
-import { coinCounter, hudTitle, HUD, priceTag, type CoinCounter } from '../../core/ui';
+import { coinCounter, hudTitle, HUD, priceTag, type CoinCounter, band } from '../../core/ui';
 import { INK } from '../../core/theme';
 import { t } from '../../i18n';
 
@@ -32,7 +31,7 @@ export class PetShop extends StageScene {
   create(): void {
     this.bought = false;
     this.backdrop(0xffd9e6);
-    this.add.rectangle(0, 1180, W, 356, 0xe8b6c8).setOrigin(0);
+    band(this, 1180, 356, 0xe8b6c8);
     hudTitle(this, t('pets.choose'));
     this.wallet = coinCounter(this);
 

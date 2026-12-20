@@ -49,8 +49,8 @@ export class TableTennis extends StageScene {
     hudTitle(this, t('tennis.title'), { fade: true });
     // with two players each moves the paddle on their own half of the table
     const aim = (p: Phaser.Input.Pointer): void => {
-      const x = clamp(p.x, TABLE.x0 + HALF, TABLE.x1 - HALF);
-      if (this.two && p.y < H / 2) this.target2 = x; else this.target = x;
+      const x = clamp(p.worldX, TABLE.x0 + HALF, TABLE.x1 - HALF);
+      if (this.two && p.worldY < H / 2) this.target2 = x; else this.target = x;
     };
     this.input.on('pointerdown', aim);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => { if (p.isDown) aim(p); });

@@ -19,6 +19,7 @@ class Probe extends GameScene {
     });
   }
 
+  override fillScreen(): void {} // there is no screen here
   open(): void { this.fadeInScene(); }
   go(key: 'Title' | 'GameSelect'): void { this.fadeToScene(key); }
   finishFade(): void { this.faded.splice(0).forEach((done) => done()); }

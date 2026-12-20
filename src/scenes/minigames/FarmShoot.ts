@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { W, H } from '../../core/layout';
+import { W, H, BLEED } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { text } from '../../core/touch';
 import { sfx } from '../../core/sfx';
 import { earn } from '../../core/profile';
 import { starsFor } from '../../core/stars';
-import { counter, hudTitle, type Counter } from '../../core/ui';
+import { counter, hudTitle, type Counter, HUD } from '../../core/ui';
 import { Joystick } from '../../core/Joystick';
 import { t } from '../../i18n';
 
@@ -79,19 +79,21 @@ export class FarmShoot extends StageScene {
     this.hunter = this.add.image(this.hx, this.hy, 'hunter-1').setOrigin(0.5, FEET);
 
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.worldW, H);
+    this.followWorld(0, 0, this.worldW, H);
     cam.startFollow(this.hunter, true, 0.12, 1);
 
     // HUD (screen-fixed)
-    hudTitle(this, t('farm.shoot'), { fade: true }).setScrollFactor(0).setDepth(1000);
+    this.pin(hudTitle(this, t('farm.shoot'), { fade: true }).setScrollFactor(0).setDepth(1000), W / 2, HUD.titleY);
     this.score = counter(this, this.cfg.goal);
-    this.score.label.setScrollFactor(0).setDepth(1000);
+    this.pin(this.score.label.setScrollFactor(0).setDepth(1000), W / 2, HUD.counterY);
     this.arrowL = text(this, 90, 760, '◀', 130).setScrollFactor(0).setDepth(1000).setAlpha(0);
     this.arrowR = text(this, W - 90, 760, '▶', 130).setScrollFactor(0).setDepth(1000).setAlpha(0);
+    this.pin(this.arrowL, 90, 760);
+    this.pin(this.arrowR, W - 90, 760);
     for (const a of [this.arrowL, this.arrowR]) {
       this.tweens.add({ targets: a, scale: 1.2, duration: 450, yoyo: true, repeat: -1 });
     }
-    const hint = text(this, 330, H - 130, t('farm.hint'), 50).setScrollFactor(0).setDepth(1000).setAlpha(0.7);
+    const hint = this.pin(text(this, 330, H - 130, t('farm.hint'), 50).setScrollFactor(0).setDepth(1000).setAlpha(0.7), 330, H - 130);
     this.tweens.add({ targets: hint, alpha: 0, delay: 5000, duration: 800 });
 
     // a floating stick: it appears under the finger that touches the lower left
@@ -126,15 +128,18 @@ export class FarmShoot extends StageScene {
     this.gradient('sky-grad', 256, [[0, '#4a9be0'], [0.6, '#a9dcf7'], [1, '#e6f6ff']]);
     this.gradient('ground-grad', 256, [[0, '#7fc46a'], [0.5, '#4f9f45'], [1, '#2f7a34']]);
 
-    this.add.image(0, 0, 'sky-grad').setOrigin(0).setDisplaySize(W, HORIZON + 40).setScrollFactor(0).setDepth(-100);
+    const sky = this.add.image(0, 0, 'sky-grad').setOrigin(0).setScrollFactor(0).setDepth(-100);
+    // screen coordinates: the meadow's top is `HORIZON` plus whatever a tall screen adds above the world
+    this.onView((v) => sky.setDisplaySize(v.width, HORIZON + 40 + Math.max(0, v.height - H) / 2));
     for (let i = 0; i < 6; i++) {
       this.add.image(i * 520 + Phaser.Math.Between(0, 200), Phaser.Math.Between(60, 340), 'cloud')
-        .setScale(Phaser.Math.FloatBetween(0.5, 1.1)).setScrollFactor(0.08).setDepth(-90);
+        .setScale(Phaser.Math.FloatBetween(0.5, 1.1)).setScrollFactor(0.08, 1).setDepth(-90);
     }
     for (let i = 0; i < 5; i++) {
-      this.add.image(i * 1100 - 100, HORIZON + 30, 'hill').setOrigin(0, 1).setScrollFactor(0.3).setDepth(-80);
+      this.add.image(i * 1100 - 100, HORIZON + 30, 'hill').setOrigin(0, 1).setScrollFactor(0.3, 1).setDepth(-80);
     }
     this.add.image(0, HORIZON, 'ground-grad').setOrigin(0).setDisplaySize(WW, H - HORIZON).setDepth(-50);
+    this.add.rectangle(0, H, WW, BLEED, 0x2f7a34).setOrigin(0).setDepth(-50); // below the world, on a tall screen
 
     // fence along the horizon
     for (let x = 60; x < WW; x += 210) {
@@ -163,7 +168,7 @@ export class FarmShoot extends StageScene {
   private onDown(p: Phaser.Input.Pointer): void {
     if (this.done) return;
     if (this.joy.owns(p)) return;
-    this.shoot(p.x + this.cameras.main.scrollX, p.y);
+    this.shoot(p.worldX, p.worldY);
   }
 
   // ---------- shooting ----------
@@ -382,9 +387,9 @@ export class FarmShoot extends StageScene {
     let left = false, right = false;
     for (const a of this.animals) {
       if (a.x < cam.scrollX) left = true;
-      else if (a.x > cam.scrollX + W) right = true;
+      else if (a.x > cam.scrollX + cam.width) right = true;
     }
-    const onScreen = this.animals.some((a) => a.x >= cam.scrollX && a.x <= cam.scrollX + W);
+    const onScreen = this.animals.some((a) => a.x >= cam.scrollX && a.x <= cam.scrollX + cam.width);
     this.arrowL.setAlpha(left && !onScreen ? 0.85 : 0);
     this.arrowR.setAlpha(right && !onScreen ? 0.85 : 0);
   }

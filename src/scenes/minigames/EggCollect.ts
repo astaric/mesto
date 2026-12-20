@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
+import { W, BLEED } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { sfx } from '../../core/sfx';
 import { starsFor } from '../../core/stars';
-import { counter, hudTitle, type Counter } from '../../core/ui';
+import { counter, hudTitle, type Counter, band } from '../../core/ui';
 import { t } from '../../i18n';
 
 const TARGET = 10;
@@ -29,11 +29,11 @@ export class EggCollect extends StageScene {
     this.hens = [];
     this.count = 0; this.chicks = 0; this.done = false;
     this.backdrop(0xcfeaff);
-    this.add.rectangle(0, 760, W, 776, 0x6cd38a).setOrigin(0);
-    this.add.rectangle(0, 740, W, 40, 0x58bf76).setOrigin(0);
+    band(this, 760, 776, 0x6cd38a);
+    band(this, 740, 40, 0x58bf76);
     // Barn wall behind the hens.
-    this.add.rectangle(0, 180, W, 580, 0xe9965a).setOrigin(0);
-    for (let x = 0; x < W; x += 160) this.add.rectangle(x, 180, 12, 580, 0xc77a45).setOrigin(0);
+    band(this, 180, 580, 0xe9965a);
+    for (let x = -1920; x < W + BLEED; x += 160) this.add.rectangle(x, 180, 12, 580, 0xc77a45).setOrigin(0);
 
     for (let i = 0; i < 4; i++) {
       const x = 340 + i * 456;
@@ -43,7 +43,7 @@ export class EggCollect extends StageScene {
       this.tweens.add({ targets: hen, angle: { from: -2, to: 2 }, duration: 700 + i * 130, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
 
-    this.add.rectangle(0, 1180, W, 356, 0x58bf76).setOrigin(0).setDepth(0);
+    band(this, 1180, 356, 0x58bf76).setDepth(0);
     this.basket = this.add.image(BASKET_X, BASKET_Y, 'basket').setOrigin(0.5, 1).setScale(1.1).setDepth(6);
     this.goal = counter(this, TARGET);
     this.goal.label.setDepth(7);
@@ -114,7 +114,7 @@ export class EggCollect extends StageScene {
     const dir = x < W / 2 ? -1 : 1;
     this.time.delayedCall(300, () => {
       sfx.cluck();
-      this.tweens.add({ targets: chick, x: x + dir * 1100, y: NEST_Y + 150, angle: { from: -10, to: 10 }, duration: 1400, ease: 'Sine.in', onComplete: () => chick.destroy() });
+      this.tweens.add({ targets: chick, x: dir < 0 ? this.screenRect.x - 200 : this.screenRect.right + 200, y: NEST_Y + 150, angle: { from: -10, to: 10 }, duration: 1400, ease: 'Sine.in', onComplete: () => chick.destroy() });
     });
   }
 }

@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { tapButton } from '../../../core/touch';
-import { counter, hudTitle, type Counter } from '../../../core/ui';
+import { counter, hudTitle, type Counter, band } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { ISLAND_GOAL, nextThing, type SeaThing } from './airportLogic';
 
@@ -28,13 +28,13 @@ export class SeaIsland extends StageScene {
   create(): void {
     this.found = 0; this.done = false; this.flyingHome = false; this.last = null; this.busy = new Set();
     this.backdrop(0x6ec6ff);
-    this.add.rectangle(0, 0, W, 560, 0xbfe8ff).setOrigin(0);
+    band(this, 0, 560, 0xbfe8ff);
     this.add.image(W * 0.25, 220, 'cloud').setScale(1.3).setAlpha(0.9);
     this.add.image(W * 0.75, 300, 'cloud').setScale(1).setAlpha(0.9);
     // the sea all around, with white wave crests, and a big island in the middle of it
-    this.add.rectangle(0, 540, W, H - 540, 0x3fa7ff).setOrigin(0);
+    band(this, 540, H - 540, 0x3fa7ff);
     const waves = this.add.graphics().lineStyle(8, 0xffffff, 0.7);
-    for (let y = 620; y < H; y += 150) for (let x = (y / 150 % 2) * 120; x < W; x += 340) waves.beginPath().arc(x + 80, y, 60, Math.PI * 1.15, Math.PI * 1.85).strokePath();
+    for (let y = 620; y < H + BLEED; y += 150) for (let x = (y / 150 % 2) * 120 - 6 * 340; x < W + BLEED; x += 340) waves.beginPath().arc(x + 80, y, 60, Math.PI * 1.15, Math.PI * 1.85).strokePath();
     this.add.ellipse(W / 2, 1120, 1960, 840, 0xe0b85a);                       // wet sand edge
     this.add.ellipse(W / 2, 1110, 1880, 780, 0xffe29a);                       // the island
     this.add.ellipse(W / 2, 1110, 2060, 880).setStrokeStyle(10, 0xffffff, 0.6);        // foam ring
@@ -90,9 +90,9 @@ export class SeaIsland extends StageScene {
     this.flyingHome = true;
     sfx.whoosh();
     this.tweens.killTweensOf(this.homeBtn);
-    const plane = this.add.image(-400, 1200, 'plane').setScale(1.3).setDepth(950).setAngle(-8);
+    const plane = this.add.image(this.screenRect.x - 400, 1200, 'plane').setScale(1.3).setDepth(950).setAngle(-8);
     this.tweens.add({
-      targets: plane, x: W + 500, y: 300, duration: 1600, ease: 'Quad.in',
+      targets: plane, x: this.screenRect.right + 500, y: 300, duration: 1600, ease: 'Quad.in',
       onComplete: () => (this.found >= ISLAND_GOAL ? this.win(3) : this.onBack()),
     });
   }

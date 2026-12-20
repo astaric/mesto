@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W } from '../../../core/layout';
+import { W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { starsFor } from '../../../core/stars';
@@ -32,7 +32,7 @@ export class Forge extends StageScene {
     this.blade = newBlade();
     this.backdrop(0x8d7b6a);
     const g = this.add.graphics();
-    g.fillStyle(0x5c4a3a).fillRect(0, 1300, W, 236);
+    g.fillStyle(0x5c4a3a).fillRect(-BLEED, 1300, W + 2 * BLEED, 236 + BLEED);
     // the anvil under the blade
     g.fillStyle(0x4a5060).fillRoundedRect(BLADE_X - 90, BLADE_Y + 80, SEGMENTS * SEG_W + 120, 110, 30).fillRect(900, BLADE_Y + 180, 300, 210).fillRect(800, BLADE_Y + 380, 500, 90);
     g.lineStyle(8, INK).strokeRoundedRect(BLADE_X - 90, BLADE_Y + 80, SEGMENTS * SEG_W + 120, 110, 30);

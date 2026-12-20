@@ -1,10 +1,9 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { earn } from '../../core/profile';
 import { sfx } from '../../core/sfx';
 import { starsFor } from '../../core/stars';
-import { coinCounter, counter, hudTitle, outlined, HUD, type CoinCounter, type Counter } from '../../core/ui';
+import { coinCounter, counter, hudTitle, outlined, type CoinCounter, type Counter, band } from '../../core/ui';
 import { t } from '../../i18n';
 
 const GOODS = ['apple', 'bread', 'milk', 'cheese', 'banana'];
@@ -32,10 +31,11 @@ export class Checkout extends StageScene {
     this.scanned = 0; this.missed = 0; this.done = false; this.items = []; this.stripes = [];
     this.backdrop(0x3a4256);
     // Underground tiles + shelves.
-    for (let y = 0; y < 1536; y += 128) for (let x = 0; x < W; x += 256) {
-      this.add.rectangle(x, y, 256, 128, ((x / 256 + y / 128) % 2) ? 0x424a60 : 0x3a4256).setOrigin(0);
+    const tiles = this.add.graphics();
+    for (let row = -12; row < 24; row++) for (let col = -8; col < 16; col++) {
+      tiles.fillStyle((col + row) % 2 ? 0x424a60 : 0x3a4256).fillRect(col * 256, row * 128, 256, 128);
     }
-    this.add.rectangle(0, 1180, W, 356, 0x5b6479).setOrigin(0);
+    band(this, 1180, 356, 0x5b6479);
     for (let i = 0; i < 5; i++) {
       this.add.rectangle(120 + i * 400, 330, 340, 36, 0xa0693a).setOrigin(0);
       this.add.rectangle(120 + i * 400, 480, 340, 36, 0xa0693a).setOrigin(0);
@@ -53,7 +53,7 @@ export class Checkout extends StageScene {
 
     // Worker (you) and customer.
     this.add.image(120, BELT_Y + 330, 'worker').setOrigin(0.5, 1).setScale(1.0).setDepth(3);
-    this.customer = this.add.image(W + 200, BELT_Y + 330, 'customer').setOrigin(0.5, 1).setScale(1.0).setDepth(3);
+    this.customer = this.add.image(this.screenRect.right + 200, BELT_Y + 330, 'customer').setOrigin(0.5, 1).setScale(1.0).setDepth(3);
     this.nextCustomer(true);
 
     // HUD.
@@ -86,7 +86,7 @@ export class Checkout extends StageScene {
     this.tweens.add({ targets: item, scale: 1.3, alpha: 0, y: item.y - 80, duration: 250, onComplete: () => item.destroy() });
     const coin = this.add.image(item.x, item.y - 100, 'coin').setDepth(5);
     this.tweens.add({
-      targets: coin, x: this.wallet.icon.x, y: HUD.coinY, scale: 0.7, duration: 600, ease: 'Cubic.in',
+      targets: coin, x: this.wallet.icon.x, y: this.wallet.icon.y, scale: 0.7, duration: 600, ease: 'Cubic.in',
       onComplete: () => { coin.destroy(); sfx.coin(); this.wallet.refresh(); },
     });
     if (this.scanned % PER_CUSTOMER === 0 && this.scanned < TARGET) this.nextCustomer(false);
@@ -100,14 +100,14 @@ export class Checkout extends StageScene {
   private nextCustomer(first: boolean): void {
     const c = this.customer;
     const enter = () => {
-      c.setPosition(W + 200, BELT_Y + 330).setAlpha(1).setAngle(0);
+      c.setPosition(this.screenRect.right + 200, BELT_Y + 330).setAlpha(1).setAngle(0);
       c.setTint(Phaser.Utils.Array.GetRandom([0xffffff, 0xffd9d9, 0xd9ffe6, 0xfff2b8, 0xd9e6ff]));
       this.tweens.add({ targets: c, x: 1850, duration: 900, ease: 'Sine.out' });
     };
     if (first) { enter(); return; }
     this.tweens.add({ targets: c, angle: { from: -8, to: 8 }, duration: 120, yoyo: true, repeat: 3 });
     this.time.delayedCall(500, () => {
-      this.tweens.add({ targets: c, x: W + 300, duration: 700, onComplete: enter });
+      this.tweens.add({ targets: c, x: this.screenRect.right + 300, duration: 700, onComplete: enter });
     });
   }
 

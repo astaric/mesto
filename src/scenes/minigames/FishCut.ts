@@ -3,7 +3,7 @@ import { W } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { currentCatch } from '../../core/stages';
 import { sfx } from '../../core/sfx';
-import { hudTitle } from '../../core/ui';
+import { hudTitle, band } from '../../core/ui';
 import { tiledWall } from './kitchen';
 import { t } from '../../i18n';
 
@@ -36,8 +36,8 @@ export class FishCut extends StageScene {
     this.backdrop(0xfff1c9);
     // Kitchen: tiles on the wall, worktop.
     tiledWall(this, 760, 0xfff8e1, 0xffefc2);
-    this.add.rectangle(0, 760, W, 776, 0xc98a4b).setOrigin(0);
-    this.add.rectangle(0, 740, W, 40, 0xa0693a).setOrigin(0);
+    band(this, 760, 776, 0xc98a4b);
+    band(this, 740, 40, 0xa0693a);
     this.add.image(CX, CY + 40, 'board').setScale(0.85);
     hudTitle(this, t('cut.drag'));
 
@@ -46,14 +46,14 @@ export class FishCut extends StageScene {
     this.knife = this.add.image(-300, -300, 'knife').setScale(0.5).setOrigin(0.5, 0.3).setAngle(25).setDepth(10).setVisible(false);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.prev = new Phaser.Math.Vector2(p.x, p.y);
-      this.knife.setPosition(p.x, p.y).setVisible(true);
+      this.prev = new Phaser.Math.Vector2(p.worldX, p.worldY);
+      this.knife.setPosition(p.worldX, p.worldY).setVisible(true);
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (!p.isDown || this.done) return;
-      this.knife.setPosition(p.x, p.y);
-      if (this.prev) this.checkCuts(this.prev.x, this.prev.y, p.x, p.y);
-      this.prev = new Phaser.Math.Vector2(p.x, p.y);
+      this.knife.setPosition(p.worldX, p.worldY);
+      if (this.prev) this.checkCuts(this.prev.x, this.prev.y, p.worldX, p.worldY);
+      this.prev = new Phaser.Math.Vector2(p.worldX, p.worldY);
     });
     this.input.on('pointerup', () => { this.prev = null; this.knife.setVisible(false); });
   }

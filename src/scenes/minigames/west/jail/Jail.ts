@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H } from '../../../../core/layout';
+import { W, H, BLEED } from '../../../../core/layout';
 import { StageScene } from '../../../../core/MiniGame';
 import { sfx } from '../../../../core/sfx';
 import { starsFor } from '../../../../core/stars';
@@ -74,10 +74,10 @@ export class Jail extends StageScene {
     const g = this.add.graphics();
     g.lineStyle(5, 0x6f665e);
     for (let y = 280; y < FLOOR; y += 110) {
-      g.lineBetween(0, y, W, y);
-      for (let x = (y / 110) % 2 ? 0 : 130; x < W; x += 260) g.lineBetween(x, y, x, y + 110);
+      g.lineBetween(-BLEED, y, W + BLEED, y);
+      for (let x = ((y / 110) % 2 ? 0 : 130) - 8 * 260; x < W + BLEED; x += 260) g.lineBetween(x, y, x, y + 110);
     }
-    g.fillStyle(0x6b5a4a).fillRect(0, FLOOR, W, H - FLOOR);
+    g.fillStyle(0x6b5a4a).fillRect(-BLEED, FLOOR, W + 2 * BLEED, H - FLOOR + BLEED);
     // the bed
     g.fillStyle(0x7a4a2a).fillRect(130, 1000, 640, 90).fillRect(130, 900, 40, 300).fillRect(730, 990, 40, 210);
     g.fillStyle(0x9ab8d8).fillRoundedRect(170, 950, 560, 60, 20);
@@ -273,7 +273,7 @@ export class Jail extends StageScene {
 
   /** A panel over the cell, with its own ✕. */
   private open(height: number): Phaser.GameObjects.Container {
-    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.5).setInteractive();
+    const shade = this.add.rectangle(0, 0, W + 2 * BLEED, H + 2 * BLEED, 0x000000, 0.5).setInteractive();
     const paper = this.add.rectangle(0, 0, 1100, height, 0xf3dfb8).setStrokeStyle(12, INK);
     const panel = this.add.container(W / 2, H / 2, [shade, paper]).setDepth(30);
     panel.add(circleButton(this, '✕', () => this.close(), { x: 500, y: -height / 2 + 60 }));

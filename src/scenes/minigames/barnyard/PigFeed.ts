@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W } from '../../../core/layout';
+import { W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { hudTitle, counter, type Counter } from '../../../core/ui';
@@ -35,7 +35,7 @@ export class PigFeed extends StageScene {
     this.pigs = []; this.hams = 0; this.done = false; this.apple = null;
     this.backdrop(0xcfeaff);
     meadow(this, 700, 0xb98b5a, 0x9c7346);
-    for (let x = 60; x < W; x += 210) this.add.image(x, 740, 'fence').setOrigin(0.5, 1).setScale(0.4);
+    for (let x = 60 - 10 * 210; x < W + BLEED; x += 210) this.add.image(x, 740, 'fence').setOrigin(0.5, 1).setScale(0.4);
     for (const [x, y] of [[250, 1180], [1000, 1250], [1700, 1190]]) this.add.ellipse(x, y, 420, 90, 0x8a6240);
     shelf(this, 1560, SHELF_Y + 13, 760);
 
@@ -145,20 +145,20 @@ export class PigFeed extends StageScene {
 
   private onDown(p: Phaser.Input.Pointer): void {
     if (this.done || this.apple) return;
-    if (Math.abs(p.x - BASKET.x) > 260 || p.y < BASKET.y - 330 || p.y > BASKET.y + 40) return;
+    if (Math.abs(p.worldX - BASKET.x) > 260 || p.worldY < BASKET.y - 330 || p.worldY > BASKET.y + 40) return;
     sfx.pop();
-    this.apple = this.add.image(p.x, p.y - 90, 'apple').setScale(0.7).setDepth(9500);
+    this.apple = this.add.image(p.worldX, p.worldY - 90, 'apple').setScale(0.7).setDepth(9500);
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
-    if (this.apple && p.isDown) this.apple.setPosition(p.x, p.y - 90);
+    if (this.apple && p.isDown) this.apple.setPosition(p.worldX, p.worldY - 90);
   }
 
   private onUp(p: Phaser.Input.Pointer): void {
     const apple = this.apple;
     if (!apple) return;
     const alive = this.pigs.filter(g => g.alive && pigStage(g.apples) !== 'fat');
-    const i = nearest(alive.map(g => ({ x: g.x, y: FEET_Y - g.img.displayHeight * 0.5 })), { x: p.x, y: p.y - 90 }, FEED_REACH);
+    const i = nearest(alive.map(g => ({ x: g.x, y: FEET_Y - g.img.displayHeight * 0.5 })), { x: p.worldX, y: p.worldY - 90 }, FEED_REACH);
     if (i >= 0) { this.feed(alive[i]); return; }
     // not on a pig: back into the basket
     this.apple = null;

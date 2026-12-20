@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { counter, hudTitle, type Counter } from '../../../core/ui';
@@ -43,12 +42,12 @@ export class SheepShear extends StageScene {
     hudTitle(this, t('shear.title'));
 
     this.shears = this.add.image(-300, -300, 'shears').setScale(0.4).setAngle(-25).setDepth(30).setVisible(false);
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { this.prev = { x: p.x, y: p.y }; this.moveShears(p); });
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { this.prev = { x: p.worldX, y: p.worldY }; this.moveShears(p); });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (!p.isDown) return;
       this.moveShears(p);
-      if (this.prev) this.cut(this.prev, { x: p.x, y: p.y });
-      this.prev = { x: p.x, y: p.y };
+      if (this.prev) this.cut(this.prev, { x: p.worldX, y: p.worldY });
+      this.prev = { x: p.worldX, y: p.worldY };
     });
     this.input.on('pointerup', () => { this.prev = null; this.shears.setVisible(false); });
 
@@ -56,13 +55,13 @@ export class SheepShear extends StageScene {
   }
 
   private moveShears(p: Phaser.Input.Pointer): void {
-    this.shears.setPosition(p.x, p.y - 30).setVisible(!this.done);
+    this.shears.setPosition(p.worldX, p.worldY - 30).setVisible(!this.done);
   }
 
   /** A woolly sheep walks in from the left. */
   private bringSheep(): void {
     this.ready = false;
-    const c = this.add.container(-700, CY).setDepth(5);
+    const c = this.add.container(this.screenRect.x - 700, CY).setDepth(5);
     c.add(this.add.image(0, 0, 'sheep-shorn').setScale(SCALE));
     this.tufts = woolTufts(108, 60, 46).map((p, i) => {
       // the drawing's body is centred at (172, 176) while its image is centred at (200, 160)
@@ -112,7 +111,7 @@ export class SheepShear extends StageScene {
     this.tweens.add({ targets: c, y: CY - 90, duration: 220, yoyo: true, repeat: 1, ease: 'Sine.out' });
     if (this.sheared >= GOAL) { this.done = true; this.shears.setVisible(false); this.time.delayedCall(900, () => this.win(3, { pay: true })); return; }
     this.time.delayedCall(1000, () => {
-      this.tweens.add({ targets: c, x: W + 800, duration: 800, ease: 'Sine.in', onComplete: () => c.destroy() });
+      this.tweens.add({ targets: c, x: this.screenRect.right + 800, duration: 800, ease: 'Sine.in', onComplete: () => c.destroy() });
       this.bringSheep();
     });
   }

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { profile } from '../../../core/profile';
 import { INK, INK_CSS, FONT } from '../../../core/theme';
 import { text } from '../../../core/touch';
@@ -98,7 +98,7 @@ export class UpgradeDialog {
     this.buttons = [];
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.box.add(o); this.cam.ignore(o); return o; };
 
-    add(this.scene.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.5));
+    add(this.scene.add.rectangle(W / 2, H / 2, W + 2 * BLEED, H + 2 * BLEED, 0x000000, 0.5));
     add(this.scene.add.rectangle(p.x, p.y, p.w, p.h, 0xfff6dc, 1).setStrokeStyle(10, INK));
     add(text(this.scene, p.x, p.y - p.h / 2 + 90, t(this.title), 80));
     add(this.scene.add.circle(c.x, c.y, CLOSE_R, 0xffffff, 0.9).setStrokeStyle(8, INK));

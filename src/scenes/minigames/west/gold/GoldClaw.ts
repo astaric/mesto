@@ -3,7 +3,7 @@ import { W } from '../../../../core/layout';
 import { sfx } from '../../../../core/sfx';
 import { starsFor } from '../../../../core/stars';
 import { INK } from '../../../../core/theme';
-import { counter, hudTitle, type Counter } from '../../../../core/ui';
+import { counter, hudTitle, type Counter, band } from '../../../../core/ui';
 import { t } from '../../../../i18n';
 import { GoldGame } from './GoldGame';
 import { CLAW, clawFinds } from './goldLogic';
@@ -36,7 +36,7 @@ export class GoldClaw extends GoldGame {
     this.things = []; this.held = null; this.state = 'swing'; this.phase = 0; this.length = REST;
     this.got = 0; this.misses = 0; this.done = false;
     this.backdrop(0x7a5238);
-    this.add.rectangle(W / 2, PIVOT.y / 2, W, PIVOT.y, 0xf0c987);
+    band(this, 0, PIVOT.y, 0xf0c987);
     this.add.circle(PIVOT.x, PIVOT.y, 50, 0x8a8f9a).setStrokeStyle(10, INK);
     for (const f of clawFinds(Math.random)) {
       const a = Phaser.Math.DegToRad(f.angle);
@@ -48,7 +48,7 @@ export class GoldClaw extends GoldGame {
     this.goal = counter(this, CLAW.gold);
     hudTitle(this, t('claw.title'));
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.state !== 'swing' || this.done || p.y < 220) return;
+      if (this.state !== 'swing' || this.done || p.worldY < 220) return;
       this.state = 'out';
       sfx.whoosh();
     });

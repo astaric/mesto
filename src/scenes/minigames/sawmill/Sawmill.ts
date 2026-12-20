@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { Joystick } from '../../../core/Joystick';
 import { StageScene } from '../../../core/MiniGame';
 import { millSave, saveMill } from './millSave';
@@ -8,7 +8,7 @@ import { sfx } from '../../../core/sfx';
 import { bankStars } from '../../../core/stages';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
-import { coinCounter, hudTitle, outlined, pay, type CoinCounter } from '../../../core/ui';
+import { coinCounter, hudTitle, outlined, pay, type CoinCounter, band, HUD as HUD_PLACE } from '../../../core/ui';
 import { t, type Key } from '../../../i18n';
 import { AXES, GEAR, PRODUCTS, SAWS, TOOLS, TREE_HP, WORKERS, WORKER_LEVELS, productOf, type GearKind, type Product, type WorkerKind } from './millData';
 import {
@@ -33,7 +33,6 @@ const INTERIOR = 3000, PANEL = 3010, HUD = 5000;
 const STOCK_Y = 250;
 const LOG_ICON = { x: W / 2 - 330, y: STOCK_Y };
 const PLANK_ICON = { x: W / 2 + 110, y: STOCK_Y };
-const WALLET_POS = { x: W - 330, y: 90 };
 const GREEN = 0x2f9e5b;
 const SPEED = 520;
 const WALL_H = 380, ROOF_H = 100;
@@ -99,6 +98,7 @@ export class Sawmill extends StageScene {
     this.shown = { logs: this.s.logs, planks: this.s.planks };
 
     this.backdrop(0xbfe9ff);
+    this.followWorld(0, 0, WORLD_W, H);
     this.drawWorld();
     this.buildTrees();
     this.buildBuildings();
@@ -113,9 +113,11 @@ export class Sawmill extends StageScene {
     this.panel = this.add.container(0, 0).setDepth(PANEL);
     this.joy = new Joystick(this, { r: 140, x: 300, y: 1250, zone: { maxX: 640, minY: 900 }, depth: HUD });
 
-    // Everything that is not part of the street stays where it is on the screen.
-    for (const o of this.children.list) if (!this.worldObjs.has(o) && 'setScrollFactor' in o) (o as Phaser.GameObjects.Image).setScrollFactor(0);
-    this.cameras.main.setBounds(0, 0, WORLD_W, H);
+    // The HUD stays where it is on the screen; the inside of a building is in the design area, which `centreInside` shows.
+    const inside = new Set<Phaser.GameObjects.GameObject>([...this.interior, this.panel]);
+    for (const o of this.children.list) if (!this.worldObjs.has(o) && !inside.has(o) && 'setScrollFactor' in o) (o as Phaser.GameObjects.Image).setScrollFactor(0);
+    this.pin(this.title, W / 2, HUD_PLACE.titleY);
+    this.onView(() => { if (this.tab) this.centreInside(); });
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
     this.cameras.main.centerOn(START.x, START.y);
     this.events.once('shutdown', () => this.leave());
@@ -156,12 +158,12 @@ export class Sawmill extends StageScene {
   private w<T>(o: T): T { this.worldObjs.add(o); return o; }
 
   private drawWorld(): void {
-    this.w(this.add.rectangle(0, 0, WORLD_W, BASE, 0xbfe9ff).setOrigin(0).setDepth(-10));
+    this.w(this.add.rectangle(0, -BLEED, WORLD_W, BASE + BLEED, 0xbfe9ff).setOrigin(0).setDepth(-10));
     for (let i = 0; i < 7; i++) this.w(this.add.image(260 + i * 560, 150 + (i % 3) * 80, 'cloud').setScale(0.7).setAlpha(0.9).setDepth(-9));
-    this.w(this.add.rectangle(0, BASE, WORLD_W, H - BASE, 0x7fd69a).setOrigin(0).setDepth(-9));
-    this.w(this.add.rectangle(0, BASE, FOREST_X1, H - BASE, 0x62b87a).setOrigin(0).setDepth(-8));
-    this.w(this.add.rectangle(FOREST_X1, BASE, WORLD_W - FOREST_X1, H - BASE, 0xe2c88c).setOrigin(0).setDepth(-8));
-    this.w(this.add.rectangle(FOREST_X1 - 10, BASE, 20, H - BASE, 0xc9a56b).setOrigin(0).setDepth(-7));
+    this.w(this.add.rectangle(0, BASE, WORLD_W, H - BASE + BLEED, 0x7fd69a).setOrigin(0).setDepth(-9));
+    this.w(this.add.rectangle(0, BASE, FOREST_X1, H - BASE + BLEED, 0x62b87a).setOrigin(0).setDepth(-8));
+    this.w(this.add.rectangle(FOREST_X1, BASE, WORLD_W - FOREST_X1, H - BASE + BLEED, 0xe2c88c).setOrigin(0).setDepth(-8));
+    this.w(this.add.rectangle(FOREST_X1 - 10, BASE, 20, H - BASE + BLEED, 0xc9a56b).setOrigin(0).setDepth(-7));
     for (let x = 40; x < FOREST_X1; x += 130) this.w(this.add.image(x, BASE + 15, 'forest-pine').setOrigin(0.5, 1).setScale(0.62).setDepth(BASE + 15));
   }
 
@@ -279,7 +281,7 @@ export class Sawmill extends StageScene {
     tr.standing = false;
     tr.bar.setVisible(false);
     sfx.crack();
-    if (fly && !this.tab) this.fly('log', this.screenOf(tr.x, tr.y - 120), LOG_ICON, 0.5, 250);
+    if (fly && !this.tab) this.fly('log', this.screenOf(tr.x, tr.y - 120), this.stockAt(LOG_ICON), 0.5, 250);
     this.tweens.add({
       targets: tr.img, angle: -80, alpha: 0, duration: 500, ease: 'Quad.in',
       onComplete: () => this.time.delayedCall(REGROW * 1000, () => {
@@ -294,6 +296,9 @@ export class Sawmill extends StageScene {
     const cam = this.cameras.main;
     return { x: x - cam.scrollX, y: y - cam.scrollY };
   }
+
+  /** The screen position of an icon in the stock bar, which hangs at the top middle. */
+  private stockAt(icon: { x: number; y: number }): { x: number; y: number } { return { x: icon.x + this.spare.x, y: icon.y }; }
 
   /** The hired workers standing outside: the lumberjack in the forest, the others by their workplace. Rebuilt when something changes. */
   private buildTownWorkers(): void {
@@ -327,10 +332,10 @@ export class Sawmill extends StageScene {
 
   private buildInterior(): void {
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.interior.push(o); return o; };
-    add(this.add.rectangle(0, 0, W, H, 0xf1e0c0).setOrigin(0).setDepth(INTERIOR));
-    for (let x = 60; x < W; x += 170) add(this.add.rectangle(x, 300, 10, 990, 0xe4cfa6, 0.6).setOrigin(0).setDepth(INTERIOR));
-    add(this.add.rectangle(0, 1290, W, 250, 0xb98b57).setOrigin(0).setDepth(INTERIOR));
-    add(this.add.rectangle(0, 1290, W, 14, 0x8b5a2b).setOrigin(0).setDepth(INTERIOR));
+    add(band(this, 0, H, 0xf1e0c0).setDepth(INTERIOR));
+    for (let x = 60 - 12 * 170; x < W + BLEED; x += 170) add(this.add.rectangle(x, 300, 10, 990, 0xe4cfa6, 0.6).setOrigin(0).setDepth(INTERIOR));
+    add(band(this, 1290, 250, 0xb98b57).setDepth(INTERIOR));
+    add(band(this, 1290, 14, 0x8b5a2b).setDepth(INTERIOR));
     for (const o of this.interior) (o as Phaser.GameObjects.Rectangle).setVisible(false);
   }
 
@@ -338,7 +343,8 @@ export class Sawmill extends StageScene {
     sfx.whoosh();
     this.joy.setEnabled(false);
     // Taps on things inside a Container are matched against the camera's scroll, so the inside needs an unscrolled camera.
-    this.cameras.main.stopFollow().setScroll(0, 0);
+    this.cameras.main.stopFollow().removeBounds();
+    this.centreInside();
     this.title.setText(t(TAB_KEY[id])).setAlpha(1);
     for (const o of this.interior) (o as Phaser.GameObjects.Rectangle).setVisible(true);
     this.showTab(id);
@@ -353,12 +359,28 @@ export class Sawmill extends StageScene {
     for (const o of this.interior) (o as Phaser.GameObjects.Rectangle).setVisible(false);
     const p = exitPoint(id);
     this.player.setPosition(p.x, p.y);
+    this.followWorldAgain();
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
     this.cameras.main.centerOn(p.x, p.y);
     this.joy.setEnabled(true);
     this.title.setText(t('mill.hint.town')).setAlpha(0.45);
     this.paintSigns();
     this.sync();
+  }
+
+  /** Inside a building the camera stands still with the design area in the middle of the screen. */
+  private centreInside(): void {
+    this.cameras.main.removeBounds().setScroll(-this.spare.x, -this.spare.y);
+  }
+
+  private followWorldAgain(): void {
+    const w = Math.max(WORLD_W, this.screenRect.width);
+    this.cameras.main.setBounds((WORLD_W - w) / 2, -this.spare.y, w, this.screenRect.height);
+  }
+
+  /** How much more than the design area the screen shows on each side, and above and below it. */
+  private get spare(): { x: number; y: number } {
+    return { x: (this.screenRect.width - W) / 2, y: (this.screenRect.height - H) / 2 };
   }
 
   private showTab(tab: Place): void {
@@ -383,11 +405,16 @@ export class Sawmill extends StageScene {
   // ---------- the stock bar ----------
 
   private buildStock(): void {
-    this.add.rectangle(W / 2, STOCK_Y, 1000, 120, 0xffffff, 0.75).setStrokeStyle(8, INK).setDepth(HUD);
-    this.add.image(LOG_ICON.x, LOG_ICON.y, 'log').setScale(0.42).setDepth(HUD + 1);
-    this.add.image(PLANK_ICON.x, PLANK_ICON.y, 'plank').setScale(0.4).setDepth(HUD + 1);
+    this.pin(this.add.rectangle(W / 2, STOCK_Y, 1000, 120, 0xffffff, 0.75).setStrokeStyle(8, INK).setDepth(HUD), W / 2, STOCK_Y);
+    this.pin(this.add.image(LOG_ICON.x, LOG_ICON.y, 'log').setScale(0.42).setDepth(HUD + 1), LOG_ICON.x, LOG_ICON.y);
+    this.pin(this.add.image(PLANK_ICON.x, PLANK_ICON.y, 'plank').setScale(0.4).setDepth(HUD + 1), PLANK_ICON.x, PLANK_ICON.y);
     this.logLabel = text(this, LOG_ICON.x + 200, STOCK_Y, String(this.s.logs), 76).setDepth(HUD + 1);
     this.plankLabel = text(this, PLANK_ICON.x + 230, STOCK_Y, String(this.s.planks), 76).setDepth(HUD + 1);
+    // `pin` reads x from the thirds of the design width; the bar is one piece in the middle
+    this.onView((v) => {
+      this.logLabel.setX(LOG_ICON.x + 200 + (v.width - W) / 2);
+      this.plankLabel.setX(PLANK_ICON.x + 230 + (v.width - W) / 2);
+    });
   }
 
   /** Something changed in the stock or the money: update the numbers, the open building, the workers outside, the stars, and save. */
@@ -417,8 +444,8 @@ export class Sawmill extends StageScene {
     if (fresh < 0) return;
     bankStars(millStars(this.s));
     sfx.ding();
-    const star = this.add.image(W / 2, 560, 'star').setDepth(7000).setScale(0).setScrollFactor(0);
-    const label = outlined(text(this, W / 2, 720, t(GOAL_KEY[fresh]), 72).setDepth(7000)).setScale(0).setScrollFactor(0);
+    const star = this.add.image(W / 2 + this.spare.x, 560 + this.spare.y, 'star').setDepth(7000).setScale(0).setScrollFactor(0);
+    const label = outlined(text(this, W / 2 + this.spare.x, 720 + this.spare.y, t(GOAL_KEY[fresh]), 72).setDepth(7000)).setScale(0).setScrollFactor(0);
     this.tweens.add({ targets: [star, label], scale: 1, duration: 350, ease: 'Back.out' });
     this.tweens.add({ targets: [star, label], alpha: 0, delay: 1700, duration: 500, onComplete: () => { star.destroy(); label.destroy(); } });
   }
@@ -474,7 +501,7 @@ export class Sawmill extends StageScene {
     if (kind === 'sawyer' && this.tab === 'saw') for (let i = 0; i < 4; i++) this.fly('plank', { x: W / 2 - 300, y: 900 }, PLANK_ICON, 0.3, i * 90);
     if (kind === 'seller') {
       sfx.coin();
-      if (this.tab !== 'sell') this.fly('coin', outside ? this.screenOf(outside.img.x, outside.img.y - 120) : { x: W / 2, y: 700 }, WALLET_POS, 0.5);
+      if (this.tab !== 'sell') this.fly('coin', outside ? this.screenOf(outside.img.x, outside.img.y - 120) : this.screenOf(W / 2, 700), this.wallet.icon, 0.5);
     }
   }
 
@@ -529,7 +556,7 @@ export class Sawmill extends StageScene {
     sfx.saw();
     if (this.sawImg) this.tweens.add({ targets: this.sawImg, y: 790, duration: 110, yoyo: true });
     const from = { x: W / 2 - 360 + 190, y: 900 };
-    for (let i = 0; i < n; i++) this.fly('plank', from, PLANK_ICON, 0.32, i * 90);
+    for (let i = 0; i < n; i++) this.fly('plank', this.screenOf(from.x, from.y), this.stockAt(PLANK_ICON), 0.32, i * 90);
     this.sync();
   }
 
@@ -568,7 +595,7 @@ export class Sawmill extends StageScene {
     if (!id) return;
     const p = productOf(id);
     const box = this.put(this.add.container(0, 0));
-    box.add(this.add.rectangle(0, 330, W, 960, 0xf1e0c0).setOrigin(0));
+    box.add(band(this, 330, 960, 0xf1e0c0));
     box.add(this.add.rectangle(W / 2, 900, 800, 60, 0xc99358).setStrokeStyle(8, INK));
     box.add(text(this, W / 2, 400, t('mill.hint.hammer'), 64));
     const ghost = this.fit(this.add.image(W / 2, 650, p.tex), 420);
@@ -632,7 +659,7 @@ export class Sawmill extends StageScene {
       btn.on('pointerdown', () => {
         const coins = sellAll(this.s);
         earn(coins); this.wallet.refresh(); sfx.coin();
-        for (let i = 0; i < 5; i++) this.fly('coin', { x: W / 2, y: 1000 }, WALLET_POS, 0.5, i * 70);
+        for (let i = 0; i < 5; i++) this.fly('coin', this.screenOf(W / 2, 1000), this.wallet.icon, 0.5, i * 70);
         this.sync();
       });
     }
@@ -643,7 +670,7 @@ export class Sawmill extends StageScene {
     const coins = sellOne(this.s, id);
     if (coins === 0) return;
     earn(coins); this.wallet.refresh(); sfx.coin();
-    this.fly('coin', { x, y }, WALLET_POS, 0.5);
+    this.fly('coin', this.screenOf(x, y), this.wallet.icon, 0.5);
     this.sync();
   }
 

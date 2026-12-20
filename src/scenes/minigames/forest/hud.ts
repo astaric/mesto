@@ -7,6 +7,7 @@ import { t } from '../../../i18n';
 import { taskText, type Task } from './forestData';
 import { MAX_HEARTS } from './state';
 import type { Weapon } from './weapons';
+import { GameScene } from '../../../core/GameScene';
 
 const clamp = Phaser.Math.Clamp;
 
@@ -23,17 +24,21 @@ export class ForestHud {
   private readonly bossBar: Phaser.GameObjects.Graphics;
 
   /** `inset`: left margin for the hearts, to clear the back button. */
-  constructor(private readonly scene: Phaser.Scene, inset: number, early = false) {
+  constructor(private readonly scene: GameScene, inset: number, early = false) {
     for (let i = 0; i < MAX_HEARTS; i++) {
-      this.hearts.push(scene.add.image(80 + inset + i * 92, 80, 'forest-heart').setScale(0.8).setDepth(1000));
+      const x = 80 + inset + i * 92;
+      const heart = scene.add.image(x, 80, 'forest-heart').setScale(0.8).setDepth(1000);
+      this.hearts.push(scene.pin(heart, x, 80));
     }
-    this.summary = this.label(W / 2, 40, '', 64).setOrigin(0.5, 0);
+    this.summary = scene.pin(this.label(W / 2, 40, '', 64).setOrigin(0.5, 0), W / 2, 40);
     this.wallet = coinCounter(scene); // the same coin, place and look as in the shops
-    scene.add.rectangle(24, 200, 840, 200, 0x1d3b2a, 0.5).setOrigin(0).setDepth(999).setStrokeStyle(6, 0xffffff, 0.5);
-    for (let i = 0; i < 2; i++) this.taskTexts.push(this.label(48, 218 + i * 84, '', 50));
+    scene.pin(scene.add.rectangle(24, 200, 840, 200, 0x1d3b2a, 0.5).setOrigin(0).setDepth(999).setStrokeStyle(6, 0xffffff, 0.5), 24, 200);
+    for (let i = 0; i < 2; i++) this.taskTexts.push(scene.pin(this.label(48, 218 + i * 84, '', 50), 48, 218 + i * 84));
 
     this.ammoBar = scene.add.graphics().setDepth(1000);
-    this.ammoText = this.label(W - 310, H - 150, '', 54).setOrigin(0.5);
+    this.ammoText = scene.pin(this.label(W - 310, H - 150, '', 54).setOrigin(0.5), W - 310, H - 150);
+    // drawn in design coordinates, moved to the bottom-right corner as a whole
+    scene.onView((v) => this.ammoBar.setPosition(v.right - W, v.bottom - H));
     this.bossBar = scene.add.graphics().setDepth(1100);
 
     // The first few runs also explain what not to shoot and what to dodge, and keep the hint up longer.
@@ -45,7 +50,7 @@ export class ForestHud {
     return this.scene.add.text(x, y, s, {
       fontFamily: FONT, fontSize: `${size}px`, fontStyle: 'bold', color: '#ffffff',
       stroke: '#2c4a33', strokeThickness: 8,
-    }).setScrollFactor(0).setDepth(1000);
+    }).setDepth(1000);
   }
 
   update(v: HudValues): void {
@@ -82,7 +87,7 @@ export class ForestHud {
 
   /** Big message in the middle that floats up and fades. */
   toast(msg: string): void {
-    const tx = outlined(text(this.scene, W / 2, 560, msg, 96), '#fff6a8', 14).setDepth(1500).setScrollFactor(0);
+    const tx = outlined(text(this.scene, W / 2, 560, msg, 96), '#fff6a8', 14).setDepth(1500);
     this.scene.tweens.add({ targets: tx, y: 440, alpha: 0, delay: 900, duration: 700, onComplete: () => tx.destroy() });
   }
 

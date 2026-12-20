@@ -3,7 +3,7 @@ import { W } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { sfx } from '../../core/sfx';
 import { starsFor } from '../../core/stars';
-import { counter, hudTitle, type Counter } from '../../core/ui';
+import { counter, hudTitle, type Counter, band } from '../../core/ui';
 import { t } from '../../i18n';
 
 const TARGET = 8;
@@ -29,9 +29,9 @@ export class OctopusCatch extends StageScene {
     this.busy = HOLES.map(() => false);
     this.count = 0; this.misses = 0; this.done = false;
     this.backdrop(0x4db6ff);
-    this.add.rectangle(0, 0, W, 500, 0x6fc7ff).setOrigin(0);
-    this.add.rectangle(0, 800, W, 736, 0xf2d8a0).setOrigin(0).setDepth(-1);
-    this.add.rectangle(0, 780, W, 40, 0xe0c080).setOrigin(0).setDepth(-1);
+    band(this, 0, 500, 0x6fc7ff);
+    band(this, 800, 736, 0xf2d8a0).setDepth(-1);
+    band(this, 780, 40, 0xe0c080).setDepth(-1);
 
     HOLES.forEach(h => this.add.image(h.x, h.y, 'rock').setOrigin(0.5, 1).setDepth(h.d + 1));
     for (let i = 0; i < 9; i++) this.bubble(Phaser.Math.Between(60, W - 60), Phaser.Math.Between(300, 1400), i * 400);
@@ -46,7 +46,7 @@ export class OctopusCatch extends StageScene {
 
   private bubble(x: number, y: number, delay: number): void {
     const b = this.add.circle(x, y, Phaser.Math.Between(14, 34), 0xffffff, 0.45).setStrokeStyle(4, 0xffffff).setDepth(0);
-    this.tweens.add({ targets: b, y: -60, x: x + Phaser.Math.Between(-80, 80), duration: Phaser.Math.Between(5000, 8000), delay, repeat: -1, onRepeat: () => { b.y = 1560; } });
+    this.tweens.add({ targets: b, y: this.screenRect.y - 60, x: x + Phaser.Math.Between(-80, 80), duration: Phaser.Math.Between(5000, 8000), delay, repeat: -1, onRepeat: () => { b.y = this.screenRect.bottom + 24; } });
   }
 
   private peek(): void {

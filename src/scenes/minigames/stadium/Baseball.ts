@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { baseballSave, saveBaseball } from './baseballSave';
@@ -86,7 +86,7 @@ export class Baseball extends StageScene {
     text(this, 330, 330, t(`club.${CLUBS[this.level - 1].id}`), 60);
     this.roundLabel = outlined(text(this, 330, 240, t('baseball.round', { n: this.round, all: ROUNDS }), 70));
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (p.x < 220 && p.y < 220) return;
+      if (p.worldX < 220 && p.worldY < 220) return;
       if (!this.fielding) { this.swing(); return; }
       this.chosen = this.nearest(p);
       this.send(p);
@@ -97,13 +97,13 @@ export class Baseball extends StageScene {
 
   private drawField(): void {
     const g = this.add.graphics();
-    g.fillStyle(0x4fbf6a).fillRect(0, 560, W, H - 560);
+    g.fillStyle(0x4fbf6a).fillRect(-BLEED, 560, W + 2 * BLEED, H - 560 + BLEED);
     // the crowd behind the outfield fence, and the foul lines from the plate
-    g.fillStyle(0x8b8fa3).fillRect(0, 400, W, 110);
+    g.fillStyle(0x8b8fa3).fillRect(-BLEED, 400, W + 2 * BLEED, 110);
     const faces = [0xffd9b0, 0xe8453c, 0x3fa7ff, 0xffd23f, 0xc9a7ff];
-    for (let i = 0; i < 44; i++) g.fillStyle(faces[(i * 3) % faces.length]).fillCircle(30 + i * 47, i % 2 ? 440 : 478, 22);
-    g.fillStyle(0x2f8f5b).fillRect(0, 500, W, 70).lineStyle(8, INK).strokeRect(-10, 500, W + 20, 70);
-    g.lineStyle(10, 0xffffff, 0.8).lineBetween(PLATE.x, PLATE.y + 110, 0, 620).lineBetween(PLATE.x, PLATE.y + 110, W, 620);
+    for (let i = -43; i < 87; i++) g.fillStyle(faces[((i * 3) % faces.length + faces.length) % faces.length]).fillCircle(30 + i * 47, i & 1 ? 440 : 478, 22);
+    g.fillStyle(0x2f8f5b).fillRect(-BLEED, 500, W + 2 * BLEED, 70).lineStyle(8, INK).strokeRect(-BLEED, 500, W + 2 * BLEED, 70);
+    g.lineStyle(10, 0xffffff, 0.8).lineBetween(PLATE.x, PLATE.y + 110, -65, 570).lineBetween(PLATE.x, PLATE.y + 110, W + 65, 570);
     g.fillStyle(0xd99a55).fillEllipse(MOUND.x, MOUND.y + 30, 360, 110).fillEllipse(PLATE.x, PLATE.y + 80, 900, 360);
     g.fillStyle(0xffffff).fillRect(PLATE.x - 70, PLATE.y + 80, 140, 60);
     // the small map of the bases
@@ -172,7 +172,7 @@ export class Baseball extends StageScene {
     if (swing === 'strike') {
       sfx.boing();
       shout(this, t('baseball.strike'), '#ff8a8a', 500);
-      this.tweens.add({ targets: this.ball, y: H + 100, duration: 300 });
+      this.tweens.add({ targets: this.ball, y: this.screenRect.bottom + 100, duration: 300 });
     } else {
       sfx.crack();
       const home = swing === 'homerun';
@@ -206,7 +206,7 @@ export class Baseball extends StageScene {
   }
 
   private send(p: Phaser.Input.Pointer): void {
-    this.targets[this.chosen] = { x: Phaser.Math.Clamp(p.x, 100, W - 100), y: Phaser.Math.Clamp(p.y, 650, 1420) };
+    this.targets[this.chosen] = { x: Phaser.Math.Clamp(p.worldX, 100, W - 100), y: Phaser.Math.Clamp(p.worldY, 650, 1420) };
   }
 
   /** The teams change over. */

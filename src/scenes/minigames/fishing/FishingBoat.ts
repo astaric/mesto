@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { starsFor } from '../../../core/stars';
 import { CREAM, INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
-import { TITLE_FADE_MS, counter, hudTitle, outlined, type Counter } from '../../../core/ui';
+import { TITLE_FADE_MS, counter, hudTitle, outlined, type Counter, band } from '../../../core/ui';
 import { t } from '../../../i18n';
 import {
   MISS_LIMITS, NET_RADIUS, QUOTA, addCatch, aimAt, isDone, newCaught, nextKind, resolveCast,
@@ -66,7 +66,7 @@ export class FishingBoat extends StageScene {
     this.addNetButton('big', W / 2 + 380);
     this.pick('small');
 
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.cast(p.x, p.y));
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.cast(p.worldX, p.worldY));
     this.time.delayedCall(300, () => this.spawn());
     this.time.addEvent({ delay: SPAWN_MS, loop: true, callback: () => this.spawn() });
   }
@@ -76,11 +76,11 @@ export class FishingBoat extends StageScene {
   private drawSea(): void {
     this.add.circle(1740, 230, 110, 0xffe27a).setStrokeStyle(8, 0xffc83d).setDepth(-5);
     for (const [x, y, s] of [[300, 330, 0.9], [1500, 450, 0.7], [1800, 560, 0.55]] as const) this.add.image(x, y, 'cloud').setScale(s).setAlpha(0.9).setDepth(-4);
-    this.add.rectangle(0, WATER_Y, W, 300, 0x4db6ff).setOrigin(0).setDepth(-3);
-    this.add.rectangle(0, WATER_Y + 300, W, 250, 0x3a9be6).setOrigin(0).setDepth(-3);
-    this.add.rectangle(0, WATER_Y + 550, W, FLOOR_Y - WATER_Y - 550, 0x2f82cf).setOrigin(0).setDepth(-3);
-    this.add.rectangle(0, FLOOR_Y, W, H - FLOOR_Y, 0xf2d8a0).setOrigin(0).setDepth(-2);
-    this.add.rectangle(0, FLOOR_Y - 20, W, 40, 0xe0c080).setOrigin(0).setDepth(-2);
+    band(this, WATER_Y, 300, 0x4db6ff).setDepth(-3);
+    band(this, WATER_Y + 300, 250, 0x3a9be6).setDepth(-3);
+    band(this, WATER_Y + 550, FLOOR_Y - WATER_Y - 550, 0x2f82cf).setDepth(-3);
+    band(this, FLOOR_Y, H - FLOOR_Y, 0xf2d8a0).setDepth(-2);
+    band(this, FLOOR_Y - 20, 40, 0xe0c080).setDepth(-2);
     this.add.image(150, FLOOR_Y + 40, 'rock').setOrigin(0.5, 1).setScale(0.55).setDepth(-1);
     this.add.image(1900, FLOOR_Y + 30, 'rock').setOrigin(0.5, 1).setScale(0.45).setDepth(-1);
     for (let i = 0; i < 9; i++) this.bubble(Phaser.Math.Between(60, W - 60), Phaser.Math.Between(WATER_Y + 100, FLOOR_Y), i * 500);
@@ -101,8 +101,8 @@ export class FishingBoat extends StageScene {
 
     const wave = this.add.graphics().setDepth(3);
     const pts: Phaser.Math.Vector2[] = [];
-    for (let x = -400; x <= W + 400; x += 25) pts.push(new Phaser.Math.Vector2(x, WATER_Y - 14 + Math.sin(x / 200 * Math.PI) * 12));
-    pts.push(new Phaser.Math.Vector2(W + 400, WATER_Y + 130), new Phaser.Math.Vector2(-400, WATER_Y + 130));
+    for (let x = -BLEED - 400; x <= W + BLEED + 400; x += 25) pts.push(new Phaser.Math.Vector2(x, WATER_Y - 14 + Math.sin(x / 200 * Math.PI) * 12));
+    pts.push(new Phaser.Math.Vector2(W + BLEED + 400, WATER_Y + 130), new Phaser.Math.Vector2(-BLEED - 400, WATER_Y + 130));
     wave.fillStyle(0x4db6ff).fillPoints(pts, true);
     wave.lineStyle(8, 0xffffff, 0.7).strokePoints(pts.slice(0, -2), false);
     this.tweens.add({ targets: wave, x: -400, duration: 4000, repeat: -1 }); // one wavelength every 400 px: seamless
@@ -116,7 +116,7 @@ export class FishingBoat extends StageScene {
     const fromLeft = Math.random() < 0.5;
     const speed = kind === 'small' ? Phaser.Math.Between(220, 340) : Phaser.Math.Between(130, 200);
     const y = Phaser.Math.Between(SWIM.y0, SWIM.y1);
-    const img = this.add.image(fromLeft ? -260 : W + 260, y, TEXTURE[kind]).setScale(SIZE[kind]).setDepth(2).setFlipX(!fromLeft);
+    const img = this.add.image(fromLeft ? this.screenRect.x - 260 : this.screenRect.right + 260, y, TEXTURE[kind]).setScale(SIZE[kind]).setDepth(2).setFlipX(!fromLeft);
     this.fish.push({ kind, img, vx: fromLeft ? speed : -speed, baseY: y, phase: Math.random() * 6 });
   }
 
@@ -131,7 +131,7 @@ export class FishingBoat extends StageScene {
       f.img.x += f.vx * dt;
       f.img.y = f.baseY + Math.sin(time / 420 + f.phase) * 14;
       f.img.setFlipX(f.vx < 0);
-      if (f.img.x < -400 || f.img.x > W + 400) { f.img.destroy(); this.fish.splice(i, 1); }
+      if (f.img.x < this.screenRect.x - 400 || f.img.x > this.screenRect.right + 400) { f.img.destroy(); this.fish.splice(i, 1); }
     }
     this.rope.clear();
     if (this.ropeFrom && this.ropeTo) {

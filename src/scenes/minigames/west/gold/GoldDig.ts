@@ -63,8 +63,8 @@ export class GoldDig extends GoldGame {
     if (k?.up.isDown) return [0, -1];
     if (k?.down.isDown) return [0, 1];
     const p = this.input.activePointer;
-    if (!p.isDown || p.y < 220) return null;
-    const dx = p.x - cx(this.at), dy = p.y - cy(this.at);
+    if (!p.isDown || p.worldY < 220) return null;
+    const dx = p.worldX - cx(this.at), dy = p.worldY - cy(this.at);
     if (Math.max(Math.abs(dx), Math.abs(dy)) < CELL / 2) return null;
     return Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
   }

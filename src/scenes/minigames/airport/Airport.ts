@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { profile, petTexture } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { tapButton, text } from '../../../core/touch';
-import { coinCounter, hudTitle, pay, priceTag, type CoinCounter } from '../../../core/ui';
+import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { ticketPrice } from './airportLogic';
 
@@ -22,10 +22,10 @@ export class Airport extends StageScene {
     this.backdrop(0xf3ead8);
 
     const hall: Phaser.GameObjects.GameObject[] = [];
-    hall.push(this.add.rectangle(0, 0, W, 1000, 0xf8f1e2).setOrigin(0));
-    hall.push(this.add.rectangle(0, 700, W, 300, 0xe8dcc2).setOrigin(0));                   // wainscot
-    hall.push(this.add.rectangle(0, 1000, W, 536, 0xc9b99a).setOrigin(0));
-    for (let x = 0; x < W; x += 256) for (let y = 1000; y < H; y += 128) {                   // floor tiles
+    hall.push(band(this, 0, 1000, 0xf8f1e2));
+    hall.push(band(this, 700, 300, 0xe8dcc2));                   // wainscot
+    hall.push(band(this, 1000, 536, 0xc9b99a));
+    for (let x = -8 * 256; x < W + BLEED; x += 256) for (let y = 1000; y < H + BLEED; y += 128) {                   // floor tiles
       hall.push(this.add.rectangle(x, y, 256, 128, ((x / 256 + (y - 1000) / 128) % 2 ? 0xd6c8a8 : 0xc9b99a)).setOrigin(0));
     }
     hall.push(this.add.rectangle(W / 2, 560, 1000, 340, 0xbfe8ff).setStrokeStyle(14, 0x5a3a22)); // window with nothing but sky
@@ -65,15 +65,15 @@ export class Airport extends StageScene {
 
   /** Outside: the plane stands on the runway and takes off. */
   private runway(): void {
-    this.add.rectangle(0, 0, W, 1000, 0xbfe8ff).setOrigin(0).setDepth(0);
+    band(this, 0, 1000, 0xbfe8ff).setDepth(0);
     this.add.image(W * 0.2, 330, 'cloud').setScale(1.4).setAlpha(0.9);
     this.add.image(W * 0.8, 240, 'cloud').setScale(1.1).setAlpha(0.9);
-    this.add.rectangle(0, 1000, W, 536, 0x7d8794).setOrigin(0);
-    for (let x = 80; x < W; x += 260) this.add.rectangle(x, 1230, 140, 18, 0xffffff).setOrigin(0, 0.5);
+    band(this, 1000, 536, 0x7d8794);
+    for (let x = 80 - 8 * 260; x < W + BLEED; x += 260) this.add.rectangle(x, 1230, 140, 18, 0xffffff).setOrigin(0, 0.5);
     const plane = this.add.image(W / 2, 900, 'plane').setScale(1.3).setDepth(2);
     this.time.delayedCall(500, () => sfx.whoosh());
     this.tweens.add({
-      targets: plane, x: W + 500, y: 250, angle: -14, duration: 2200, delay: 500, ease: 'Quad.in',
+      targets: plane, x: this.screenRect.right + 500, y: 250, angle: -14, duration: 2200, delay: 500, ease: 'Quad.in',
       onComplete: () => this.fadeToScene('SeaIsland'),
     });
   }

@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
+import { W, H, BLEED } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { sfx } from '../../core/sfx';
-import { circleButton, coinCounter, hudTitle, pay, priceTag, type CoinCounter } from '../../core/ui';
+import { band, circleButton, coinCounter, hudTitle, pay, priceTag, type CoinCounter } from '../../core/ui';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
 
@@ -44,16 +44,11 @@ export class SweetShop extends StageScene {
     this.lastDropAt = 0;
     this.backdrop(0xffd9e6);
     // Shop wall stripes + counter.
-    const shop = this.add.graphics();
+    for (let x = -BLEED; x < W + BLEED; x += 256) this.add.rectangle(x, -BLEED, 128, 1000 + BLEED, 0xffc2d9).setOrigin(0);
+    band(this, 1100, H - 1100, 0xe8b6c8);
+    band(this, 1080, 40, 0xa0693a);
     this.title = hudTitle(this, t('sweets.choose'));
     this.wallet = coinCounter(this);
-    this.fillScreen((view) => {
-      this.wallet.place(view);
-      shop.clear().fillStyle(0xffc2d9);
-      for (let x = Math.floor(view.x / 256) * 256; x < view.right; x += 256) shop.fillRect(x, view.y, 128, 1000 - view.y);
-      shop.fillStyle(0xe8b6c8).fillRect(view.x, 1100, view.width, view.bottom - 1100);
-      shop.fillStyle(0xa0693a).fillRect(view.x, 1080, view.width, 40);
-    });
 
     OFFERS.forEach((o, i) => {
       const img = this.add.image(o.x, 1070, o.kind).setOrigin(0.5, 1).setScale(o.scale);

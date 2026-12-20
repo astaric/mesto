@@ -39,10 +39,12 @@ export class GameSelect extends GameScene {
     // The header covers the cards that scroll under it; it and its buttons do not move with the camera.
     const header = this.add.rectangle(0, 0, W, HEADER, CREAM).setOrigin(0).setScrollFactor(0).setDepth(10);
     const title = text(this, W / 2, 170, t('select.title'), 130).setScrollFactor(0).setDepth(11);
-    circleButton(this, '◀', () => this.fadeToScene('Title')).setScrollFactor(0).setDepth(11);
+    const back = circleButton(this, '◀', () => this.fadeToScene('Title')).setScrollFactor(0).setDepth(11);
 
     let max = 0; // how far down the list scrolls
-    this.fillScreen((view) => {
+    this.fillScreen({ centre: false });
+    this.pin(back, 100, 100);
+    this.onView((view) => {
       const room = view.height - HEADER;
       const scrolls = gridH + 2 * GAP > room;
       const top = scrolls ? HEADER + GAP : HEADER + (room - gridH) / 2; // a short list is centred below the header
@@ -51,8 +53,8 @@ export class GameSelect extends GameScene {
       cards.forEach((card, i) => card.setY(top + CARD_H / 2 + Math.floor(i / COLS) * (CARD_H + GAP)));
       header.setSize(view.width, HEADER);
       title.setX(view.width / 2);
-      this.cameras.main.setBounds(view.x, 0, view.width, worldH).setScroll(view.x, 0);
-    }, { centre: false });
+      this.cameras.main.setBounds((W - view.width) / 2, 0, view.width, worldH).setScroll((W - view.width) / 2, 0);
+    });
     this.enableScroll(() => max);
   }
 

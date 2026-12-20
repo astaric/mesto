@@ -32,7 +32,7 @@ export class CrumbCatch extends StageScene {
     ]).setDepth(5);
     this.tweens.add({ targets: this.chicken, scaleY: { from: 1, to: 1.04 }, duration: 300, yoyo: true, repeat: -1 });
     dragX(this, this.chicken, 230, W - 230);
-    const view = this.fillScreen();
+    const view = this.screenRect;
 
     this.time.addEvent({
       delay: 650, loop: true, callback: () => {

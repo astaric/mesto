@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { starsFor } from '../../../core/stars';
@@ -117,9 +117,9 @@ export class Karate extends StageScene {
   private drawDojo(): void {
     const g = this.add.graphics();
     g.lineStyle(10, 0xa0693a);
-    for (let x = 100; x < W; x += 308) g.lineBetween(x, 300, x, 1000);
-    g.lineBetween(0, 300, W, 300);
-    g.fillStyle(0x6fc47a).fillRect(0, 1000, W, H - 1000).lineStyle(8, INK).lineBetween(0, 1000, W, 1000);
+    for (let x = 100 - 7 * 308; x < W + BLEED; x += 308) g.lineBetween(x, 300, x, 1000);
+    g.lineBetween(-BLEED, 300, W + BLEED, 300);
+    g.fillStyle(0x6fc47a).fillRect(-BLEED, 1000, W + 2 * BLEED, H - 1000 + BLEED).lineStyle(8, INK).lineBetween(-BLEED, 1000, W + BLEED, 1000);
   }
 
   private addButton(x: number, color: number, glyph: string, move: Move): void {

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { W } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { sfx } from '../../core/sfx';
-import { hudTitle } from '../../core/ui';
+import { hudTitle, band } from '../../core/ui';
 import { puff, tiledWall } from './kitchen';
 import { t } from '../../i18n';
 import { INK } from '../../core/theme';
@@ -26,8 +26,8 @@ export class Cook extends StageScene {
     this.added = 0;
     this.backdrop(0xfff1c9);
     tiledWall(this, 760, 0xfff8e1, 0xffefc2);
-    this.add.rectangle(0, 1000, W, 536, 0x7a7f87).setOrigin(0);
-    this.add.rectangle(0, 990, W, 30, 0x555a61).setOrigin(0);
+    band(this, 1000, 536, 0x7a7f87);
+    band(this, 990, 30, 0x555a61);
     for (let i = 0; i < 5; i++) {
       this.add.triangle(W / 2 - 240 + i * 120, 1090, 0, 80, 40, 0, 80, 80, 0xff9f43).setStrokeStyle(6, 0xff5d5d);
     }

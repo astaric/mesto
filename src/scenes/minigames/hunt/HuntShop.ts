@@ -6,7 +6,7 @@ import { profile } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { totalStars } from '../../../core/stages';
 import { text, tapButton } from '../../../core/touch';
-import { coinCounter, hudTitle, outlined, pay, priceTag, type CoinCounter } from '../../../core/ui';
+import { coinCounter, hudTitle, outlined, pay, priceTag, type CoinCounter, band } from '../../../core/ui';
 import { INK, INK_CSS } from '../../../core/theme';
 import { t } from '../../../i18n';
 import { HUNT_WEAPONS, unlocked, type HuntWeapon } from './huntWeapons';
@@ -27,7 +27,7 @@ export class HuntShop extends StageScene {
   create(): void {
     this.cards = [];
     this.backdrop(0xdff1d0);
-    this.add.rectangle(0, 1250, W, 286, 0xb9dca0).setOrigin(0);
+    band(this, 1250, 286, 0xb9dca0);
     hudTitle(this, t('hunt.shop.title'));
     this.wallet = coinCounter(this);
     outlined(text(this, W / 2, 240, `⭐ ${totalStars()}`, 80));

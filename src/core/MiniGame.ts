@@ -16,8 +16,6 @@ export const WIN_MS = 1400;
 /** Base for stage scenes. A scene ends a successful play with `win()`; `finish()` goes back to the map (or the
  *  journey's hub, or out of a finished journey). Every stage has the ◀ button, so a child can always get out. */
 export abstract class StageScene extends GameScene {
-  private backButton?: Phaser.GameObjects.Container;
-
   /** Leave the stage: record the stars (a replay can only improve them) and move on. Prefer `win()`. */
   protected finish(stars = 0): void {
     bankStars(stars);
@@ -62,17 +60,7 @@ export abstract class StageScene extends GameScene {
 
   protected backdrop(color = CREAM): Phaser.GameObjects.Container {
     this.fadeInScene(color);
-    this.backButton = circleButton(this, '◀', () => this.onBack()).setDepth(9000);
-    return this.backButton;
-  }
-
-  /** As in `GameScene`, and keeps the ◀ button in the screen's corner. Call after `backdrop()`. */
-  protected override fillScreen(layout: (view: Phaser.Geom.Rectangle) => void = () => {}, opts: { centre?: boolean } = {}): Phaser.Geom.Rectangle {
-    return super.fillScreen((view) => {
-      // a moved camera (`centre`) shows the design corner inside the screen, so follow the visible rectangle
-      if (opts.centre !== false) this.backButton?.setPosition(view.x + 100, view.y + 100);
-      layout(view);
-    }, opts);
+    return circleButton(this, '◀', () => this.onBack()).setDepth(9000);
   }
 
   /** Left inset for a HUD that starts in the top-left corner, which the back button covers. */

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H } from '../../../core/layout';
+import { W, H, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { starsFor } from '../../../core/stars';
@@ -27,9 +27,9 @@ export class Bandits extends StageScene {
     this.taken = new Set(); this.caught = 0; this.misses = 0; this.done = false;
     this.backdrop(0xf0c987);
     const g = this.add.graphics();
-    g.fillStyle(0xa0693a).fillRect(120, 400, W - 240, H - 400).lineStyle(10, INK).strokeRect(120, 400, W - 240, H - 400);
+    g.fillStyle(0xa0693a).fillRect(120, 400, W - 240, H - 400 + BLEED).lineStyle(10, INK).strokeRect(120, 400, W - 240, H - 400 + BLEED);
     g.lineStyle(5, 0x7a4a2a);
-    for (let y = 450; y < H; y += 80) g.lineBetween(125, y, W - 125, y);
+    for (let y = 450; y < H + BLEED; y += 80) g.lineBetween(125, y, W - 125, y);
     for (const w of WINDOWS) g.fillStyle(0x3a241a).fillRect(w.x - WIN_W / 2, w.y - WIN_H / 2, WIN_W, WIN_H).lineStyle(16, 0x5a3a22).strokeRect(w.x - WIN_W / 2, w.y - WIN_H / 2, WIN_W, WIN_H);
     this.goal = counter(this, BANDITS);
     hudTitle(this, t('bandits.title'));

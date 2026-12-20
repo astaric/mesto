@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H } from '../../../../core/layout';
+import { W, H, BLEED } from '../../../../core/layout';
 import { sfx } from '../../../../core/sfx';
 import { text } from '../../../../core/touch';
 import { counter, hudTitle, outlined, type Counter } from '../../../../core/ui';
@@ -29,7 +29,7 @@ export class GoldPan extends GoldGame {
     this.scoop = 0; this.got = 0; this.left = 0; this.shaken = 0; this.phase = 'scoop'; this.nuggets = [];
     this.backdrop(0x6ec6ff);
     const g = this.add.graphics();
-    g.fillStyle(0xd9bb78).fillRect(0, 1360, W, H - 1360);
+    g.fillStyle(0xd9bb78).fillRect(-BLEED, 1360, W + 2 * BLEED, H - 1360 + BLEED);
     g.lineStyle(10, 0xbfe8ff);
     for (let i = 0; i < 40; i++) g.lineBetween((i * 397) % W, 420 + ((i * 233) % 900), (i * 397) % W + 90, 420 + ((i * 233) % 900));
     const dish = this.add.image(0, 0, 'west-pan').setScale(1.9);
@@ -39,7 +39,7 @@ export class GoldPan extends GoldGame {
     hudTitle(this, t('pan.title'));
     this.hint = outlined(text(this, W / 2, 380, t('pan.scoop'), 70)).setDepth(10);
 
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.phase === 'scoop' && p.y > 440) this.fill(); });
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.phase === 'scoop' && p.worldY > 440) this.fill(); });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => { if (this.phase === 'shake' && p.isDown) this.shake(p); });
   }
 
@@ -63,7 +63,7 @@ export class GoldPan extends GoldGame {
   private shake(p: Phaser.Input.Pointer): void {
     const before = Math.floor(this.shaken / 700);
     this.shaken += Math.abs(p.x - p.prevPosition.x);
-    this.pan.x = PAN.x + Phaser.Math.Clamp(p.x - PAN.x, -260, 260);
+    this.pan.x = PAN.x + Phaser.Math.Clamp(p.worldX - PAN.x, -260, 260);
     const left = sandLeft(this.shaken);
     this.sand.setAlpha(0.35 + 0.65 * left).setScale(0.3 + 0.7 * left);
     if (Math.floor(this.shaken / 700) === before) return;

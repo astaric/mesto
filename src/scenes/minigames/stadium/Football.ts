@@ -71,8 +71,8 @@ export class Football extends StageScene {
     if (!this.two) text(this, 360, 240, t(`club.${CLUBS[this.level - 1].id}`), 60);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       // taps on the grass and the goals only: not the ◀ button, not the two buttons below
-      if (this.two || !this.live || (p.x < 220 && p.y < 220) || p.y > PITCH.y1 + 30) return;
-      this.react(order(this.match, { x: p.x, y: p.y }));
+      if (this.two || !this.live || (p.worldX < 220 && p.worldY < 220) || p.worldY > PITCH.y1 + 30) return;
+      this.react(order(this.match, { x: p.worldX, y: p.worldY }));
     });
     this.show();
   }

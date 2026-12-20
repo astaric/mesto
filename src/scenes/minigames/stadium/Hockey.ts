@@ -67,8 +67,8 @@ export class Hockey extends StageScene {
 
   /** A finger moves my stick; with two players a finger on the other half moves the other stick. */
   private aim(p: Phaser.Input.Pointer): void {
-    const x = clamp(p.y - AT.y, RINK.x0 + MALLET_R, RINK.x1 - MALLET_R);
-    const y = AT.x + RINK.y1 - p.x;
+    const x = clamp(p.worldY - AT.y, RINK.x0 + MALLET_R, RINK.x1 - MALLET_R);
+    const y = AT.x + RINK.y1 - p.worldX;
     if (this.two && y < MID) this.target2 = { x, y: clamp(y, RINK.y0 + MALLET_R, MID - MALLET_R) };
     else this.target = { x, y: clamp(y, MID + MALLET_R, RINK.y1 - MALLET_R) };
   }

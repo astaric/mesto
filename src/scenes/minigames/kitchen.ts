@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
+import { W, BLEED } from '../../core/layout';
 
 /** A chequered tile wall from the top of the screen down to `height` (kitchen and pizzeria share it). */
 export function tiledWall(scene: Phaser.Scene, height: number, light: number, dark: number, tileH = 128): void {
-  for (let y = 0; y < height; y += tileH) {
-    for (let x = 0; x < W; x += 128) {
-      scene.add.rectangle(x, y, 128, tileH, ((x / 128 + y / tileH) % 2) ? light : dark).setOrigin(0);
+  // reaches past the screen's sides and top (`BLEED`)
+  const g = scene.add.graphics();
+  const cols = Math.ceil(BLEED / 128), rows = Math.ceil(BLEED / tileH);
+  for (let row = -rows; row * tileH < height; row++) {
+    for (let col = -cols; col * 128 < W + BLEED; col++) {
+      g.fillStyle((col + row) % 2 ? light : dark).fillRect(col * 128, row * tileH, 128, tileH);
     }
   }
 }

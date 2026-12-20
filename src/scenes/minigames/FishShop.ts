@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
+import { W, BLEED } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { progress, type Catch } from '../../core/stages';
 import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
-import { coinCounter, hudTitle, pay, priceTag, type CoinCounter } from '../../core/ui';
+import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../core/ui';
 import { t, type Key } from '../../i18n';
 
 const OFFERS: { kind: Catch; x: number; scale: number; label: Key; price: number }[] = [
@@ -24,10 +24,10 @@ export class FishShop extends StageScene {
     this.picked = false;
     this.tags = [];
     this.backdrop(0xcfeaff);
-    for (let y = 0; y < 900; y += 150) this.add.rectangle(0, y, W, 75, 0xbfe0fa).setOrigin(0);
+    for (let y = -1950; y < 900; y += 150) this.add.rectangle(-BLEED, y, W + 2 * BLEED, 75, 0xbfe0fa).setOrigin(0);
     // Ice counter.
-    this.add.rectangle(0, 1020, W, 516, 0xe8f6ff).setOrigin(0);
-    this.add.rectangle(0, 1000, W, 40, 0x8fb8d6).setOrigin(0);
+    band(this, 1020, 516, 0xe8f6ff);
+    band(this, 1000, 40, 0x8fb8d6);
     for (let i = 0; i < 12; i++) this.add.rectangle(100 + i * 170, 1150 + (i % 3) * 90, 90, 60, 0xffffff, 0.9).setAngle(i * 17);
     hudTitle(this, t('fishShop.choose'));
     this.wallet = coinCounter(this);

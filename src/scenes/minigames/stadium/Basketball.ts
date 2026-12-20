@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { H, W } from '../../../core/layout';
+import { H, W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { INK } from '../../../core/theme';
@@ -41,7 +41,7 @@ export class Basketball extends StageScene {
     hudTitle(this, t('basketball.title'), { fade: true });
     // a tap anywhere also jumps when one child plays; with two, each has a button of their own colour
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.two || !this.live || (p.x < 220 && p.y < 220)) return;
+      if (this.two || !this.live || (p.worldX < 220 && p.worldY < 220)) return;
       this.react(tap(this.court, 0, Math.random));
     });
     if (this.two) {
@@ -75,9 +75,9 @@ export class Basketball extends StageScene {
 
   private drawCourt(): void {
     const g = this.add.graphics();
-    g.fillStyle(0xd99a55).fillRect(0, FLOOR - 40, W, H - FLOOR + 40);
+    g.fillStyle(0xd99a55).fillRect(-BLEED, FLOOR - 40, W + 2 * BLEED, H - FLOOR + 40 + BLEED);
     // the middle line: a throw from the far side of it is worth three
-    g.lineStyle(10, 0xffffff).lineBetween(0, FLOOR, W, FLOOR).lineBetween(W / 2, FLOOR - 40, W / 2, H).strokeEllipse(W / 2, FLOOR + 90, 420, 150);
+    g.lineStyle(10, 0xffffff).lineBetween(-BLEED, FLOOR, W + BLEED, FLOOR).lineBetween(W / 2, FLOOR - 40, W / 2, H).strokeEllipse(W / 2, FLOOR + 90, 420, 150);
     for (const [team, x] of HOOP_X.entries()) {
       const out = team === 0 ? 1 : -1; // towards the wall behind the basket
       const board = x + out * (RIM_HALF + 30);

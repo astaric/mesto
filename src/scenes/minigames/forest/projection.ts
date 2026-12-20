@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W } from '../../../core/layout';
+import { W, BLEED } from '../../../core/layout';
 import type { PathColors } from './biomes';
 
 // The hand-made pseudo-3D camera of ForestRun: world x/z -> screen, and the striped path on the ground.
@@ -39,9 +39,9 @@ export const mixColor = (a: number, b: number, k: number): number => {
 /** Redraw the lighter ground stripes and the path (edge, surface, stripes) for the distance run so far. */
 export function drawGround(g: Phaser.GameObjects.Graphics, cam: Cam, distU: number, col: PathColors): void {
   g.clear();
-  const k0 = Math.floor(distU / STEP) - 3;
+  const k0 = Math.floor(distU / STEP) - 4;
   const k1 = Math.ceil((distU + 9000) / STEP);
-  const Zmin = -450;
+  const Zmin = -750; // near enough to reach the bottom of a tall screen
   const zs: number[] = [];
   for (let k = k0; k <= k1; k++) zs.push(Math.max(Zmin, k * STEP - distU));
   const yAt = (z: number): number => HORIZON + CAMH * (FOCAL / (FOCAL + z));
@@ -51,7 +51,7 @@ export function drawGround(g: Phaser.GameObjects.Graphics, cam: Cam, distU: numb
   for (let i = 0; i < zs.length - 1; i++) {
     if (((k0 + i) & 1) === 0 || zs[i + 1] <= zs[i]) continue;
     const yN = yAt(zs[i]), yF = yAt(zs[i + 1]);
-    g.fillRect(0, yF, W, yN - yF);
+    g.fillRect(-BLEED, yF, W + 2 * BLEED, yN - yF);
   }
 
   const poly = (hw: number, color: number, only?: number): void => {

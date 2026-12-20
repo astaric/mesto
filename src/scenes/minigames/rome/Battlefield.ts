@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H } from '../../../core/layout';
+import { W, H, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { Joystick } from '../../../core/Joystick';
 import { earn } from '../../../core/profile';
@@ -41,7 +41,7 @@ export class Battlefield extends StageScene {
   create(): void {
     this.followers = []; this.troops = []; this.people = []; this.fighting = false; this.pushedAt = -PUSH_PAUSE_MS;
     this.backdrop(0x9ccc65).setScrollFactor(0).setDepth(FIELD.h + 3);
-    this.cameras.main.setBounds(0, 0, FIELD.w, FIELD.h);
+    this.followWorld(0, 0, FIELD.w, FIELD.h);
     this.drawField();
 
     civilians().forEach((p) => this.addPerson(p));
@@ -61,6 +61,8 @@ export class Battlefield extends StageScene {
     this.score = outlined(text(this, W / 2, 100, '', 70)).setScrollFactor(0).setDepth(FIELD.h + 2);
     this.warn = outlined(text(this, W / 2, H * 0.22, t('battle.title'), 70)).setScrollFactor(0).setDepth(FIELD.h + 2);
     this.warn.setWordWrapWidth(W - 400);
+    this.pin(this.score, W / 2, 100);
+    this.pin(this.warn, W / 2, H * 0.22);
     this.fadeWarn();
     this.joy = new Joystick(this, { x: 260, y: H - 260, r: 140, zone: { maxX: 640, minY: 900 }, depth: FIELD.h + 2 });
     this.refresh();
@@ -68,7 +70,7 @@ export class Battlefield extends StageScene {
 
   private drawField(): void {
     const g = this.add.graphics().setDepth(-10);
-    g.fillStyle(0x9ccc65).fillRect(0, 0, FIELD.w, FIELD.h);
+    g.fillStyle(0x9ccc65).fillRect(-BLEED, -BLEED, FIELD.w + 2 * BLEED, FIELD.h + 2 * BLEED);
     g.fillStyle(0x8bbf55);
     for (let i = 0; i < 260; i++) g.fillEllipse((i * 1237) % FIELD.w, (i * 797) % FIELD.h, 170, 70);
     g.fillStyle(0xd9bb78);

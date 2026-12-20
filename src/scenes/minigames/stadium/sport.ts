@@ -5,6 +5,7 @@ import { text } from '../../../core/touch';
 import { outlined } from '../../../core/ui';
 import { sfx } from '../../../core/sfx';
 import type { Key } from '../../../i18n';
+import { GameScene } from '../../../core/GameScene';
 
 /** A word that pops up in the middle and fades: "GOAL!", "Saved!". */
 export function shout(scene: Phaser.Scene, s: string, color = '#ffffff', y = 650): void {
@@ -31,5 +32,6 @@ export function modeButton(scene: Phaser.Scene, x: number, y: number): Phaser.Ga
     label.setText(versus.two ? '👥' : '👤');
     sfx.pop();
   });
+  if (scene instanceof GameScene) scene.pin(c, x, y);
   return c;
 }

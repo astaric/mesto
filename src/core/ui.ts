@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { W } from './layout';
+import { W, H, BLEED } from './layout';
+import { GameScene } from './GameScene';
 import { INK, INK_CSS, FONT } from './theme';
 import { sfx } from './sfx';
 import { text } from './touch';
@@ -31,6 +32,8 @@ export function circleButton(
   const label = scene.add.text(glyph === '◀' ? -4 : 0, dy, glyph, { fontFamily: FONT, fontSize: `${fontSize}px`, color: INK_CSS }).setOrigin(0.5);
   const c = scene.add.container(x, y, [bg, label]).setSize(160, 160).setInteractive();
   c.on('pointerdown', guardedTap(scene, onTap));
+  // one in a top corner of the design area belongs in the corner of the screen
+  if (scene instanceof GameScene && y >= 0 && y <= 250 && (x <= 250 || x >= W - 250)) scene.pin(c, x, y);
   return c;
 }
 
@@ -74,22 +77,20 @@ export function counter(scene: Phaser.Scene, goal: number): Counter {
   return c;
 }
 
-export interface CoinCounter { icon: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text; refresh(): void;
-  /** Keep the wallet in the top-right corner of `view` (see `fillScreen`). */
-  place(view: Phaser.Geom.Rectangle): void }
+export interface CoinCounter { icon: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text; refresh(): void }
 
 /** The wallet in the top-right corner: the same coin, place and style in every shop and game. */
 export function coinCounter(scene: Phaser.Scene): CoinCounter {
   const icon = scene.add.image(W - 330, HUD.coinY, 'coin').setScale(0.7).setDepth(1000);
   const label = outlined(text(scene, W - 200, HUD.coinY, formatNumber(profile.coins), 80)).setDepth(1000);
+  if (scene instanceof GameScene) scene.onView((view) => {
+    // stay left of the page's reload button (index.html), which is 62 CSS px wide whatever the canvas scale is
+    const inset = Math.max(200, 62 * scene.scale.displayScale.x + 100);
+    icon.setPosition(view.right - inset - 130, view.y + HUD.coinY);
+    label.setPosition(view.right - inset, view.y + HUD.coinY);
+  });
   return {
     icon, label,
-    place(view) {
-      // stay left of the page's reload button (index.html), which is 62 CSS px wide whatever the canvas scale is
-      const inset = Math.max(200, 62 * scene.scale.displayScale.x + 100);
-      icon.setPosition(view.right - inset - 130, view.y + HUD.coinY);
-      label.setPosition(view.right - inset, view.y + HUD.coinY);
-    },
     refresh() {
       label.setText(formatNumber(profile.coins));
       scene.tweens.add({ targets: label, scale: 1.3, duration: 100, yoyo: true });
@@ -122,4 +123,12 @@ export function pay(scene: Phaser.Scene, wallet: CoinCounter, price: number): bo
   }
   wallet.refresh();
   return true;
+}
+
+/** A full-width strip of background from `y` down `h`, reaching past the screen's edges (and past its top or bottom
+ *  when it touches the design area's). With `y = 0, h = H` it covers the whole screen: a dimming shade. */
+export function band(scene: Phaser.Scene, y: number, h: number, color: number, alpha = 1): Phaser.GameObjects.Rectangle {
+  const top = y <= 0 ? y - BLEED : y;
+  const bottom = y + h >= H ? y + h + BLEED : y + h;
+  return scene.add.rectangle(-BLEED, top, W + 2 * BLEED, bottom - top, color, alpha).setOrigin(0);
 }

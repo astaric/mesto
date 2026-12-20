@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W } from '../../../core/layout';
+import { W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { INK } from '../../../core/theme';
@@ -31,7 +31,7 @@ export class Pottery extends StageScene {
     this.backdrop(0xf3dfb8);
     const g = this.add.graphics();
     const bottom = TOP + POTS[0].length * SLICE_H;
-    g.fillStyle(0xa0693a).fillRect(0, bottom + 110, W, 300);
+    g.fillStyle(0xa0693a).fillRect(-BLEED, bottom + 110, W + 2 * BLEED, 300 + BLEED);
     g.fillStyle(0x8a8f9a).fillEllipse(CX, bottom + 30, 760, 150).lineStyle(8, INK).strokeEllipse(CX, bottom + 30, 760, 150);
     this.clay = this.add.graphics();
     this.guide = this.add.graphics();
@@ -51,8 +51,8 @@ export class Pottery extends StageScene {
   update(): void {
     const p = this.input.activePointer;
     if (this.busy || this.leaving || !p.isDown) return;
-    const i = Math.floor((p.y - TOP) / SLICE_H);
-    const toward = Math.abs(p.x - CX);
+    const i = Math.floor((p.worldY - TOP) / SLICE_H);
+    const toward = Math.abs(p.worldX - CX);
     if (toward > 500) return;
     const before = this.pot.widths[i];
     if (shape(this.pot, POTS[this.index], i, toward, STEP)) { sfx.ding(); this.drawGuide(); }

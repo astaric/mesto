@@ -37,10 +37,9 @@ export class StageMap extends GameScene {
       text(this, x, y + (rows === 2 ? 170 : 250), t(s.label), rows === 2 ? 54 : 64).setAlpha(current ? 1 : 0.5);
     });
     // Any journey can be left at any time: a series goes back to the hub, a plain journey to the game list.
-    const back = circleButton(this, '◀', () => {
+    circleButton(this, '◀', () => {
       if (!this.leaving) this.fadeToScene(leaveMap());
     });
-    this.fillScreen((view) => back.setPosition(view.x + 100, view.y + 100));
     const next = stages[progress.index];
     if (!next) { this.scene.start(advanceFlow()); return; }
     tapButton(this, W / 2, 1320, t('map.go'), () => { sfx.whoosh(); this.fadeToScene(next.scene, next.data); });

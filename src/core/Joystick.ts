@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { H } from './layout';
+import { GameScene } from './GameScene';
 
 export interface JoystickOptions {
   /** Radius in px; the knob can travel this far from the centre. */
@@ -24,6 +26,7 @@ export class Joystick {
   private readonly fixed: boolean;
   private id: number | null = null;
   private enabled = true;
+  private lift = 0;
   private readonly origin = new Phaser.Math.Vector2();
   private readonly stick = new Phaser.Math.Vector2(); // -1..1 per axis
   private readonly out = new Phaser.Math.Vector2();
@@ -45,6 +48,13 @@ export class Joystick {
 
     const kb = scene.input.keyboard;
     if (kb) { this.keys = kb.createCursorKeys(); this.wasd = kb.addKeys('W,A,S,D') as typeof this.wasd; }
+
+    // the stick and its zone keep their distance from the bottom of the screen (the canvas's left edge is the screen's)
+    if (scene instanceof GameScene) scene.onView(() => {
+      this.lift = scene.scale.height - H;
+      if (this.fixed) { this.origin.set(opts.x!, opts.y! + this.lift); this.base.setPosition(this.origin.x, this.origin.y); }
+      this.reset();
+    });
 
     scene.input.on('pointerdown', this.onDown, this);
     scene.input.on('pointermove', this.onMove, this);
@@ -82,14 +92,6 @@ export class Joystick {
     this.knob.setVisible(on && this.fixed);
   }
 
-  /** Move a fixed stick and its touch zone (screen coordinates), e.g. after the screen changes shape. */
-  moveTo(x: number, y: number, zone: JoystickOptions['zone']): void {
-    this.o.zone = zone;
-    this.origin.set(x, y);
-    this.base.setPosition(x, y);
-    this.reset();
-  }
-
   /** Let go of the stick (e.g. when the game ends) without waiting for the finger to lift. */
   reset(): void {
     this.id = null;
@@ -98,7 +100,7 @@ export class Joystick {
     if (!this.fixed) { this.base.setVisible(false); this.knob.setVisible(false); }
   }
 
-  private inZone(p: Phaser.Input.Pointer): boolean { return p.x < this.o.zone.maxX && p.y > this.o.zone.minY; }
+  private inZone(p: Phaser.Input.Pointer): boolean { return p.x < this.o.zone.maxX && p.y > this.o.zone.minY + this.lift; }
 
   private onDown(p: Phaser.Input.Pointer): void {
     if (!this.enabled || this.id !== null || !this.inZone(p)) return;

@@ -66,7 +66,7 @@ export class ForestRun extends StageScene {
     this.hud = new ForestHud(this, this.hudInset, forestSave.runs < 3);
     forestSave.runs++;
     this.joy = new Joystick(this, { ...JOY, zone: { maxX: 640, minY: 960 }, axis: 'x' });
-    this.hud.label(JOY.x, JOY.y, '◀   ▶', 70).setOrigin(0.5).setAlpha(0.6);
+    this.pin(this.hud.label(JOY.x, JOY.y, '◀   ▶', 70).setOrigin(0.5).setAlpha(0.6), JOY.x, JOY.y);
 
     this.input.on('pointerdown', this.onDown, this);
     this.input.on('pointermove', this.onMove, this);
@@ -90,6 +90,7 @@ export class ForestRun extends StageScene {
     this.gunBaseY = H + 30;
     this.gun = this.add.image(W / 2, this.gunBaseY, this.weapon.tex).setOrigin(0.5, 1).setDepth(900);
     this.gun.setScale(640 / this.gun.height);
+    this.onView((v) => { this.gunBaseY = v.bottom + 30; this.gun.setY(this.gunBaseY); });
   }
 
   // ---------- worlds and quests ----------
@@ -139,12 +140,12 @@ export class ForestRun extends StageScene {
     const s = this.s;
     if (s.over) return;
     if (this.joy.owns(p)) return;
-    s.holdId = p.id; s.holdX = p.x; s.holdY = p.y;
-    this.shoot(p.x, p.y);
+    s.holdId = p.id; s.holdX = p.worldX; s.holdY = p.worldY;
+    this.shoot(p.worldX, p.worldY);
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
-    if (p.id === this.s.holdId) { this.s.holdX = p.x; this.s.holdY = p.y; }
+    if (p.id === this.s.holdId) { this.s.holdX = p.worldX; this.s.holdY = p.worldY; }
   }
 
   private onUp(p: Phaser.Input.Pointer): void {
@@ -163,7 +164,7 @@ export class ForestRun extends StageScene {
     sfx[w.sound]();
     s.recoil = 1;
 
-    const rot = clamp(Math.atan2(px - W / 2, H - py) * 0.6, -0.5, 0.5);
+    const rot = clamp(Math.atan2(px - W / 2, this.gunBaseY - 30 - py) * 0.6, -0.5, 0.5);
     this.gun.setRotation(rot);
     const gl = 600;
     const mx = W / 2 + Math.sin(rot) * gl, my = this.gunBaseY - Math.cos(rot) * gl;

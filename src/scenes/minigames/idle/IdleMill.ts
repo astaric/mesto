@@ -4,7 +4,7 @@ import { StageScene } from '../../../core/MiniGame';
 import { idleSave, saveIdle } from './idleSave';
 import { earn } from '../../../core/profile';
 import { text } from '../../../core/touch';
-import { circleButton, coinCounter, hudTitle, outlined, pay, type CoinCounter } from '../../../core/ui';
+import { circleButton, coinCounter, hudTitle, outlined, pay, type CoinCounter, HUD } from '../../../core/ui';
 import { INK } from '../../../core/theme';
 import { t, type Key } from '../../../i18n';
 import { buildStaticWorld } from './idleDraw';
@@ -86,22 +86,31 @@ export class IdleMill extends StageScene {
     // ---- the HUD ----
     collect(() => {
       this.backdrop(GROUND_COLOR);
-      this.add.rectangle(W / 2, TOP_BAND / 2, W, TOP_BAND, 0xffffff, 0.3);
-      this.add.rectangle(W / 2, (BOTTOM_BAND + H) / 2, W, H - BOTTOM_BAND, 0xffffff, 0.35);
-      hudTitle(this, t('idle.title'));
+      const top = this.add.rectangle(W / 2, 0, W, TOP_BAND, 0xffffff, 0.3);
+      const bottom = this.add.rectangle(W / 2, 0, W, H - BOTTOM_BAND, 0xffffff, 0.35);
+      this.onView((v) => {
+        top.setPosition(W / 2, v.y + TOP_BAND / 2).setSize(v.width, TOP_BAND);
+        bottom.setPosition(W / 2, v.bottom - (H - BOTTOM_BAND) / 2).setSize(v.width, H - BOTTOM_BAND);
+      });
+      this.pin(hudTitle(this, t('idle.title')), W / 2, HUD.titleY);
       this.coins = coinCounter(this);
       STOCKS.forEach((key, i) => {
         const x = (W - 260) / 2 + (i - 2.5) * 290, y = 1395;
-        this.add.rectangle(x, y, 272, 190, 0xffffff, 0.8).setStrokeStyle(6, INK);
-        text(this, x, y - 55, t(key), 40).setWordWrapWidth(250);
-        this.counters.push(text(this, x, y + 30, '0', 90));
+        const card = this.add.rectangle(x, y, 272, 190, 0xffffff, 0.8).setStrokeStyle(6, INK);
+        const name = text(this, x, y - 55, t(key), 40).setWordWrapWidth(250);
+        const count = text(this, x, y + 30, '0', 90);
+        this.counters.push(count);
+        this.onView((v) => { // the row of cards stays together, at the bottom of the screen
+          const low = v.bottom - H;
+          card.setY(y + low); name.setY(y - 55 + low); count.setY(y + 30 + low);
+        });
       });
-      circleButton(this, '🗺', () => this.toggleOverview(), { x: W - 120, y: 1395 }).setDepth(9000);
+      this.pin(circleButton(this, '🗺', () => this.toggleOverview(), { x: W - 120, y: 1395 }).setDepth(9000), W - 120, 1395);
     });
 
     // ---- the cameras ----
     const cam = this.cameras.main;
-    const ui = this.cameras.add(0, 0, W, H);
+    const ui = this.cameras.add(0, 0, this.scale.width, this.scale.height); // as big as the canvas, so it is resized with it
     ui.ignore(world);
     cam.ignore(hud);
     // the two upgrade dialogs (the forest crew on the landing, the factory on a machine) are drawn by the HUD camera only
@@ -113,10 +122,18 @@ export class IdleMill extends StageScene {
     // the part between the two bands is a little above the middle of the screen
     cam.centerOn(START_VIEW.x, START_VIEW.y + H / 2 - (TOP_BAND + BOTTOM_BAND) / 2);
 
+    // the HUD camera keeps the design area in the middle; the world camera keeps looking at the same spot
+    let shown = false;
+    this.onView((v) => {
+      ui.setScroll(v.x, v.y);
+      if (shown) cam.centerOn(cam.midPoint.x, cam.midPoint.y);
+      shown = true;
+    });
+
     // ---- dragging the world around; a drag starts only after a small movement, so a tap is still a tap ----
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const dialog = [this.crew, this.factory, ...this.machineDialogs].find((d) => d.isOpen);
-      if (dialog) { dialog.tap(p.x, p.y); return; } // the dialog takes the tap, the world does nothing
+      if (dialog) { const at = ui.getWorldPoint(p.x, p.y); dialog.tap(at.x, at.y); return; } // the dialog takes the tap, the world does nothing
       if (!this.drag) this.drag = { id: p.id, x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY, moved: false };
       const [a, b] = [this.input.pointer1, this.input.pointer2];
       if (this.drag && a.isDown && b.isDown) { // a second finger: pinch to zoom (and the first one's drag is no longer a tap)
@@ -155,7 +172,8 @@ export class IdleMill extends StageScene {
       const d = this.drag;
       if (d?.id !== p.id) return;
       this.drag = null;
-      if (d.moved || p.y < TOP_BAND || p.y > BOTTOM_BAND) return;
+      const onHud = ui.getWorldPoint(p.x, p.y).y;
+      if (d.moved || onHud < this.screenRect.y + TOP_BAND || onHud > this.screenRect.bottom - (H - BOTTOM_BAND)) return;
       const w = cam.getWorldPoint(p.x, p.y);
       const hit = this.view.hit(w.x, w.y);
       if (!hit) return;
@@ -219,7 +237,7 @@ export class IdleMill extends StageScene {
     const cam = this.cameras.main;
     cam.setZoom(Phaser.Math.Clamp(z, FIT_ZOOM, MAX_ZOOM));
     // the screen point is (world - centre) * zoom + half the screen
-    cam.centerOn(wx - (sx - W / 2) / cam.zoom, wy - (sy - H / 2) / cam.zoom);
+    cam.centerOn(wx - (sx - cam.width / 2) / cam.zoom, wy - (sy - cam.height / 2) / cam.zoom);
     this.overview = cam.zoom < 1;
   }
 

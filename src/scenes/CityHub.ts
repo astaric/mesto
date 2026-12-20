@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H } from '../core/layout';
+import { W } from '../core/layout';
 import { currentJourney, enterStage, progress, totalStars } from '../core/stages';
 import { petTexture, profile } from '../core/profile';
 import { sfx } from '../core/sfx';
@@ -13,7 +13,6 @@ import { TownView, type Door } from './city/draw';
 
 const SPEED = 560;
 const JOY = { x: 300, y: 1250, r: 140 };
-const JOY_ZONE = { maxX: 640, minY: 900 };
 
 /** Top-down-ish town: walk with the joystick, step into a building's door to play its game. */
 export class CityHub extends GameScene {
@@ -25,6 +24,7 @@ export class CityHub extends GameScene {
   private joy!: Joystick;
   private rightHud: { o: Phaser.GameObjects.GameObject & { x: number }; fromRight: number }[] = [];
   private hint!: Phaser.GameObjects.Text;
+  private home!: Phaser.GameObjects.Container;
 
   constructor() { super('CityHub'); }
 
@@ -48,17 +48,18 @@ export class CityHub extends GameScene {
     this.cameras.main.centerOn(start.x, start.y);
 
     this.buildHud();
-    this.setupInput();
 
-    this.fillScreen((view) => this.placeHud(view), { centre: false });
+    this.fillScreen({ centre: false });
+    this.setupInput();
+    this.pin(this.home, 100, 100);
+    this.onView((view) => this.placeHud(view));
     this.cameras.main.centerOn(start.x, start.y);
   }
 
   /** The camera follows the player, so the HUD is in screen coordinates: keep it against the screen's edges. */
-  private placeHud({ width, height }: Phaser.Geom.Rectangle): void {
+  private placeHud({ width }: Phaser.Geom.Rectangle): void {
     this.rightHud.forEach(r => { r.o.x = width - r.fromRight; });
     this.hint.x = width / 2;
-    this.joy.moveTo(JOY.x, height - (H - JOY.y), { maxX: JOY_ZONE.maxX, minY: height - (H - JOY_ZONE.minY) });
   }
 
   // ---------- HUD + input ----------
@@ -76,11 +77,11 @@ export class CityHub extends GameScene {
     this.tweens.add({ targets: this.hint, alpha: 0, delay: 4500, duration: 600 });
 
     // leave the town
-    fixed(circleButton(this, '⌂', () => this.leaveTown(), { fontSize: 80, dy: 4 }));
+    this.home = fixed(circleButton(this, '⌂', () => this.leaveTown(), { fontSize: 80, dy: 4 }));
   }
 
   private setupInput(): void {
-    this.joy = new Joystick(this, { ...JOY, zone: JOY_ZONE, depth: 5000 });
+    this.joy = new Joystick(this, { ...JOY, zone: { maxX: 640, minY: 900 }, depth: 5000 });
   }
 
   // ---------- per-frame ----------

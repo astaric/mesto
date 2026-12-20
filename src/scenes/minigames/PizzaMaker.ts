@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { H, W } from '../../core/layout';
+import { H, W, BLEED } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
 import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
@@ -17,7 +17,7 @@ import { t } from '../../i18n';
 import { CREAM, INK } from '../../core/theme';
 import { earn, lose } from '../../core/profile';
 import { bankStars } from '../../core/stages';
-import { circleButton, coinCounter, outlined, type CoinCounter } from '../../core/ui';
+import { circleButton, coinCounter, outlined, type CoinCounter, band } from '../../core/ui';
 
 const PS = 0.64;                        // layer textures are 750px (500 @1.5x): 0.64 => 480px pizza
 const COUNTER_Y = 590;
@@ -133,8 +133,8 @@ export class PizzaMaker extends StageScene {
     this.glow = this.add.ellipse(MOUTH.x, MOUTH.y, 230, 270, 0xff9f43, 0.85).setDepth(1).setAlpha(0);
 
     const counter = this.add.graphics().setDepth(2);
-    counter.fillStyle(0xbcc3c9).fillRect(0, COUNTER_Y, W, 946);
-    counter.fillStyle(0x8d959c).fillRect(0, COUNTER_Y, W, 16);
+    counter.fillStyle(0xbcc3c9).fillRect(-BLEED, COUNTER_Y, W + 2 * BLEED, 946 + BLEED);
+    counter.fillStyle(0x8d959c).fillRect(-BLEED, COUNTER_Y, W + 2 * BLEED, 16);
     counter.fillStyle(0xeee8e0).lineStyle(8, 0xcfc6ba);
     counter.fillRoundedRect(660, 1025, 730, 540, 30).strokeRoundedRect(660, 1025, 730, 540, 30);
     const lowest = Math.max(...TINS.filter((tin) => isAfterBake(tin.k)).map((tin) => tin.y + tin.h / 2));
@@ -197,26 +197,26 @@ export class PizzaMaker extends StageScene {
 
   private grab(p: Phaser.Input.Pointer): void {
     if (this.leaving) return;
-    if (this.menu) { this.menuFinger ??= { id: p.id, y: p.y, from: this.menuScroll, moved: false }; return; }
+    if (this.menu) { this.menuFinger ??= { id: p.id, y: p.worldY, from: this.menuScroll, moved: false }; return; }
     if (this.bubble) { this.closeBubble(); return; }
-    if (this.ticket && onTicket(p.x, p.y)) { this.flipTicket(); return; } // reading is always allowed
+    if (this.ticket && onTicket(p.worldX, p.worldY)) { this.flipTicket(); return; } // reading is always allowed
     if (this.busy || this.drag) return;
-    if (onHatch(p.x, p.y)) {
+    if (onHatch(p.worldX, p.worldY)) {
       this.endHold();
       this.hold = { id: p.id, timer: this.time.delayedCall(HOLD_MS, () => this.openMenu()) };
       return;
     }
-    const place = placeAt(p.x, p.y);
+    const place = placeAt(p.worldX, p.worldY);
     if (place >= 0) {
       sfx.pop();
       const tin: Tin = { ...TINS[place], k: this.arrangement[place] };
-      const ghost = fit(this.add.image(p.x, p.y - LIFT, `pizza-ico-${tin.k}`), GHOST).setDepth(10);
+      const ghost = fit(this.add.image(p.worldX, p.worldY - LIFT, `pizza-ico-${tin.k}`), GHOST).setDepth(10);
       this.drag = { id: p.id, tin, place, ghost };
-    } else if (this.order.length && onPizza(p.x, p.y)) {
+    } else if (this.order.length && onPizza(p.worldX, p.worldY)) {
       sfx.pop();
       this.tweens.killTweensOf(this.pizza);
       this.pizza.setPosition(BOARD.x, BOARD.y).setScale(0.8).setDepth(10);
-      this.drag = { id: p.id, fromX: p.x, fromY: p.y };
+      this.drag = { id: p.id, fromX: p.worldX, fromY: p.worldY };
     }
   }
 
@@ -229,16 +229,16 @@ export class PizzaMaker extends StageScene {
     const f = this.menuFinger;
     if (f?.id === p.id) {
       f.moved ||= p.getDistance() >= TAP_SLOP;
-      if (f.moved) this.scrollMenu(f.from + f.y - p.y);
+      if (f.moved) this.scrollMenu(f.from + f.y - p.worldY);
       return;
     }
     if (this.hold?.id === p.id && p.getDistance() >= TAP_SLOP) this.endHold();
     const d = this.drag;
     if (!d || d.id !== p.id) return;
-    if (d.tin) d.ghost.setPosition(p.x, p.y - LIFT);
+    if (d.tin) d.ghost.setPosition(p.worldX, p.worldY - LIFT);
     else {
-      this.pizza.setPosition(BOARD.x + p.x - d.fromX, BOARD.y + p.y - d.fromY);
-      this.pizza.setScale(pizzaTarget(p.x, p.y) === 'bin' ? 0.4 : 0.8); // small over the bin, so the bin shows
+      this.pizza.setPosition(BOARD.x + p.worldX - d.fromX, BOARD.y + p.worldY - d.fromY);
+      this.pizza.setScale(pizzaTarget(p.worldX, p.worldY) === 'bin' ? 0.4 : 0.8); // small over the bin, so the bin shows
     }
   }
 
@@ -256,7 +256,7 @@ export class PizzaMaker extends StageScene {
     if (d.tin) { this.dropIngredient(d.tin, d.place, d.ghost, p); return; }
 
     // A tap sends the pizza on: into the oven, or baked, to the guest.
-    const target = p.getDistance() < TAP_SLOP ? (this.baked ? 'guest' : 'oven') : pizzaTarget(p.x, p.y);
+    const target = p.getDistance() < TAP_SLOP ? (this.baked ? 'guest' : 'oven') : pizzaTarget(p.worldX, p.worldY);
     if (target === 'oven' && !this.baked) this.bake();
     else if (target === 'guest' && this.baked) this.serve();
     else if (target === 'bin') this.trash();
@@ -267,9 +267,9 @@ export class PizzaMaker extends StageScene {
   }
 
   private dropIngredient(tin: Tin, place: number, ghost: Phaser.GameObjects.Image, p: Phaser.Input.Pointer): void {
-    const other = placeAt(p.x, p.y);
+    const other = placeAt(p.worldX, p.worldY);
     if (other >= 0 && other !== place) { ghost.destroy(); this.swapTins(place, other); return; }
-    const landed = p.getDistance() < TAP_SLOP || onBoard(p.x, p.y); // tapped, or dragged onto the pizza
+    const landed = p.getDistance() < TAP_SLOP || onBoard(p.worldX, p.worldY); // tapped, or dragged onto the pizza
     if (landed && canAdd(tin.k, this.order)) {
       ghost.destroy();
       this.addLayer(tin.k);
@@ -398,7 +398,7 @@ export class PizzaMaker extends StageScene {
     this.busy = true;
     this.refresh();
     sfx.pop();
-    const shade = this.add.rectangle(0, 0, W, H, INK, 0.75).setOrigin(0).setInteractive(); // blocks ◀ and the bin
+    const shade = band(this, 0, H, INK, 0.75).setInteractive(); // blocks ◀ and the bin
     const cards = TIERS.flat().map((pizza, i) => {
       const { x, y, w, h } = menuCell(i);
       const g = this.add.graphics().fillStyle(0xffffff).fillRoundedRect(-w / 2, -h / 2, w, h, 24);
@@ -411,8 +411,8 @@ export class PizzaMaker extends StageScene {
     this.menuList = this.add.container(0, 0, cards);
     this.menuScroll = 0;
     // the title bar lies over the list, which scrolls under it
-    const bar = this.add.rectangle(MENU_BAR.x, MENU_BAR.y, MENU_BAR.w, MENU_BAR.h, CREAM);
-    const edge = this.add.rectangle(MENU_BAR.x, MENU_BAR.h, MENU_BAR.w, 8, INK);
+    const bar = band(this, 0, MENU_BAR.h, CREAM);
+    const edge = this.add.rectangle(MENU_BAR.x, MENU_BAR.h, MENU_BAR.w + 2 * BLEED, 8, INK);
     const title = text(this, MENU_BAR.x, MENU_BAR.y, t('pizza.menu'), 72);
     const back = circleButton(this, '◀', () => this.closeMenu(), MENU_BACK);
     this.menu = this.add.container(0, 0, [shade, this.menuList, bar, edge, title, back]).setDepth(9500);
@@ -436,7 +436,7 @@ export class PizzaMaker extends StageScene {
   /** A tap on a pizza in the menu ticks or unticks it; the ◀ in the title bar closes the menu. */
   private choose(p: Phaser.Input.Pointer): void {
     const all = TIERS.flat();
-    const i = menuAt(p.x, p.y, all.length, this.menuScroll);
+    const i = menuAt(p.worldX, p.worldY, all.length, this.menuScroll);
     if (i === undefined) return;
     if (!toggle(this.rotation, all[i].id)) { sfx.boing(); return; }
     sfx.pop();

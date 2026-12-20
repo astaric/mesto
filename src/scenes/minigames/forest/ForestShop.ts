@@ -5,7 +5,7 @@ import { forestSave, saveForest } from './forestSave';
 import { profile, spend } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { text, tapButton } from '../../../core/touch';
-import { coinCounter, hudTitle, type CoinCounter } from '../../../core/ui';
+import { coinCounter, hudTitle, type CoinCounter, band } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { WEAPONS, type Weapon } from './weapons';
 import { INK, INK_CSS } from '../../../core/theme';
@@ -22,7 +22,7 @@ export class ForestShop extends StageScene {
   create(): void {
     this.cards = [];
     this.backdrop(0xdff1d0);
-    this.add.rectangle(0, 1250, W, 286, 0xb9dca0).setOrigin(0);
+    band(this, 1250, 286, 0xb9dca0);
     hudTitle(this, t('shop.title'));
     this.wallet = coinCounter(this);
     text(this, W / 2, 1222, t('shop.earn'), 44).setWordWrapWidth(W - 300);

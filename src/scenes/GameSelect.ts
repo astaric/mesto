@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H } from '../core/layout';
+import { W } from '../core/layout';
 import { sfx } from '../core/sfx';
 import { journeys, startSolo, type Stage } from '../core/stages';
 import { text } from '../core/touch';
@@ -29,29 +29,34 @@ export class GameSelect extends GameScene {
 
     const rows = Math.ceil(stages.length / COLS);
     const gridH = rows * CARD_H + (rows - 1) * GAP;
-    const view = H - HEADER;
-    const scrolls = gridH + 2 * GAP > view;
-    const top = scrolls ? HEADER + GAP : HEADER + (view - gridH) / 2; // a short list is centred below the header
-    const worldH = scrolls ? top + gridH + GAP : H;
-    this.cameras.main.setBounds(0, 0, W, worldH);
-
-    stages.forEach((st, i) => {
+    const cards = stages.map((st, i) => {
       const inRow = Math.min(COLS, stages.length - Math.floor(i / COLS) * COLS); // the last row is centred
       const col = i % COLS;
       const x = W / 2 + (col - (inRow - 1) / 2) * (CARD_W + GAP);
-      const y = top + CARD_H / 2 + Math.floor(i / COLS) * (CARD_H + GAP);
-      this.addCard(st, i, x, y);
+      return this.addCard(st, i, x, 0);
     });
 
     // The header covers the cards that scroll under it; it and its buttons do not move with the camera.
-    this.add.rectangle(0, 0, W, HEADER, CREAM).setOrigin(0).setScrollFactor(0).setDepth(10);
-    text(this, W / 2, 170, t('select.title'), 130).setScrollFactor(0).setDepth(11);
+    const header = this.add.rectangle(0, 0, W, HEADER, CREAM).setOrigin(0).setScrollFactor(0).setDepth(10);
+    const title = text(this, W / 2, 170, t('select.title'), 130).setScrollFactor(0).setDepth(11);
     circleButton(this, '◀', () => this.fadeToScene('Title')).setScrollFactor(0).setDepth(11);
 
-    if (scrolls) this.enableScroll(worldH - H);
+    let max = 0; // how far down the list scrolls
+    this.fillScreen((view) => {
+      const room = view.height - HEADER;
+      const scrolls = gridH + 2 * GAP > room;
+      const top = scrolls ? HEADER + GAP : HEADER + (room - gridH) / 2; // a short list is centred below the header
+      const worldH = scrolls ? top + gridH + GAP : view.height;
+      max = worldH - view.height;
+      cards.forEach((card, i) => card.setY(top + CARD_H / 2 + Math.floor(i / COLS) * (CARD_H + GAP)));
+      header.setSize(view.width, HEADER);
+      title.setX(view.width / 2);
+      this.cameras.main.setBounds(view.x, 0, view.width, worldH).setScroll(view.x, 0);
+    }, { centre: false });
+    this.enableScroll(() => max);
   }
 
-  private addCard(stage: Stage, i: number, x: number, y: number): void {
+  private addCard(stage: Stage, i: number, x: number, y: number): Phaser.GameObjects.Container {
     const bg = this.add.rectangle(0, 0, CARD_W, CARD_H, COLORS[i % COLORS.length]).setStrokeStyle(10, INK);
     const frame = this.textures.getFrame(stage.icon);
     const icon = this.add.image(0, -50, stage.icon).setScale(Math.min(ICON / frame.width, ICON / frame.height));
@@ -79,12 +84,13 @@ export class GameSelect extends GameScene {
         },
       });
     });
+    return card;
   }
 
   /** Drag up/down (or use the mouse wheel) to move the camera over the cards. */
-  private enableScroll(max: number): void {
+  private enableScroll(max: () => number): void {
     const cam = this.cameras.main;
-    const clamp = (v: number): number => Phaser.Math.Clamp(v, 0, max);
+    const clamp = (v: number): number => Phaser.Math.Clamp(v, 0, max());
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (p.isDown) cam.scrollY = clamp(cam.scrollY - (p.y - p.prevPosition.y) / cam.zoom);
     });

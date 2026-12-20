@@ -32,15 +32,17 @@ export class CrumbCatch extends StageScene {
     ]).setDepth(5);
     this.tweens.add({ targets: this.chicken, scaleY: { from: 1, to: 1.04 }, duration: 300, yoyo: true, repeat: -1 });
     dragX(this, this.chicken, 230, W - 230);
+    const view = this.fillScreen();
 
     this.time.addEvent({
       delay: 650, loop: true, callback: () => {
         if (this.done) return;
-        const c = this.add.image(Phaser.Math.Between(120, W - 120), -80, 'crumb').setScale(Phaser.Math.FloatBetween(0.7, 1.1));
+        const c = this.add.image(Phaser.Math.Between(120, W - 120), view.y - 80, 'crumb').setScale(Phaser.Math.FloatBetween(0.7, 1.1));
         this.crumbs.push(c);
         this.tweens.add({ targets: c, angle: 360, duration: 1500, repeat: -1 });
         this.tweens.add({
-          targets: c, y: H + 100, duration: Phaser.Math.Between(2200, 3200),
+          // same falling speed on a taller screen, where the way down is longer
+          targets: c, y: view.bottom + 100, duration: Phaser.Math.Between(2200, 3200) * (view.height + 180) / (H + 180),
           onComplete: () => { this.crumbs = this.crumbs.filter((o) => o !== c); c.destroy(); if (!this.done) this.missed++; },
         });
       },

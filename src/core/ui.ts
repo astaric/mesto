@@ -74,7 +74,9 @@ export function counter(scene: Phaser.Scene, goal: number): Counter {
   return c;
 }
 
-export interface CoinCounter { icon: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text; refresh(): void }
+export interface CoinCounter { icon: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text; refresh(): void;
+  /** Keep the wallet in the top-right corner of `view` (see `fillScreen`). */
+  place(view: Phaser.Geom.Rectangle): void }
 
 /** The wallet in the top-right corner: the same coin, place and style in every shop and game. */
 export function coinCounter(scene: Phaser.Scene): CoinCounter {
@@ -82,6 +84,12 @@ export function coinCounter(scene: Phaser.Scene): CoinCounter {
   const label = outlined(text(scene, W - 200, HUD.coinY, formatNumber(profile.coins), 80)).setDepth(1000);
   return {
     icon, label,
+    place(view) {
+      // stay left of the page's reload button (index.html), which is 62 CSS px wide whatever the canvas scale is
+      const inset = Math.max(200, 62 * scene.scale.displayScale.x + 100);
+      icon.setPosition(view.right - inset - 130, view.y + HUD.coinY);
+      label.setPosition(view.right - inset, view.y + HUD.coinY);
+    },
     refresh() {
       label.setText(formatNumber(profile.coins));
       scene.tweens.add({ targets: label, scale: 1.3, duration: 100, yoyo: true });

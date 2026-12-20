@@ -5,10 +5,10 @@ import { sfx, unlockAudio } from './sfx';
 /** Make an object horizontally draggable (finger-follow) within bounds. */
 export function dragX(scene: Phaser.Scene, obj: Phaser.GameObjects.Container, minX: number, maxX: number): void {
   scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-    if (p.isDown) obj.x = Phaser.Math.Clamp(p.x, minX, maxX);
+    if (p.isDown) obj.x = Phaser.Math.Clamp(p.worldX, minX, maxX);
   });
   scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-    obj.x = Phaser.Math.Clamp(p.x, minX, maxX);
+    obj.x = Phaser.Math.Clamp(p.worldX, minX, maxX);
   });
 }
 

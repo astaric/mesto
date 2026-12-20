@@ -68,6 +68,7 @@ export class Name extends StageScene {
     this.backdrop(0xcfeaff);                          // background colour + fade in + the ◀ button (depth 9000)
     this.goal = counter(this, GOAL);                  // "0 / 5" under the title
     hudTitle(this, t('name.title'));                  // call t() here or later, never at module top level
+    this.fillScreen();                                // whole screen; see "Screen size" in docs/architecture.md
     // ... objects, tweens, input
   }
 

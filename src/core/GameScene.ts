@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { SceneKey } from '../scenes/registry';
 import { CREAM, FADE_RGB } from './theme';
 import { loadSceneArt } from './loadArt';
+import { W, H, viewSize } from './layout';
 
 /** Base for the scenes that fade in and out: one place for the fade colour and the fade-then-start sequence. */
 export abstract class GameScene extends Phaser.Scene {
@@ -28,6 +29,30 @@ export abstract class GameScene extends Phaser.Scene {
     this.resetExit();
     this.cameras.main.setBackgroundColor(background);
     this.cameras.main.fadeIn(ms, ...FADE_RGB);
+  }
+
+  /** Use the whole screen instead of letterboxing the W x H design area. Returns the visible rectangle, updated in
+   *  place on every resize; `layout` runs now and after each resize, to stretch backgrounds and re-place corner HUD.
+   *  By default the camera keeps the design area in the middle, so the visible rectangle is in design coordinates
+   *  (its `x`/`y` are zero or negative). A scene that moves the camera itself passes `centre: false` and reads only the
+   *  size. The next scene gets the W x H canvas back. */
+  protected fillScreen(layout: (view: Phaser.Geom.Rectangle) => void = () => {}, { centre = true } = {}): Phaser.Geom.Rectangle {
+    const view = new Phaser.Geom.Rectangle(0, 0, W, H);
+    const apply = (): void => {
+      const { width, height } = viewSize(this.scale.parentSize.width, this.scale.parentSize.height);
+      // setGameSize comes back here through 'resize'
+      if (width !== this.scale.width || height !== this.scale.height) { this.scale.setGameSize(width, height); return; }
+      view.setTo((W - width) / 2, (H - height) / 2, width, height);
+      if (centre) this.cameras.main.setScroll(view.x, view.y);
+      layout(view);
+    };
+    this.scale.on('resize', apply);
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', apply);
+      this.scale.setGameSize(W, H);
+    });
+    apply();
+    return view;
   }
 
   /** Fade out, then start scene `key` (a function is called after the fade, for when the target depends on state

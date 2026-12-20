@@ -16,11 +16,13 @@ export class Title extends GameScene {
     text(this, W / 2, 260, 'Mesto', 190);
     const skyline = this.add.image(W / 2, 590, 'city-icon').setScale(0.95);
     this.tweens.add({ targets: skyline, angle: { from: -2, to: 2 }, scaleY: { from: 0.95, to: 0.99 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    this.languageToggle();
+    const lang = this.languageToggle();
     // Build version (latest commit), small and unobtrusive at the bottom.
-    if (__BUILD_COMMIT__) {
-      text(this, W / 2, H - 60, __BUILD_COMMIT__, 30).setAlpha(0.45).setWordWrapWidth(W - 100);
-    }
+    const version = __BUILD_COMMIT__ ? text(this, W / 2, H - 60, __BUILD_COMMIT__, 30).setAlpha(0.45).setWordWrapWidth(W - 100) : undefined;
+    this.fillScreen((view) => {
+      lang.setPosition(view.x + 100, view.y + 100);
+      version?.setY(view.bottom - 60);
+    });
     // Play goes straight into the city and is the one big button; the other journeys sit under a small "Minigames" pill.
     // Either tap unlocks iOS audio.
     const play = tapButton(this, W / 2, 1090, t('title.play'), () => {
@@ -51,8 +53,8 @@ export class Title extends GameScene {
   }
 
   /** Small corner button that switches to the other language and rebuilds the screen. */
-  private languageToggle(): void {
+  private languageToggle(): Phaser.GameObjects.Container {
     const next = LANGS[(LANGS.indexOf(getLang()) + 1) % LANGS.length];
-    circleButton(this, next.toUpperCase(), () => { if (!this.claimExit()) return; setLang(next); this.scene.restart(); }, { fontSize: 52 });
+    return circleButton(this, next.toUpperCase(), () => { if (!this.claimExit()) return; setLang(next); this.scene.restart(); }, { fontSize: 52 });
   }
 }

@@ -28,6 +28,21 @@ A series whose journey has its own `hub` (`stadium`) opens that lobby instead: s
 
 **Assets**: there are no image or audio files to load by hand. Every SVG in `src/art/` becomes a texture keyed by its filename without extension (`src/art/monster.svg` → `'monster'`), rasterised at scale 1.5. Read `docs/art-style.md` before drawing. The SVG sources are packed into the JS bundle (not fetched one by one, which made cold starts slow), but turned into textures only when needed, because doing all of them at the start took several seconds: `core/sceneArt.ts` lists each scene's pictures, `Boot` loads the shared ones (`SHARED_ART`, with the bar in `index.html`) and `GameScene.preload()` loads the scene's own with a bar of its own (`core/loadArt.ts`; a scene that overrides `preload()` calls `super.preload()`). Textures stay once loaded. A picture that is drawn but not listed shows as a green box: `sceneArt.test.ts` compares the lists with the names in the code, and `?check` reports `picture not loaded`. Sound is synthesised with WebAudio in `src/core/sfx.ts`; `unlockAudio()` must be called from a user tap (iOS rule).
 
+## Screen size
+
+Scenes are laid out in the 2048×1536 design area. A scene that calls `this.fillScreen(layout?)` (`GameScene`) gets a canvas with the screen's shape instead (`viewSize` in `core/layout.ts`): wider than the design area on wide screens, taller on tall ones. The camera keeps the design area in the middle, so play areas and coordinates do not change. The next scene gets 2048×1536 back. Scenes that do not call it are letterboxed; new scenes should call it.
+
+What a converted scene has to do:
+
+- **Backgrounds** cover the returned `view` rectangle (in design coordinates, `x`/`y` zero or negative), redrawn in `layout`, which runs again on rotation. A flat `backdrop(color)` needs nothing.
+- **Corner HUD** follows the screen edges: `StageScene` moves ◀ itself (call `fillScreen` after `backdrop`), `coinCounter(...).place(view)` moves the wallet, and anything else is placed from `view`.
+- **Pointer input** uses `p.worldX`/`worldY`, not `p.x`/`y` (those are canvas pixels, offset from design coordinates).
+- **Things entering or leaving the screen** start and end outside `view`, not outside `W`×`H` (see `CrumbCatch`).
+- **`setScrollFactor(0)` objects** are placed in canvas coordinates, not design coordinates.
+- A scene that moves the camera itself (`CityHub`, `GameSelect`) passes `{ centre: false }` and places its HUD from `view.width`/`height`.
+
+Converted so far: `Title`, `GameSelect`, `StageMap`, `CityHub`, `CrumbCatch`, `FeedMonster`, `SweetShop`.
+
 ## Shared HUD, rules and touch helpers
 
 **Shared HUD and rules** (`src/core/ui.ts`, `stars.ts`): `hudTitle` (title at the top, optional fade), `counter(scene, goal)` ("n / goal" under it), `coinCounter` (the wallet, top-right, same coin everywhere), `starRow`, and double-tap-guarded buttons. `starsFor(misses)` (`stars.ts`) is the one star rule: 3 = ≤2 misses, 2 = ≤5, 1 otherwise; games that cannot be played badly give 3. The forest's stars are `forestStars()`, banked the moment a run ends. Kitchen scenery shared by `Cook`/`FishCut`/`PizzaMaker` is in `minigames/kitchen.ts`. Do not hand-roll titles, counters, coin icons, win text or yay sounds in a scene.

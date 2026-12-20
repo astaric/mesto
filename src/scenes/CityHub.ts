@@ -13,7 +13,7 @@ import { TownView, type Door } from './city/draw';
 
 const SPEED = 560;
 const JOY = { x: 300, y: 1250, r: 140 };
-const MAX_VIEW_W = 3400; // the widest view we stretch to on very wide screens
+const JOY_ZONE = { maxX: 640, minY: 900 };
 
 /** Top-down-ish town: walk with the joystick, step into a building's door to play its game. */
 export class CityHub extends GameScene {
@@ -50,33 +50,22 @@ export class CityHub extends GameScene {
     this.buildHud();
     this.setupInput();
 
-    // On a screen wider than 4:3 show more of the town instead of empty bars, so the joystick
-    // sits at the real left edge. Other scenes are laid out for W x H, so restore it on exit.
-    this.scale.on('resize', this.fitWidth, this);
-    this.fitWidth();
-    this.events.once('shutdown', () => {
-      this.scale.off('resize', this.fitWidth, this);
-      this.scale.setGameSize(W, H);
-    });
+    this.fillScreen((view) => this.placeHud(view), { centre: false });
+    this.cameras.main.centerOn(start.x, start.y);
   }
 
-  /** Make the canvas as wide as the screen's aspect allows (never narrower than W) and re-place the HUD. */
-  private fitWidth(): void {
-    const p = this.scale.parentSize;
-    if (p.height > 0) {
-      const w = Phaser.Math.Clamp(Math.round(H * p.width / p.height), W, MAX_VIEW_W);
-      if (w !== this.scale.width) { this.scale.setGameSize(w, H); return; } // re-enters through 'resize'
-    }
-    const w = this.scale.width;
-    this.rightHud.forEach(r => { r.o.x = w - r.fromRight; });
-    this.hint.x = w / 2;
+  /** The camera follows the player, so the HUD is in screen coordinates: keep it against the screen's edges. */
+  private placeHud({ width, height }: Phaser.Geom.Rectangle): void {
+    this.rightHud.forEach(r => { r.o.x = width - r.fromRight; });
+    this.hint.x = width / 2;
+    this.joy.moveTo(JOY.x, height - (H - JOY.y), { maxX: JOY_ZONE.maxX, minY: height - (H - JOY_ZONE.minY) });
   }
 
   // ---------- HUD + input ----------
 
   private buildHud(): void {
     const fixed = <T extends Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(o: T): T => o.setScrollFactor(0).setDepth(5000);
-    // right-hand counters keep their distance from the right edge (see fitWidth)
+    // right-hand counters keep their distance from the right edge (see placeHud)
     this.rightHud = [
       { o: fixed(this.add.image(0, 90, 'coin').setScale(0.7)), fromRight: 590 },
       { o: fixed(outlined(text(this, 0, 90, String(profile.coins), 80))), fromRight: 460 },
@@ -91,7 +80,7 @@ export class CityHub extends GameScene {
   }
 
   private setupInput(): void {
-    this.joy = new Joystick(this, { ...JOY, zone: { maxX: 640, minY: 900 }, depth: 5000 });
+    this.joy = new Joystick(this, { ...JOY, zone: JOY_ZONE, depth: 5000 });
   }
 
   // ---------- per-frame ----------

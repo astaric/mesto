@@ -30,7 +30,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Phaser 4 + TypeScript + Vite kids' game targeting iPad (installable via `public/manifest.webmanifest`). Player-facing text is Slovene by default with an English translation. **Details are in `docs/architecture.md`: read the section for what you are changing.** The map and the rules that always apply:
 
-- **Canvas:** fixed 2048×1536 (`W`, `H` from `src/core/layout.ts`), scaled with `Phaser.Scale.FIT`; lay everything out in those coordinates.
+- **Canvas:** lay everything out in the 2048×1536 design area (`W`, `H` from `src/core/layout.ts`), scaled with `Phaser.Scale.FIT`. The goal is that every scene fills the screen with `this.fillScreen()` (see `docs/architecture.md`, Screen size); scenes not yet converted are letterboxed.
 - **Scenes:** `src/scenes/registry.ts` is the single list, keyed by class name; a new scene is added there, not in `main.ts`.
 - **Journeys and stages:** data-driven in `src/core/stages.ts`. The town is one journey (`city`): data in `scenes/city/town.ts`, drawing in `city/draw.ts`, controller in `CityHub.ts`.
 - **Stage scenes** extend `StageScene` (`src/core/MiniGame.ts`), end with `this.win(stars)` and have the ◀ button. Do not call `scene.start` to leave.

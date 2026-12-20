@@ -82,6 +82,14 @@ export class Joystick {
     this.knob.setVisible(on && this.fixed);
   }
 
+  /** Move a fixed stick and its touch zone (screen coordinates), e.g. after the screen changes shape. */
+  moveTo(x: number, y: number, zone: JoystickOptions['zone']): void {
+    this.o.zone = zone;
+    this.origin.set(x, y);
+    this.base.setPosition(x, y);
+    this.reset();
+  }
+
   /** Let go of the stick (e.g. when the game ends) without waiting for the finger to lift. */
   reset(): void {
     this.id = null;

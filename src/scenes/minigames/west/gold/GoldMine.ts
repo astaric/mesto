@@ -7,7 +7,7 @@ import { t } from '../../../../i18n';
 import { text } from '../../../../core/touch';
 import { INK } from '../../../../core/theme';
 import { circleButton, guardedTap } from '../../../../core/ui';
-import type { SceneKey } from '../../../registry';
+import type { SceneKey } from '../../../../core/names';
 
 const WAYS: { scene: SceneKey; icon: string; label: Key }[] = [
   { scene: 'GoldDig', icon: 'west-miner', label: 'gold.dig' },

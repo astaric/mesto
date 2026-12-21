@@ -9,7 +9,7 @@ import { circleButton, coinCounter, outlined, starRow } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { inDoorZone, exitPoint } from '../../city/town';
 import { addPortal } from './portal';
-import type { SceneKey } from '../../registry';
+import type { SceneKey } from '../../../core/names';
 
 const SPEED = 560;
 export const DOOR_Y = 800;

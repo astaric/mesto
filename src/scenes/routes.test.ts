@@ -1,10 +1,12 @@
 // The ways through the game as a player walks them: which screen comes next, where you stand on it and which stage's
 // stars are won. `Player` is the only part that knows how the scenes go about it; it does what their buttons do.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { bankStars, earned as stars, groups, openFromMap, openStage, prepareScene, starsEarned, type GroupId } from './stages';
-import { leave, newOuting, outing, playing, visit, type Catch, type Place } from './nav';
-import type { SceneKey } from '../scenes/registry';
-import { forestSave } from '../scenes/minigames/forest/forestSave';
+import { bankStars, earned as stars, groups, openFromMap, openStage, prepareScene, starsEarned, type GroupId } from '../core/stages';
+import './games';
+import { leave, newOuting, playing, visit, type Place } from '../core/nav';
+import { outing, type Catch } from './minigames/kitchen/outing';
+import type { SceneKey } from '../core/names';
+import { forestSave } from './minigames/forest/forestSave';
 
 const stageOf = (group: GroupId, id: string) => groups[group].stages.find((s) => s.id === id)!;
 

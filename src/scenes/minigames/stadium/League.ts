@@ -3,7 +3,7 @@ import { StageScene } from '../../../core/MiniGame';
 import { visit } from '../../../core/nav';
 import { footballSave, saveFootball } from './footballSave';
 import type { LeagueSave } from './leagueSave';
-import type { SceneKey } from '../../registry';
+import type { SceneKey } from '../../../core/names';
 import { sfx } from '../../../core/sfx';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';

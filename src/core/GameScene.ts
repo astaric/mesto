@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { SceneKey } from '../scenes/registry';
+import type { SceneKey } from './names';
 import { CREAM, FADE_RGB } from './theme';
 import { loadSceneArt } from './loadArt';
 import { W, H, fitScreen } from './layout';

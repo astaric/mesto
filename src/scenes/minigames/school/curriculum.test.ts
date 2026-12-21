@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groups } from '../../../core/stages';
+import '../../games';
 import { en } from '../../../i18n/en';
 import { sl } from '../../../i18n/sl';
 import { artKeys } from '../../../test/art';

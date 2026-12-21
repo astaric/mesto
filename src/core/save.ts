@@ -1,4 +1,5 @@
 import { readJson, removeItem, writeJson, SAVE_KEY } from './storage';
+import type { SaveSections } from './names';
 
 // The one save: everything the game remembers, under a single versioned key, one section per owner. The module that
 // owns a section (`profile.ts`, a game's `*Save.ts`) checks the shape of what it reads; this file only stores it.
@@ -22,8 +23,8 @@ export const OLD_KEYS = {
 /** The forest record was stored on its own even before that. */
 export const OLD_BEST_KEY = 'forest-best';
 
-/** `stars` (see `stages.ts`) is younger than the old keys, so it has none. */
-export type Section = keyof typeof OLD_KEYS | 'stars';
+/** The sections with an old key, and those a game (or `stages.ts`, for `stars`) added since (`names.ts`). */
+export type Section = keyof typeof OLD_KEYS | keyof SaveSections;
 type Save = { version: number } & Partial<Record<Section, unknown>>;
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);

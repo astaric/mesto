@@ -28,7 +28,8 @@ export const FOREST_GATE_Y = -1700;
 export const FOUNTAIN = { x: 1700, y: 1060 };
 
 export interface Spot { id: string; x: number; base: number; w: number; wall: number; roof: number; gable?: boolean; kind?: 'gate' | 'tower' | 'ship' | 'factory' | 'stadium' | 'portal' }
-/** One enterable building per stage of the town, matched to it by stage `id`. */
+/** One enterable building per stage of the town, matched to it by stage `id`. Their order here is the order of the
+ *  town's stages (the minigame list shows them in it). */
 export const spots: Spot[] = [
   { id: 'checkout', x: 520, base: TOP_BASE, w: 460, wall: 0xffd9a8, roof: 0xff6b6b },          // checkout
   { id: 'pets', x: 1300, base: TOP_BASE, w: 460, wall: 0xffc6e0, roof: 0xb86bff },         // animals
@@ -37,20 +38,20 @@ export const spots: Spot[] = [
   { id: 'octopus', x: 2320, base: BOTTOM_BASE, w: 520, wall: 0xbfe3ff, roof: 0x2e6fd1, gable: true }, // octopus house
   { id: 'cut', x: 1090, base: BOTTOM_BASE, w: 460, wall: 0xe4ffd0, roof: 0x4fbf6a },      // kitchen / cutting
   { id: 'pizza', x: 2200, base: SOUTH_BASE, w: 460, wall: 0xfff1d6, roof: 0xe8453c },      // pizzeria
+  { id: 'stadium', x: 3400, base: TOP_BASE, w: 560, wall: 0, roof: 0, kind: 'stadium' },     // stadium, where the street ends
+  { id: 'school', x: 1250, base: SOUTH_BASE, w: 440, wall: 0xffe3a0, roof: 0xc0392b, gable: true }, // school, in the south row on the second street
+  { id: 'portal', x: 560, base: SOUTH_BASE, w: 320, wall: 0, roof: 0, kind: 'portal' },     // time portal (Rome, Wild West), in the south row
   { id: 'forest', x: PATH_X, base: FOREST_GATE_Y, w: 0, wall: 0, roof: 0, kind: 'gate' },    // forest, at the end of the path north
   { id: 'lookout', x: 1250, base: -1250, w: 0, wall: 0, roof: 0, kind: 'tower' },             // hunting lookout, in the clearing
   { id: 'mill', x: 2240, base: -1250, w: 0, wall: 0, roof: 0, kind: 'factory' },              // sawmill, in the clearing opposite the lookout
-  { id: 'stadium', x: 3400, base: TOP_BASE, w: 560, wall: 0, roof: 0, kind: 'stadium' },     // stadium, where the street ends
   { id: 'idle', x: 3950, base: TOP_BASE, w: 460, wall: 0xe8d7b0, roof: 0x8a5a2b, gable: true }, // idle sawmill, beside the country road
   { id: 'eggs', x: 4950, base: TOP_BASE, w: 560, wall: 0xe0463c, roof: 0x7a4a2a, gable: true }, // farm: barn (eggs)
   { id: 'farm', x: 5750, base: TOP_BASE, w: 460, wall: 0xfff0c0, roof: 0xe0903a, gable: true }, // farm: hen house (farm shooter)
   { id: 'cows', x: 6550, base: TOP_BASE, w: 460, wall: 0xf3f3f3, roof: 0x3b2a22, gable: true },    // farm: cow shed (milk)
-  { id: 'pigsty', x: 4950, base: BOTTOM_BASE, w: 460, wall: 0xffc6c9, roof: 0xd9627a, gable: true }, // farm: pig sty (feed, ham)
   { id: 'sheep', x: 5750, base: BOTTOM_BASE, w: 460, wall: 0xf4efe2, roof: 0x8b8fa3, gable: true },  // farm: sheep pen (shearing)
+  { id: 'pigsty', x: 4950, base: BOTTOM_BASE, w: 460, wall: 0xffc6c9, roof: 0xd9627a, gable: true }, // farm: pig sty (feed, ham)
   { id: 'rabbits', x: 6550, base: BOTTOM_BASE, w: 460, wall: 0xd9f0c4, roof: 0xff9a3c, gable: true }, // farm: rabbit hutch (carrots)
   { id: 'boat', x: 3420, base: 1950, w: 0, wall: 0, roof: 0, kind: 'ship' },                  // fishing boat, moored in a pond south-east of the town
-  { id: 'school', x: 1250, base: SOUTH_BASE, w: 440, wall: 0xffe3a0, roof: 0xc0392b, gable: true }, // school, in the south row on the second street
-  { id: 'portal', x: 560, base: SOUTH_BASE, w: 320, wall: 0, roof: 0, kind: 'portal' },     // time portal (Rome, Wild West), in the south row
   { id: 'airport', x: 4310, base: BOTTOM_BASE, w: 440, wall: 0xe9f1f7, roof: 0xe0463c },    // airport, on the country road (a ticket is 100 coins, 1000 with a pet)
   { id: 'food', x: 330, base: BOTTOM_BASE, w: 440, wall: 0xdfd3ff, roof: 0x7a6bd6 },       // funny food (monster) house
 ];

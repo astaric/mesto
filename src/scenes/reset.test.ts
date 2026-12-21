@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { resetProgress } from './reset';
-import { earn, profile, saveProfile } from './profile';
-import { forestSave, saveForest } from '../scenes/minigames/forest/forestSave';
-import { huntSave, saveHunt } from '../scenes/minigames/hunt/huntSave';
-import { millSave, saveMill } from '../scenes/minigames/sawmill/millSave';
-import { idleSave, saveIdle } from '../scenes/minigames/idle/idleSave';
-import { footballSave, saveFootball } from '../scenes/minigames/stadium/footballSave';
-import { baseballSave, saveBaseball } from '../scenes/minigames/stadium/baseballSave';
-import { readItem, writeItem } from './storage';
+import { resetProgress } from '../core/reset';
+import { earn, profile, saveProfile } from '../core/profile';
+import { forestSave, saveForest } from './minigames/forest/forestSave';
+import { huntSave, saveHunt } from './minigames/hunt/huntSave';
+import { millSave, saveMill } from './minigames/sawmill/millSave';
+import { idleSave, saveIdle } from './minigames/idle/idleSave';
+import { footballSave, saveFootball } from './minigames/stadium/footballSave';
+import { baseballSave, saveBaseball } from './minigames/stadium/baseballSave';
+import { readItem, writeItem } from '../core/storage';
 
 describe('resetProgress', () => {
   beforeEach(() => localStorage.clear());

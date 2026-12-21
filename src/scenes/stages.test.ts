@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { bankStars, buildingStars, earned, groups, starKey, starsEarned, totalStars, type GroupId } from './stages';
+import { bankStars, buildingStars, earned, groups, starKey, starsEarned, totalStars, type GroupId } from '../core/stages';
+import './games';
 import { artKeys } from '../test/art';
 import { en } from '../i18n/en';
 

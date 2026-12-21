@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groups } from '../../core/stages';
+import '../games';
 import { ROAD_Y, SOUTH_ROAD_END, BODY_H, BOTTOM_BASE, SOUTH_BASE, STREET2_E, CLEARING, FARM_X, FOREST_GATE_Y, MAX_Y, PATH, PATH_X, START, TOP_BASE, WORLD_W, YARD_END, YARD_WALK, exitPoint, inDoorZone, isBlocked, spots, type Rect } from './town';
 
 describe('town', () => {

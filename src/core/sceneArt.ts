@@ -1,94 +1,40 @@
 /** Which pictures each scene needs. A scene loads its own before `create()` (`GameScene.preload()`), and only those
- *  not loaded yet, so the game starts without waiting for all of `src/art`. `sceneArt.test.ts` checks the lists
- *  against the texture names in the code. */
-import { groups, type GroupId } from './stages';
-import type { SceneKey } from '../scenes/registry';
+ *  not loaded yet, so the game starts without waiting for all of `src/art`. Each game lists its scenes' pictures in its
+ *  `game.ts`; `scenes/sceneArt.test.ts` checks the lists against the texture names in the code.
+ *
+ *  A list holds file names in `src/art` without `.svg`. `*` stands for one word of a name, `**` for any rest of it. */
+import { groups } from './stages';
+import type { GroupId } from './names';
+
+/** A function: for a list that depends on what other games declare. */
+export type ArtList = readonly string[] | (() => readonly string[]);
 
 /** Loaded by `Boot`: what the title screen and the shared HUD draw. No scene has to list these. */
 export const SHARED_ART: readonly string[] = ['city-icon', 'button', 'coin', 'star'];
 
+/** A bought pet that walks along, in any coat (`profile.ts`). */
+export const PET_ART: readonly string[] = ['dog-*', 'hound-*', 'cat', 'bunny'];
+
 /** The signs and cards that show a group's stages. */
-const icons = (id: GroupId): string[] => groups[id].stages.map((s) => s.icon);
+export const groupIcons = (id: GroupId): string[] => groups[id].stages.map((s) => s.icon);
 
-/** A bought pet that walks along, in any coat. */
-const PETS = ['dog-*', 'hound-*', 'cat', 'bunny'];
+const lists = new Map<string, ArtList>();
 
-/** File names in `src/art` without `.svg`. `*` stands for one word of a name, `**` for any rest of it. */
-export const SCENE_ART: Record<Exclude<SceneKey, 'Boot'>, readonly string[]> = {
-  Title: [],
-  GameSelect: icons('city'),
-  StageMap: [...icons('food'), ...icons('farm'), ...icons('octopus'), 'monster'],
-  CityHub: [...icons('city'), ...PETS, 'boat', 'cow', 'customer', 'factory', 'fence', 'forest-pine', 'grass-tuft', 'hen',
-    'hen-gold', 'lookout', 'person', 'pig', 'portal-swirl', 'sheep', 'stadium', 'tree', 'worker'],
+export function addArt(art: Record<string, ArtList>): void {
+  for (const [scene, list] of Object.entries(art)) {
+    if (lists.has(scene)) throw new Error(`two games have a scene ${scene}`);
+    lists.set(scene, list);
+  }
+}
 
-  CrumbCatch: ['chicken-body', 'crumb', 'eyes-giggle', 'mouth-smile'],
-  Transform: ['chef-hat', 'chicken-body', 'eyes-happy', 'eyes-surprised', 'mouth-smile', 'nugget'],
-  FeedMonster: ['chef-hat', 'eyes-happy', 'monster', 'monster-mouth-*', 'mouth-smile', 'nugget', 'salad'],
-  Checkout: ['apple', 'banana', 'belt', 'bread', 'cheese', 'customer', 'milk', 'scanner', 'worker'],
-  PetShop: [...PETS, 'cage'],
-  SweetShop: ['cake', 'cherry', 'cream', 'cupcake', 'sprinkles'],
-  FishShop: ['fish', 'octopus', 'wrap'],
-  FishCut: ['board', 'fish', 'knife', 'octopus'],
-  OctopusCatch: ['octopus', 'rock'],
-  Cook: ['garlic', 'lemon', 'octopus', 'oil', 'pot'],
-  PizzaMaker: ['pizza-**'],
-  FishingBoat: ['boat', 'cloud', 'fish', 'net-*', 'person', 'rock', 'sea-fish-small'],
-  // The last five: what lies on the island it flies to, named in the logic both share.
-  Airport: [...PETS, 'cloud', 'palm', 'plane', 'suitcase', 'ticket-seller', 'crab', 'octopus', 'sea-fish-small', 'shell', 'starfish'],
-  SeaIsland: ['boat', 'cloud', 'crab', 'fish', 'octopus', 'palm', 'plane', 'sea-fish-small', 'shell', 'starfish'],
+/** The patterns of scene `scene`. */
+export function artOf(scene: string): readonly string[] {
+  const list = lists.get(scene) ?? [];
+  return typeof list === 'function' ? list() : list;
+}
 
-  FarmShoot: ['barn', 'blood-drop', 'blood-pool', 'cloud', 'crosshair', 'feather', 'fence', 'grass-tuft', 'hen',
-    'hen-gold-*', 'hen-real-*', 'hill', 'hunter-*', 'pig', 'pig-real-*', 'tree'],
-  EggCollect: ['basket', 'chick', 'egg', 'egg-gold', 'hen', 'nest'],
-  CowMilk: ['cow', 'jug', 'milk'],
-  SheepShear: ['basket', 'cloud', 'shears', 'sheep-shorn', 'tree', 'wool'],
-  PigFeed: ['apple', 'basket', 'blood-drop', 'fence', 'ham', 'knife', 'pig'],
-  RabbitFeed: ['basket', 'bunny', 'carrot', 'tree'],
-
-  ForestShop: ['forest-gun**'],
-  ForestRun: ['arctic-**', 'cave-**', 'forest-**', 'hell-**', 'bunny', 'cloud', 'crosshair', 'fireball', 'hill', 'rock', 'tree'],
-  HuntShop: ['hunt-*', 'rifle'],
-  HuntLookout: ['blood-drop', 'blood-pool', 'cloud', 'crosshair', 'deer-*', 'forest-pine', 'grass-tuft', 'hound-run-*-*',
-    'hunt-*', 'lookout', 'rifle', 'tree'],
-
-  Sawmill: ['cloud', 'forest-pine', 'log', 'mill-**', 'person', 'plank', 'tree', 'wood-*', 'worker'],
-  IdleMill: [],
-
-  Stadium: [...icons('stadium'), 'stadium'],
-  Football: ['ball-soccer'],
-  League: ['ball-soccer'],
-  TableTennis: [],
-  Karate: ['fireball'], // the fighters are drawn by the scene itself
-  Hockey: [],
-  Basketball: ['ball-basket', 'hooper-*'],
-  Baseball: ['baseball', 'baseball-**'],
-  BaseballLeague: ['ball-soccer', 'baseball-fielder'],
-
-  School: ['school-**'],
-  FirstLetter: [],
-  SyllableCount: [],
-  BinSort: [],
-  SyllableMatch: [],
-  WordChain: [],
-  SchoolSupplies: [],
-
-  TimePortal: ['portal-swirl', 'roman-helmet', 'west-sheriff'],
-  RomeCamp: [...icons('rome'), 'person', 'portal-swirl', 'rome-army', 'rome-cypress', 'rome-forge', 'rome-pottery'],
-  Pottery: ['rome-vase-*'],
-  Forge: ['roman-sword', 'rome-furnace', 'rome-hammer'],
-  Battlefield: ['roman-civilian', 'roman-enemy', 'roman-leader', 'roman-soldier', 'rome-cypress'],
-
-  WestTown: [...icons('west'), 'person', 'portal-swirl', 'west-bandits', 'west-bank', 'west-cactus', 'west-gold', 'west-jail', 'west-oil'],
-  GoldMine: ['west-cart', 'west-claw', 'west-miner', 'west-pan'],
-  GoldDig: ['gold-nugget', 'rock', 'west-miner'],
-  GoldCart: ['gold-nugget', 'west-cart', 'west-rock'],
-  GoldPan: ['gold-nugget', 'west-pan'],
-  GoldClaw: ['gold-nugget', 'west-claw', 'west-rock'],
-  OilField: ['oil-derrick'],
-  Bandits: ['west-bandit', 'west-lady'],
-  BankRobbery: ['money-bag', 'west-guard', 'west-safe'],
-  Jail: ['west-gold', 'west-guard'],
-};
+/** Every scene a game declared. */
+export const artScenes = (): string[] => [...lists.keys()];
 
 const toRegExp = (pattern: string): RegExp =>
   new RegExp(`^${pattern.split('**').map((part) => part.replaceAll('*', '[^-]+')).join('.*')}$`);
@@ -97,4 +43,28 @@ const toRegExp = (pattern: string): RegExp =>
 export function matchArt(patterns: readonly string[], all: Iterable<string>): string[] {
   const res = patterns.map(toRegExp);
   return [...all].filter((name) => res.some((re) => re.test(name)));
+}
+
+// ---------- drawings loaded in pieces ----------
+
+/** Drawings that are only ever shown piece by piece (the pizza toppings): how many pieces of each are needed, and how
+ *  they are cut out of the drawing. Each piece is loaded as a texture `pieceKey(key, j)`. */
+export interface Pieces {
+  layers: ReadonlyMap<string, number>;
+  split(key: string, svg: string, count: number): { key: string; svg: string }[];
+}
+
+const cuts: Pieces[] = [];
+
+export function addPieces(pieces: Pieces): void { cuts.push(pieces); }
+
+export const pieceKey = (layer: string, j: number): string => `${layer}-piece-${j}`;
+
+/** How `key` is cut up, if it is. */
+export function piecesOf(key: string): { count: number; split: Pieces['split'] } | undefined {
+  for (const { layers, split } of cuts) {
+    const count = layers.get(key);
+    if (count) return { count, split };
+  }
+  return undefined;
 }

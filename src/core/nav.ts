@@ -2,7 +2,7 @@
  *  what to come back to onto a trail; finishing and ◀ take it off again. A screen that only leads on to another
  *  (a shop to its game, the plane to the island, a lobby rebuilt) leaves the trail alone: it is still the same visit.
  *  Scenes use it through `GameScene.openGame()` and `goBack()`. No Phaser here. */
-import type { SceneKey } from '../scenes/registry';
+import type { SceneKey } from './names';
 
 /** A screen and the `data` it is opened with. */
 export interface Place { scene: SceneKey; data?: object }
@@ -22,15 +22,15 @@ const TOWN: Place = { scene: 'CityHub' };
 
 let trail: Visit[] = [];
 
-export type Catch = 'fish' | 'octopus';
+const forgets: (() => void)[] = [];
 
-/** What is carried around the town until the next Play or pick from the minigame list: the catch bought in the fish shop. */
-export const outing: { fish: Catch } = { fish: 'fish' };
+/** For what a game carries around the town until the next Play or pick from the minigame list: `forget` runs then. */
+export function onNewOuting(forget: () => void): void { forgets.push(forget); }
 
-/** Start from the title screen or the minigame list: nowhere to go back to, nothing bought. */
+/** Start from the title screen or the minigame list: nowhere to go back to, nothing carried. */
 export function newOuting(): void {
   trail = [];
-  outing.fish = 'fish';
+  forgets.forEach((forget) => forget());
 }
 
 export function visit(to: Visit): void { trail.push({ ...to, stars: to.stars ?? playing() }); }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { leave, newOuting, outing, playing, visit } from './nav';
+import { leave, newOuting, onNewOuting, playing, visit } from './nav';
 
 describe('the trail', () => {
   beforeEach(() => newOuting());
@@ -30,11 +30,12 @@ describe('the trail', () => {
     expect(playing()).toBeUndefined();
   });
 
-  it('a new outing forgets the trail and the catch', () => {
+  it('a new outing forgets the trail and what was carried', () => {
     visit({ back: { scene: 'Stadium' }, stars: 'stadium:hockey' });
-    outing.fish = 'octopus';
+    let carried = true;
+    onNewOuting(() => { carried = false; });
     newOuting();
     expect(playing()).toBeUndefined();
-    expect(outing.fish).toBe('fish');
+    expect(carried).toBe(false);
   });
 });

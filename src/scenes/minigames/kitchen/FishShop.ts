@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
-import { outing, type Catch } from '../../../core/nav';
+import { outing, type Catch } from './outing';
 import { sfx } from '../../../core/sfx';
 import { text } from '../../../core/touch';
 import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../../core/ui';

@@ -1,6 +1,7 @@
 /** Where the toppings lie. A scattered ingredient is not drawn as its whole layer: each drop puts a few of the
  *  layer's pieces into the next free places of one layout shared by all toppings, so they lie side by side instead
  *  of on top of each other. Pieces already on the pizza never move. */
+import { pieceKey } from '../../../core/sceneArt';
 import { INGREDIENTS, isAfterBake, layerTexture, type Ingredient, type Look } from './pizzaData';
 
 /** Pieces one drop adds. Ingredients not listed are one drawing over the pizza: sauces, dollops, sprinkles, peppers, the olive, and the rocket, which covers the pizza. */
@@ -44,8 +45,6 @@ export function placed(order: Ingredient[], i: number, look: Look): Placed[] {
   const first = order.slice(0, i).reduce((sum, o) => sum + (PER_DROP[o] ?? 0), 0);
   return Array.from({ length: n }, (_, j) => ({ key: pieceKey(layerTexture(k, look), j), ...SLOTS[(first + j) % SLOTS.length] }));
 }
-
-export const pieceKey = (layer: string, j: number): string => `${layer}-piece-${j}`;
 
 /** The layer textures that are only ever shown piece by piece, with how many pieces of each are needed. */
 export const SCATTERED_LAYERS: ReadonlyMap<string, number> = new Map(

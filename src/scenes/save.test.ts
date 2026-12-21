@@ -5,20 +5,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 async function open() {
   vi.resetModules();
   return {
-    save: await import('./save'),
-    reset: await import('./reset'),
-    stages: await import('./stages'),
-    profile: await import('./profile'),
-    forest: await import('../scenes/minigames/forest/forestSave'),
-    hunt: await import('../scenes/minigames/hunt/huntSave'),
-    mill: await import('../scenes/minigames/sawmill/millSave'),
-    idle: await import('../scenes/minigames/idle/idleSave'),
-    football: await import('../scenes/minigames/stadium/footballSave'),
-    baseball: await import('../scenes/minigames/stadium/baseballSave'),
-    menu: await import('../scenes/minigames/pizza/pizzaRotation'),
-    shelf: await import('../scenes/minigames/pizza/pizzaShelf'),
-    rome: await import('../scenes/minigames/rome/romeSave'),
-    jail: await import('../scenes/minigames/west/jail/jailSave'),
+    save: await import('../core/save'),
+    reset: await import('../core/reset'),
+    stages: await import('../core/stages'),
+    games: await import('./games'), // fills the stages in
+    profile: await import('../core/profile'),
+    forest: await import('./minigames/forest/forestSave'),
+    hunt: await import('./minigames/hunt/huntSave'),
+    mill: await import('./minigames/sawmill/millSave'),
+    idle: await import('./minigames/idle/idleSave'),
+    football: await import('./minigames/stadium/footballSave'),
+    baseball: await import('./minigames/stadium/baseballSave'),
+    menu: await import('./minigames/pizza/pizzaRotation'),
+    shelf: await import('./minigames/pizza/pizzaShelf'),
+    rome: await import('./minigames/rome/romeSave'),
+    jail: await import('./minigames/west/jail/jailSave'),
   };
 }
 

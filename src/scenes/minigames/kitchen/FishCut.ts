@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
-import { outing, type Catch } from '../../../core/nav';
+import { outing, type Catch } from './outing';
 import { sfx } from '../../../core/sfx';
 import { hudTitle, band } from '../../../core/ui';
 import { tiledWall } from '../shared/kitchen';

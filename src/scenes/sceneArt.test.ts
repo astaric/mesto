@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { matchArt, SCENE_ART, SHARED_ART } from './sceneArt';
+import { artOf, artScenes, matchArt, SHARED_ART } from '../core/sceneArt';
+import './games';
 import { artKeys } from '../test/art';
 
 /** Drawings nothing shows at the moment. */
@@ -21,6 +22,8 @@ const NOT_ART: Record<string, string[]> = {
   'syllables/index': ['school-chain', 'school-clap', 'school-die', 'school-long-short', 'school-same-end', 'school-same-start', 'school-syllables'],
   'words/index': ['school-formal', 'school-supplies', 'school-words'],
 };
+
+const SCENE_ART: Record<string, readonly string[]> = Object.fromEntries(artScenes().map((s) => [s, artOf(s)]));
 
 const clean = (source: string): string => source.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
 

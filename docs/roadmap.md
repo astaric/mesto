@@ -27,5 +27,9 @@ updates the matching docs, and ticks its box here in the same commit as the last
 - [ ] **8. Offline play again.** A service worker with a proper update step. The old one was removed because it kept
   serving stale builds; that must not happen again.
 
+## Other todos
+
+- [ ] **Faster `?check`.** It takes a few minutes. See whether it can be made quicker without missing problems.
+
 By hand, not a code item: check the frame rate in the town on the oldest iPad (a very large world drawn with vector
 graphics; nothing measured yet).

@@ -33,8 +33,8 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
    `docs/minigames/<area>.md` (create it if the game is new).
 10. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`; `?scene=<SceneKey>` opens it directly), `?check` reports no problems, commit.
 
-Other things a game may need: a saved value (a module in the game's folder using `core/storage.ts`, with its key in
-`SAVE_KEYS` there, which makes `resetProgress()` erase it), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
+Other things a game may need: a saved value (a module in the game's folder using `readSave()`/`writeSave()` from `core/save.ts`,
+with its section added to `Section` there; `resetProgress()` erases it with the rest), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
 `data` for reusing one scene with different settings (`Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do; `create()` then resets the rest).
 
 ## A sport in the stadium (a series with its own lobby)
@@ -101,7 +101,7 @@ Override `onBack()` to bank something before the ◀ button leaves.
 | Fade to another scene | `fadeToScene(keyOrFn, data?, ms?)` (a function is called after the fade); `fadeInScene(bg)` | `core/GameScene.ts` |
 | Colours and font | `INK`, `CREAM`, `FADE_RGB`, `FONT` (no literals in scenes) | `core/theme.ts` |
 | Kitchen / barn / meadow scenery | `tiledWall`, `puff` in `minigames/kitchen.ts`; `barnInterior`, `meadow`, `shelf` in `barnyard/scenery.ts` | |
-| Saved values | `readItem`/`writeItem`/`readJson`/`writeJson`, never `localStorage` | `core/storage.ts` |
+| Saved values | `readSave`/`writeSave` (a section of the one save), never `localStorage` | `core/save.ts` |
 
 Input: up to 3 simultaneous pointers. Audio starts from a tap (`unlockAudio()` is already called by the first button).
 Depth is set by hand; the ◀ button is at 9000 and the win banner at 8000, HUD at <= 1000.
@@ -127,4 +127,4 @@ Depth is set by hand; the ◀ button is at 9000 and the win banner at 8000, HUD 
 - A scene that reacts to taps and also has a `Joystick` must ask `joy.owns(p)` first.
 - Do not advance `progress.index` or call `scene.start` yourself to leave: use `win()` / `finish()` / the ◀ button, which route through
   `advanceFlow()` so hubs, series and the game list all work.
-- A new saved key goes in `SAVE_KEYS` (`core/storage.ts`).
+- A new saved value is a new `Section` in `core/save.ts`, not a new localStorage key.

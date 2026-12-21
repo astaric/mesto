@@ -8,7 +8,7 @@ Items are done **one at a time, in this order, each in its own session**: most o
 players' saves and how the games play (unless the item says otherwise), keeps `npm run build`, `npm test` and `?check` clean,
 updates the matching docs, and ticks its box here in the same commit as the last of its code.
 
-- [ ] **1. Keep progress.** Stars live only in memory, yet hunting rifles unlock by total stars, so closing the app loses
+- [x] **1. Keep progress.** Stars live only in memory, yet hunting rifles unlock by total stars, so closing the app loses
   them. Save the stars, and bring the separate saved keys under one versioned save that takes over existing saves. The
   hold-to-reload button still erases everything but the language.
 - [ ] **2. HUD in its own layer.** A HUD layer (for example a scene on top) instead of each scene juggling `screenRect`,

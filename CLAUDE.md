@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Record decisions in the repo:** preferences, taste and decisions that should outlast a session go into the docs, skills or this file, not into Claude's own memory, so everyone working on the game shares them. Art preferences: `docs/art-style.md`.
 - **Language rule:** all code is English, always, even though the game's player-facing text is Slovene and the conversation may be too. That covers identifiers, comments, file names, scene keys, journey ids, enum/union values, texture keys and `src/art/*.svg` file names, storage keys and commit messages (e.g. `forest-mushroom.svg`, not `gozd-gobec.svg`; `'city'`, not `'mesto'`). The only Slovene allowed is in `src/i18n/sl.ts` (and the school's lesson material, which is not translated, in `src/i18n/lessons/`), and it must never double as a key, id or texture name. If a Slovene word shows up in code, rename it. The product name "Mesto" is the one exception: it is a brand name (manifest, `index.html`, package name, title screen).
 - `W`/`H` (the design size) live in `src/core/layout.ts`; `src/main.ts` only builds the Game, so scenes can read them anywhere.
-- Storage goes through `src/core/storage.ts` (`readItem`/`writeItem`/`readJson`/`writeJson`), never `localStorage` directly. A new saved key goes in `SAVE_KEYS` there (writing accepts no other), which also makes the reset erase it. A game's save module lives in the game's folder, not in `core/`.
+- Saved values are sections of one versioned save (`src/core/save.ts`, `readSave`/`writeSave`): no new localStorage keys, and never `localStorage` directly. A new section is a name added to `Section` there; the reset erases the whole save. Devices hold these saves, so do not rename a section, journey id or stage id, and keep a section's shape check reading what was saved before. A game's save module lives in the game's folder, not in `core/`.
 
 ## Architecture
 
@@ -35,7 +35,7 @@ Phaser 4 + TypeScript + Vite kids' game targeting iPad (installable via `public/
 - **Journeys and stages:** data-driven in `src/core/stages.ts`. The town is one journey (`city`): data in `scenes/city/town.ts`, drawing in `city/draw.ts`, controller in `CityHub.ts`.
 - **Stage scenes** extend `StageScene` (`src/core/MiniGame.ts`), end with `this.win(stars)` and have the ◀ button. Do not call `scene.start` to leave.
 - **Shared parts, do not hand-roll:** titles, counters, coins and win text (`core/ui.ts`, `stars.ts`), touch targets (`core/touch.ts`), the stick (`Joystick.ts`), colours and font (`theme.ts`).
-- **Wallet:** one for the whole game (`core/profile.ts`); the reset erases every `SAVE_KEYS` entry.
+- **Wallet:** one for the whole game (`core/profile.ts`); the reset erases the whole save (`docs/architecture.md`, Saving).
 - **Text:** never inline in a scene. Add the key to `src/i18n/en.ts` and `sl.ts` and call `t()` in `create()` or methods.
 - **Assets:** every SVG in `src/art/` is a texture under its file name, loaded by the scenes listed for it in `core/sceneArt.ts` (a scene that draws a new picture lists it there); read `docs/art-style.md` before drawing. Sound is synthesised in `core/sfx.ts`; `unlockAudio()` must be called from a user tap.
 

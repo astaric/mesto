@@ -12,4 +12,4 @@ three houses walked into with the joystick, and a portal home. All files are in 
   at most). New people keep arriving out of sight, so a too strong army can always be caught up with. With at least as many soldiers
   you win and all of theirs join (`fight()`), otherwise you are sent back and lose nothing. Green number: beatable, red: not yet;
   the yellow arrow points to the nearest beatable one. Each army pays `ARMY_COINS`. The campaign (your soldiers, beaten armies, their
-  sizes) is saved (`rome-save`); beating all twenty wins the stage and starts a new war. Pots and swords do not affect the army.
+  sizes) is saved (section `rome`); beating all twenty wins the stage and starts a new war. Pots and swords do not affect the army.

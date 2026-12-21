@@ -17,7 +17,7 @@ The Wild West (`west/`, rules and tests in `westLogic.ts`); every game pays by s
   vault door, tap the safe while the needle is on green (`LOCKS` times), then take `BAGS` money bags while the guard sleeps (he stirs
   before waking). Every wrong tap is a miss.
 - **Jail** (`jail/`, `jailLogic.ts`): an escape game of 20 rooms, each with its own task, harder as you go (the `ROOMS` list).
-  Escaping one goes straight into the next; only the room you got to is saved (`jail-save`, `jailSave.ts`), and after the last one stars
+  Escaping one goes straight into the next; only the room you got to is saved (section `jail`, `jailSave.ts`), and after the last one stars
   and coins are paid (misses of all the rooms together) and it starts from room 1 again. In order: 1 spoon under the pillow → loose
   brick → key; 2 odd one out, 3 pattern, 4 counting, 5 numbers smallest first; 6 string under the pillow, a chest with two number
   wheels → magnet, tie them and fish the guard's key; 7 pairs of cards, 8 torn picture, 9 clock, 10 sums, 11 maze, 12 repeat the

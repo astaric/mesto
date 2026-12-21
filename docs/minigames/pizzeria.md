@@ -8,10 +8,10 @@ First person, from behind the counter: the guest's window top left, the order ti
 
 - a tap on a tin puts the ingredient on the pizza; so does dragging it there (let go elsewhere and it flies back);
 - a tap on the pizza puts it into the oven, a tap on the baked pizza serves it; dragging it to the oven or the window does the same;
-- dragging a tin onto another tin swaps the two ingredients; the arrangement is saved (`pizzaShelf.ts`, `pizza-tins`, erased by the reset; a save that no longer fits the ingredients is ignored);
+- dragging a tin onto another tin swaps the two ingredients; the arrangement is saved (`pizzaShelf.ts`, section `pizzaShelf`, erased by the reset; a save that no longer fits the ingredients is ignored);
 - the pizza onto the bin throws it away (tapping the bin does the same).
 
-Holding a finger on the guest opens a menu of all the pizzas. The list scrolls (drag, or the mouse wheel) under a title bar; a tap (not a drag) ticks one in or out of the rotation (at least one stays), and the ◀ in the title bar closes it. Customers order only ticked pizzas (`pizzaRotation.ts`, saved as `pizza-menu`, erased by the reset). The waiting guest orders again only if their pizza was unticked; the pizza on the board stays.
+Holding a finger on the guest opens a menu of all the pizzas. The list scrolls (drag, or the mouse wheel) under a title bar; a tap (not a drag) ticks one in or out of the rotation (at least one stays), and the ◀ in the title bar closes it. Customers order only ticked pizzas (`pizzaRotation.ts`, saved as section `pizzaMenu`, erased by the reset). The waiting guest orders again only if their pizza was unticked; the pizza on the board stays.
 
 A glow marks where the pizza can go next. Every ingredient has one tin, always open, in the place the player left it (the standard places in `TINS` until they swap some), so it can be learned. Tapping the order ticket flips it between the picture and a list of the ingredients (icon, name from `ingredientName()`, count).
 

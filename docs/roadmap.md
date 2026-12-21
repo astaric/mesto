@@ -25,8 +25,8 @@ updates the matching docs, and ticks its box here in the same commit as the last
   `architecture.md`, Shared interactions.)
 - [x] **7. Split the big scenes.** `HuntLookout`, `Sawmill`, `PizzaMaker`: separate simulation, drawing and input, so that
   play can be tested, taps included. (`architecture.md`, Simulation and scene.)
-- [ ] **8. Offline play again.** A service worker with a proper update step. The old one was removed because it kept
-  serving stale builds; that must not happen again.
+- [x] **8. Offline play again.** A service worker with a proper update step. The old one was removed because it kept
+  serving stale builds; that must not happen again. (`architecture.md`, Offline play.)
 
 ## Other todos
 

@@ -74,6 +74,20 @@ The three big games (the lookout hunt, the sawmill, the pizzeria) are split so t
 
 Use the same split when a game grows past rules that a `*Logic.ts` covers.
 
+## Offline play
+
+The built game is saved on the device by a service worker, so it starts without a network. The first attempt (cache first, filled through the browser's cache, no look for updates while the app stayed open) left devices on old builds; the design is made so that cannot happen.
+
+- **Online, the network wins** (`offline/worker.ts`, `respond`): the page, the manifest and the icons are asked for first (revalidating), and the cached copy stands in only when the network fails, answers with an error or takes over 4 s. Only `assets/`, whose names hold their content's hash, is cache-first. With the worker broken in any way short of this, a device still gets the newest deploy.
+- **A build is saved whole or not at all** (`install`): every file in `dist/` is fetched past the browser's and the CDN's cache and compared with the hash the build wrote into `sw.js`. One failure drops the new cache and the install; the worker in charge stays and the browser tries again. The cache is `mesto-<build id>` (the build's time, also `__BUILD_ID__` in the page), and only an install writes to it. The build before is kept too, for a page of it that is still loading.
+- **A new worker takes over at once** and reloads nothing: the whole game is one bundle, already in memory. If that changes (code or art loaded later), a page must be able to get its own build's files after a deploy.
+- **A page that is behind reloads on the title screen only** (`offline/client.ts`): when the worker's build is newer than the page's, once per build. The app looks for a new deploy each time it comes back to the front, since a home screen app is resumed for days without loading a page. Progress is in `localStorage`, which the worker does not touch.
+- **The hold-to-reload button** reloads as before: from the network, or from the cache offline. It does not clear the caches, or it would leave nothing to start offline.
+- **Third parties** (the GoatCounter script) are not the worker's business: offline they fail to load and `countPlay` does nothing.
+- **Switching it off:** `OFFLINE = false` in `offline/config.ts`. The deploy's `sw.js` is then `killSw.ts` (drops the caches and unregisters) and the page removes what is left. Keep it at the address `sw.js`: that is where devices with any earlier worker look.
+
+Everything is relative to the folder the game is served from, and only this game's caches are touched: other sites share the origin on GitHub Pages. The dev server has no worker. To try it: `npm run build`, `npm run preview`, stop the server to be offline; build again while the page is open to see an update arrive.
+
 ## Play counts
 
 `core/analytics.ts` counts plays with GoatCounter (dashboard: https://astaric.goatcounter.com; the script tag is in `index.html`, and also counts page visits). `StageScene.preload()` sends the event `play/<SceneKey>` for every minigame opened, replays included; a scene that is a menu or goes on to its own next part overrides `startsPlay()` (`League`, `Jail`). No cookies and nothing about the player is sent. Nothing is counted on localhost or the LAN, offline, or with an ad blocker. The dev server does not load the script at all (the `noPlayCounter` Vite plugin), so its "not counting" warnings do not fill `?check`.

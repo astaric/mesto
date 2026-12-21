@@ -3,6 +3,8 @@ import { W, H } from './core/layout';
 import { CREAM_CSS } from './core/theme';
 import { scenes } from './scenes/registry';
 import { resetProgress, RESET_EVENT } from './core/reset';
+import { OFFLINE } from './offline/config';
+import { startOffline, stopOffline } from './offline/client';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -36,9 +38,17 @@ window.addEventListener('orientationchange', refitSoon);
 screen.orientation?.addEventListener?.('change', refitSoon);
 window.visualViewport?.addEventListener('resize', refitSoon);
 
-// The game used to register an offline service worker. Remove any left over from
-// older installs and drop their caches (public/sw.js also does this on update).
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
-  if ('caches' in window) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+// Offline play (`src/offline/`), in the build only. A browser has no service workers over plain HTTP (the LAN).
+if (!import.meta.env.PROD || !OFFLINE) stopOffline();
+else if ('serviceWorker' in navigator) {
+  startOffline({
+    build: __BUILD_ID__,
+    workers: navigator.serviceWorker,
+    onTitle: () => game.scene.isActive('Title'),
+    visible: () => document.visibilityState === 'visible',
+    onVisible: (run) => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') run(); }),
+    every: (ms, run) => { window.setInterval(run, ms); },
+    memory: sessionStorage,
+    reload: () => location.reload(),
+  });
 }

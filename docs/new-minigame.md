@@ -148,6 +148,11 @@ Override `onBack()` to bank something before the ◀ button leaves.
 | Big text | `text(scene, x, y, s, size = 80)` | `core/touch.ts` |
 | Big tap button | `tapButton(scene, x, y, label, onTap)`; round glyph button `circleButton`; guard a handler against double taps `guardedTap` | `core/touch.ts`, `core/ui.ts` |
 | Drag something sideways | `dragX(scene, container, minX, maxX)` | `core/touch.ts` |
+| Drag and drop | `draggable(container, onDrop)`; something that appears under the finger: `carrier(this.input).take(p, { move, drop })`; `isTap(p, slop)` | `core/drag.ts` |
+| List that scrolls | `scrollList(this.input, { max, onScroll, slop?, onTap? })` | `core/scrollList.ts` |
+| Popup over the screen | `popup(scene, { depth, paper? })` → `box`, `close()`; only the dim: `shade(scene)` | `core/popup.ts` |
+| Unseen tap target | `tapZone(scene, x, y, w, h)` | `core/touch.ts` |
+| Weapon shop | `weaponCard`, `paintCard`, `ownedLabel`, `answerTap`; buy or take along: `rackTap` | `core/shop.ts`, `core/rack.ts` |
 | Touch stick + arrows/WASD | `new Joystick({ r, zone, x?, y?, axis? })`, `joy.read()` each frame, `joy.owns(p)` in your own `pointerdown` | `core/Joystick.ts` |
 | Star rule | `starsFor(misses, limits = [2, 5])`: 3 stars <= 2 misses, 2 <= 5, else 1 | `core/stars.ts` |
 | Fade to another scene | `fadeToScene(keyOrFn, data?, ms?)` (a function is called after the fade); `fadeInScene(bg)` | `core/GameScene.ts` |
@@ -168,7 +173,7 @@ Depth is set by hand. The HUD is drawn over the whole world; within it the ◀ b
 | things pop up, tap them | `barnyard/RabbitFeed.ts`, `barnyard/FarmShoot.ts` (also data-driven via `Stage.data`) |
 | steer something sideways | `kitchen/CrumbCatch.ts` (`dragX`); tap at the right moment: `kitchen/FeedMonster.ts` (also takes `Stage.data`) |
 | order of steps (cook, build) | `pizza/PizzaMaker.ts` + `pizzaData.ts`, `kitchen/Cook.ts`, `kitchen/FishCut.ts` |
-| a shop | `shops/SweetShop.ts`, `kitchen/FishShop.ts`, `shops/PetShop.ts`, `hunt/HuntShop.ts` |
+| a shop | `shops/SweetShop.ts`, `kitchen/FishShop.ts`, `shops/PetShop.ts`; weapons: `hunt/HuntShop.ts` |
 | walk around with a joystick | `hunt/HuntLookout.ts`, and the town `CityHub.ts` |
 | first-person / pseudo-3D | `forest/ForestRun.ts` (`docs/minigames/forest.md`) |
 

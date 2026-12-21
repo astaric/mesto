@@ -4,6 +4,7 @@ import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { band, circleButton, coinCounter, hudTitle, pay, priceTag, type CoinCounter } from '../../../core/ui';
 import { t } from '../../../i18n';
+import { tapZone } from '../../../core/touch';
 import { INK } from '../../../core/theme';
 
 type Treat = 'cake' | 'cupcake';
@@ -46,7 +47,7 @@ export class SweetShop extends StageScene {
     OFFERS.forEach((o, i) => {
       const img = this.add.image(o.x, 1070, o.kind).setOrigin(0.5, 1).setScale(o.scale);
       this.tweens.add({ targets: img, y: 1050, duration: 500 + i * 140, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      const hit = this.add.rectangle(o.x, 760, 620, 700, 0xffffff, 0.001).setDepth(4).setInteractive();
+      const hit = tapZone(this, o.x, 760, 620, 700).setDepth(4);
       this.tags.push(priceTag(this, o.x, 1250, o.price).setDepth(3));
       hit.on('pointerdown', () => this.pick(o, img));
     });

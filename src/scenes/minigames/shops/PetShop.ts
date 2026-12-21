@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { StageScene } from '../../../core/MiniGame';
 import type { Pet } from '../../../core/stages';
-import { hasColors, hasPet, isCurrentPet, PET_COLORS, petTexture, profile, spend, takePet, type PetColor } from '../../../core/profile';
+import { hasColors, hasPet, isCurrentPet, PET_COLORS, petTexture, profile, takePet, type PetColor } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
-import { text } from '../../../core/touch';
-import { coinCounter, hudTitle, priceTag, type CoinCounter, band } from '../../../core/ui';
+import { tapZone, text } from '../../../core/touch';
+import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../../core/ui';
 import { INK } from '../../../core/theme';
 import { t } from '../../../i18n';
 
@@ -49,7 +49,7 @@ export class PetShop extends StageScene {
           : text(this, x, 1180, isCurrentPet(o.pet, color) ? '✔' : '♥', 90).setDepth(3);
       };
       showMark();
-      const hit = this.add.rectangle(x, 800, 480, 700, 0xffffff, 0.001).setDepth(4).setInteractive();
+      const hit = tapZone(this, x, 800, 480, 700).setDepth(4);
       hit.on('pointerdown', () => this.buy(o, color, pet, cage));
       if (hasColors(o.pet)) this.coatPicker(x, 1290, color, (c) => {
         color = c;
@@ -81,15 +81,10 @@ export class PetShop extends StageScene {
     if (this.bought) return;
     if (isCurrentPet(o.pet, color)) { sfx.boing(); this.tweens.add({ targets: pet, y: pet.y - 120, duration: 200, yoyo: true }); return; }
     const free = hasPet(o.pet, color);
-    if (!free && !spend(o.price)) {
-      sfx.burp();
-      this.tweens.add({ targets: this.wallet.label, x: this.wallet.label.x + 14, duration: 60, yoyo: true, repeat: 3 });
-      return;
-    }
+    if (!free && !pay(this, this.wallet, o.price)) return;
     this.bought = true;
     takePet(o.pet, color);
     if (!free) {
-      this.wallet.refresh();
       sfx.coin();
       for (let i = 0; i < Math.min(o.price, 12); i++) {
         const c = this.add.image(this.wallet.icon.x, this.wallet.icon.y, 'coin').setScale(0.7).setDepth(6);

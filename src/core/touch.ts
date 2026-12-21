@@ -12,6 +12,11 @@ export function dragX(scene: Phaser.Scene, obj: Phaser.GameObjects.Container, mi
   });
 }
 
+/** An unseen rectangle that takes taps, centred on (x, y): a target bigger than the pictures that make it up. */
+export function tapZone(scene: Phaser.Scene, x: number, y: number, w: number, h: number): Phaser.GameObjects.Rectangle {
+  return scene.add.rectangle(x, y, w, h, 0xffffff, 0.001).setInteractive();
+}
+
 /** Big, forgiving tap target: image with squash feedback and a pop. Taps are ignored for a moment after one
  *  fires, so a double tap cannot start a scene twice. */
 export function tapButton(

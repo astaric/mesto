@@ -52,6 +52,18 @@ The town has two exits. North of the street the player may only walk in `northZo
 
 **Reset** (`core/reset.ts`): the hold-to-reload button in `index.html` is also the reset button: before reloading it fires `RESET_EVENT`, and `resetProgress()` erases the save and the old keys (everything but the language).
 
+## Shared interactions
+
+**Drag and drop** (`core/drag.ts`): `draggable(container, onDrop)` for a thing that lies on the screen and is picked up itself (the monster's nugget, the jail's bag). `carrier(this.input)` for one that appears under the finger (an apple from the basket, a pizza ingredient): one per scene, `take(p, { move, drop, cancel? })` from a `pointerdown`; only that finger moves or drops it, also off the screen; `busy` while something is held. `isTap(p, slop)` tells a tap from a drag; each game has its own slop. A swipe across things (shearing, cutting, panning gold) and steering (`dragX`) are not drag and drop.
+
+**Scrolling lists** (`core/scrollList.ts`): `scrollList(this.input, { max, onScroll, slop?, oneFinger?, onTap? })` keeps a position that fingers and the wheel move; the scene moves its camera (`GameSelect`) or a container (the pizzeria's menu) in `onScroll`. With `slop` the list stands until the finger is that far from where it went down, and a lift before that is `onTap`. `destroy()` it when the list closes before its scene does.
+
+**Popups** (`core/popup.ts`): `shade(scene)` is the dim over the whole screen that keeps taps off what is under it. `popup(scene, { depth, paper?, hud?, dim?, color?, onClose? })` returns a `box` to add the content to and `close()`; with `paper` it has a sheet with a ✕ in the middle of the screen, and positions are measured from its middle. A scene's own `input.on` handlers still hear taps: check for an open popup there.
+
+**Shops**: `priceTag()` and `pay()` (`core/ui.ts`) for anything sold, `tapZone()` (`core/touch.ts`) for a target bigger than the picture. The two weapon shops (forest and lookout) share the card (`core/shop.ts`) and the rule of a tap, buy or take along (`core/rack.ts`, tested). The other shops differ in what a purchase looks like and draw their own.
+
+**Screens in HTML**: none. The text-heavy ones, the school's, are a few large words and pictures that animate and are tapped, which the canvas does well; HTML over the canvas would be a second layout to keep in step with `FIT`, the HUD, the fades and `?check`. Reconsider for a screen with running text to read or a field to type in.
+
 ## Play counts
 
 `core/analytics.ts` counts plays with GoatCounter (dashboard: https://astaric.goatcounter.com; the script tag is in `index.html`, and also counts page visits). `StageScene.preload()` sends the event `play/<SceneKey>` for every minigame opened, replays included; a scene that is a menu or goes on to its own next part overrides `startsPlay()` (`League`, `Jail`). No cookies and nothing about the player is sent. Nothing is counted on localhost or the LAN, offline, or with an ad blocker.

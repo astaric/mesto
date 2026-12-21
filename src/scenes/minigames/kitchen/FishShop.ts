@@ -3,7 +3,7 @@ import { W, BLEED } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { outing, type Catch } from './outing';
 import { sfx } from '../../../core/sfx';
-import { text } from '../../../core/touch';
+import { tapZone, text } from '../../../core/touch';
 import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../../core/ui';
 import { t, type Key } from '../../../i18n';
 
@@ -36,7 +36,7 @@ export class FishShop extends StageScene {
       this.tweens.add({ targets: img, y: 850, angle: { from: -3, to: 3 }, duration: 600 + i * 140, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       text(this, o.x, 1230, t(o.label), 80);
       this.tags.push(priceTag(this, o.x, 1380, o.price));
-      const hit = this.add.rectangle(o.x, 850, 760, 600, 0xffffff, 0.001).setDepth(4).setInteractive();
+      const hit = tapZone(this, o.x, 850, 760, 600).setDepth(4);
       hit.on('pointerdown', () => this.pick(o, img));
     });
   }

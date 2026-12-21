@@ -3,18 +3,19 @@ import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { forestSave, saveForest } from './forestSave';
 import { profile, spend } from '../../../core/profile';
-import { sfx } from '../../../core/sfx';
+import { rackTap } from '../../../core/rack';
+import { answerTap, ownedLabel, paintCard, refuse, weaponCard, type Card } from '../../../core/shop';
 import { text, tapButton } from '../../../core/touch';
 import { coinCounter, hudTitle, type CoinCounter, band } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { WEAPONS, type Weapon } from './weapons';
-import { INK, INK_CSS } from '../../../core/theme';
+import { INK_CSS } from '../../../core/theme';
 
-interface Card { w: Weapon; bg: Phaser.GameObjects.Rectangle; status: Phaser.GameObjects.Text; coin: Phaser.GameObjects.Image; gun: Phaser.GameObjects.Image }
+interface Offer extends Card { w: Weapon; status: Phaser.GameObjects.Text; coin: Phaser.GameObjects.Image }
 
 /** Spend forest coins on weapons and pick the one to take along. Reached from the forest gate in town (the first time) and from the end-of-run screen; both go on to the run. */
 export class ForestShop extends StageScene {
-  private cards: Card[] = [];
+  private cards: Offer[] = [];
   private wallet!: CoinCounter;
 
   constructor() { super('ForestShop'); }
@@ -28,15 +29,13 @@ export class ForestShop extends StageScene {
 
     WEAPONS.forEach((w, i) => {
       const x = 224 + i * 400;
-      const bg = this.add.rectangle(x, 760, 370, 840, 0xffffff, 0.9).setStrokeStyle(10, INK);
-      const gun = this.add.image(x, 800, w.tex);
-      gun.setScale(440 / gun.height);
-      text(this, x, 410, t(w.name), 52).setWordWrapWidth(350);
-      const coin = this.add.image(x - 64, 1110, 'coin').setScale(0.55);
-      const status = text(this, x + 20, 1110, '', 70);
-      const hit = this.add.rectangle(x, 760, 370, 840, 0xffffff, 0.001).setInteractive();
-      hit.on('pointerdown', () => this.tap(w, bg));
-      this.cards.push({ w, bg, status, coin, gun });
+      const card = weaponCard(this, x, { width: 370, wrap: 350, name: t(w.name), tex: w.tex }, () => this.tap(offer));
+      const offer: Offer = {
+        ...card, w,
+        coin: this.add.image(x - 64, 1110, 'coin').setScale(0.55),
+        status: text(this, x + 20, 1110, '', 70),
+      };
+      this.cards.push(offer);
     });
 
     tapButton(this, W / 2, 1400, t('shop.go'), () => this.go());
@@ -48,31 +47,22 @@ export class ForestShop extends StageScene {
     for (const c of this.cards) {
       const owned = forestSave.owned.includes(c.w.id);
       const equipped = forestSave.weapon === c.w.id;
-      c.bg.setFillStyle(equipped ? 0xc9f2b4 : 0xffffff, 0.92).setStrokeStyle(equipped ? 16 : 10, equipped ? 0x2f9e5b : INK);
+      paintCard(c, equipped);
       c.coin.setVisible(!owned);
       if (!owned) {
         c.status.setText(String(c.w.price)).setX(c.bg.x + 20).setColor(profile.coins >= c.w.price ? INK_CSS : '#b5a79a');
         c.gun.setAlpha(profile.coins >= c.w.price ? 1 : 0.55);
       } else {
-        c.status.setText(t(equipped ? 'shop.equipped' : 'shop.owned')).setX(c.bg.x).setColor(INK_CSS).setFontSize(equipped ? 52 : 60);
+        ownedLabel(c.status.setX(c.bg.x), equipped);
         c.gun.setAlpha(1);
       }
     }
   }
 
-  private tap(w: Weapon, bg: Phaser.GameObjects.Rectangle): void {
-    if (forestSave.owned.includes(w.id)) {
-      forestSave.weapon = w.id;
-      sfx.pop();
-    } else if (spend(w.price)) {
-      forestSave.owned.push(w.id);
-      forestSave.weapon = w.id;
-      sfx.coin(); sfx.chest();
-      this.tweens.add({ targets: bg, scaleX: 1.06, scaleY: 1.03, duration: 120, yoyo: true });
-    } else {
-      sfx.burp();
-      this.tweens.add({ targets: bg, x: bg.x + 14, duration: 50, yoyo: true, repeat: 3 });
-    }
+  private tap(c: Offer): void {
+    const tap = rackTap(forestSave, c.w.id, c.w.price, spend);
+    if (tap === 'poor') refuse(this, c);
+    else answerTap(this, c, tap);
     saveForest();
     this.refresh();
   }

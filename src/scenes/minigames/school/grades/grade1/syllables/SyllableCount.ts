@@ -64,11 +64,12 @@ export class SyllableCount extends StageScene {
     const button = (x: number, glyph: string, fill: number, tap: () => void): void => {
       const bg = this.add.circle(0, 0, 130, fill).setStrokeStyle(10, INK);
       const c = this.add.container(x, 1290, [bg, text(this, 0, 0, glyph, 120)]).setSize(260, 260).setInteractive();
-      c.on('pointerdown', guardedTap(this, tap));
+      c.on('pointerdown', tap);
     };
-    button(W / 2 - 520, '↺', 0xdddddd, () => this.setClaps(0));
+    button(W / 2 - 520, '↺', 0xdddddd, guardedTap(this, () => this.setClaps(0)));
+    // no tap guard: each tap is one clap, however quickly they follow
     button(W / 2, '👏', 0xffd23f, () => { if (!this.locked && this.claps < CIRCLES) { sfx.pop(); this.setClaps(this.claps + 1); } });
-    button(W / 2 + 520, '✔', 0x7ee081, () => this.check());
+    button(W / 2 + 520, '✔', 0x7ee081, guardedTap(this, () => this.check()));
   }
 
   private setClaps(n: number): void {

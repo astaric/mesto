@@ -38,5 +38,5 @@ needs no code but check the layout). A grade in another language (English) is a 
 ## Do not
 
 - Do not touch `stages.ts` or `town.ts`: the school's stages come from `curriculum.ts` by themselves.
-- Do not put per-play state in fields only: reset it in `create()` (the scene is reused on replay).
+- Do not reset per-play state in `create()`: set it in field initialisers (every play is a new scene object).
 - Keep the doc `docs/minigames/school.md` current in the same commit.

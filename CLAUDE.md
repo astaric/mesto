@@ -34,6 +34,7 @@ Phaser 4 + TypeScript + Vite kids' game targeting iPad (installable via `public/
 - **Scenes:** `src/scenes/registry.ts` is the single list, keyed by class name; a new scene is added there, not in `main.ts`.
 - **Journeys and stages:** data-driven in `src/core/stages.ts`. The town is one journey (`city`): data in `scenes/city/town.ts`, drawing in `city/draw.ts`, controller in `CityHub.ts`.
 - **Stage scenes** extend `StageScene` (`src/core/MiniGame.ts`), end with `this.win(stars)` and have the ◀ button. Do not call `scene.start` to leave.
+- **Fresh scene per play:** every scene change makes a new scene object: set per-play state in field initialisers, and open scenes with `fadeToScene`, `switchTo` or `reopen` (never `scene.start`/`scene.restart`).
 - **Shared parts, do not hand-roll:** titles, counters, coins and win text (`core/ui.ts`, `stars.ts`), touch targets (`core/touch.ts`), the stick (`Joystick.ts`), colours and font (`theme.ts`).
 - **Wallet:** one for the whole game (`core/profile.ts`); the reset erases the whole save (`docs/architecture.md`, Saving).
 - **Text:** never inline in a scene. Add the key to `src/i18n/en.ts` and `sl.ts` and call `t()` in `create()` or methods.

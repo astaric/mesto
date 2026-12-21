@@ -2,23 +2,17 @@ import Phaser from 'phaser';
 import { H, W, BLEED } from '../../../core/layout';
 import { Joystick } from '../../../core/Joystick';
 import { StageScene } from '../../../core/MiniGame';
-import { millSave, saveMill } from './millSave';
-import { earn } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { coinCounter, hudTitle, outlined, pay, type CoinCounter, band, HUD as HUD_PLACE } from '../../../core/ui';
 import { t, type Key } from '../../../i18n';
-import { AXES, GEAR, PRODUCTS, SAWS, TOOLS, TREE_HP, WORKERS, WORKER_LEVELS, productOf, type GearKind, type Product, type WorkerKind } from './millData';
-import {
-  buyGear, buyWorker, cancelJob, chopHit, closeBench, gearCost, goalsReached, hammerTap, loadBench, millStars, newBench, newClocks,
-  newJob, newTree, sawTap, sellAll, sellOne, startJob, workNeeded, workerCost, workersTick,
-  type Bench, type Job, type Tree,
-} from './millLogic';
-import {
-  BASE, BUILDINGS, FOREST_X1, HIT_COOLDOWN, REGROW, START, TREE_HIT_RADIUS, WORLD_W,
-  axeStats, bladePoints, doorAt, exitPoint, isBlocked, touches, treeSpots, type Place,
-} from './millWorld';
+import type { Box } from '../../../core/box';
+import { AXES, GEAR, PRODUCTS, SAWS, TOOLS, TREE_HP, WORKERS, WORKER_LEVELS, productOf, type GearKind, type WorkerKind } from './millData';
+import { gearCost, goalsReached, millStars, workNeeded, workerCost } from './millLogic';
+import { CHEST, FALL_MS, GROW_MS, LUMBERJACK, MillSim, lookOf, type MillEvent, type Refused, type SimTree } from './millSim';
+import { SELL_ALL, gearRow, sellCard, workCard, workerRow } from './millLayout';
+import { BASE, BUILDINGS, FOREST_X1, START, WORLD_W, axeStats, type Place } from './millWorld';
 
 const TAB_KEY: Record<Place, Key> = { saw: 'mill.tab.saw', work: 'mill.tab.work', sell: 'mill.tab.sell', shop: 'mill.tab.shop' };
 const GOAL_KEY: readonly Key[] = ['mill.goal.sell', 'mill.goal.hire', 'mill.goal.make'];
@@ -33,29 +27,20 @@ const STOCK_Y = 250;
 const LOG_ICON = { x: W / 2 - 330, y: STOCK_Y };
 const PLANK_ICON = { x: W / 2 + 110, y: STOCK_Y };
 const GREEN = 0x2f9e5b;
-const SPEED = 520;
 const WALL_H = 380, ROOF_H = 100;
 const AXE_TILT = 0.907; // the axe picture's blade points up and to the right; this turns it to the spin angle
-const CHEST = 110;      // how far above the player's feet the axe spins
 const TREE_SCALE = 0.55;
 
-const CARD = { w: 350, h: 360, gapX: 390 };
-const gridX = (i: number): number => W / 2 + ((i % 5) - 2) * CARD.gapX;
-
-interface Tr { x: number; y: number; hp: Tree; img: Phaser.GameObjects.Image; bar: Phaser.GameObjects.Rectangle; standing: boolean; cool: number }
+interface TreeView { img: Phaser.GameObjects.Image; bar: Phaser.GameObjects.Rectangle }
 interface TownWorker { img: Phaser.GameObjects.Image; badge: Phaser.GameObjects.Image }
 
 /** The sawmill as a little town: the forest on the left, the shop at the right end, the sawing house, the workshop and the market
  *  between them. You walk with the stick and an axe spins around you, chopping every tree it touches; walking into a door takes
  *  you inside to saw, make things, sell or shop. Money buys better axes, saws and tools and hires workers, who do the same jobs
- *  by themselves while the mill is open. */
+ *  by themselves while the mill is open. The mill itself is in millSim.ts; this scene draws it and gives it the taps and
+ *  the stick. */
 export class Sawmill extends StageScene {
-  private s = millSave;
-  private bench: Bench = newBench();
-  private job: Job = newJob();
-  private clocks = newClocks();
-  /** The building the player is inside, or null while on the street. */
-  private tab: Place | null = null;
+  private sim!: MillSim;
   private panel!: Phaser.GameObjects.Container;
   private interior: Phaser.GameObjects.GameObject[] = [];
   private title!: Phaser.GameObjects.Text;
@@ -64,15 +49,15 @@ export class Sawmill extends StageScene {
   private plankLabel!: Phaser.GameObjects.Text;
   private shown = { logs: 0, planks: 0 };
   private workerImgs: Partial<Record<WorkerKind, Phaser.GameObjects.Image>> = {};
-  private goalsSeen: boolean[] = [];
+  /** The cards of the open building, to shake one that cannot be had. */
+  private cards = new Map<string, Phaser.GameObjects.Rectangle>();
   // the street
   private joy!: Joystick;
   private player!: Phaser.GameObjects.Container;
   private body!: Phaser.GameObjects.Image;
   private axe!: Phaser.GameObjects.Image;
   private axeTier = -1;
-  private axeAngle = 0;
-  private trees: Tr[] = [];
+  private trees = new Map<SimTree, TreeView>();
   private signIcons: Partial<Record<Place, Phaser.GameObjects.Image>> = {};
   private townWorkers: Partial<Record<WorkerKind, TownWorker>> = {};
   private townSig = '';
@@ -81,12 +66,14 @@ export class Sawmill extends StageScene {
   private benchLog?: Phaser.GameObjects.Image;
   private sawImg?: Phaser.GameObjects.Image;
   private sawHint?: Phaser.GameObjects.Text;
-  private overlay?: { box: Phaser.GameObjects.Container; ghost: Phaser.GameObjects.Image; hammer: Phaser.GameObjects.Image; bar: Phaser.GameObjects.Rectangle; busy: boolean };
+  private overlay?: { box: Phaser.GameObjects.Container; ghost: Phaser.GameObjects.Image; hammer: Phaser.GameObjects.Image; bar: Phaser.GameObjects.Rectangle };
 
   constructor() { super('Sawmill'); }
 
+  private get s(): MillSim['s'] { return this.sim.s; }
+
   create(): void {
-    this.goalsSeen = goalsReached(this.s);
+    this.sim = new MillSim({ emit: (e) => this.on(e), pay: (price) => pay(this, this.wallet, price) });
     this.shown = { logs: this.s.logs, planks: this.s.planks };
 
     this.backdrop(0xbfe9ff);
@@ -107,40 +94,66 @@ export class Sawmill extends StageScene {
     this.joy = new Joystick(this, { r: 140, x: 300, y: 1250, zone: { maxX: 640, minY: 900 }, depth: HUD });
 
     this.hud.pin(this.title, W / 2, HUD_PLACE.titleY);
-    this.onView(() => { if (this.tab) this.centreInside(); });
+    this.sim.listen(this.input);
+    this.onView(() => { if (this.sim.tab) this.centreInside(); });
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
     this.cameras.main.centerOn(START.x, START.y);
     this.events.once('shutdown', () => this.leave());
   }
 
   update(_time: number, delta: number): void {
-    const dt = Math.min(delta, 50) / 1000;
-    const r = workersTick(this.s, this.clocks, dt);
-    if (r.done.length > 0) {
-      if (r.coins > 0) { earn(r.coins); this.wallet.refresh(); }
-      for (const kind of r.done) this.workerDone(kind);
-      this.sync();
-    }
-    if (this.tab) return;
-    this.walk(dt);
-    this.spin(dt);
-    const door = doorAt(this.player.x, this.player.y);
-    if (door) this.enterBuilding(door);
+    this.sim.update(delta, this.joy.read());
+    if (!this.sim.tab) this.drawPlayer();
   }
 
-  /** Leaving (◀ or any other way out): put a log on the bench and a half-made product back, keep the stars, save. */
-  private leave(): void {
-    closeBench(this.s, this.bench);
-    cancelJob(this.s, this.job);
-    saveMill();
-    this.bank(millStars(this.s));
-  }
+  /** Leaving (◀ or any other way out): the sim puts things back and saves, the stars are banked. */
+  private leave(): void { this.bank(this.sim.leave()); }
 
   /** ◀ inside a building steps back out onto the street; on the street it leaves the mill. */
   protected onBack(): void {
-    if (this.tab) { this.exitBuilding(); return; }
+    if (this.sim.back()) return;
     this.leave();
     super.onBack();
+  }
+
+  // ---------- what happens in the mill ----------
+
+  private on(e: MillEvent): void {
+    switch (e.type) {
+      case 'enter': this.showInside(e.place); break;
+      case 'exit': this.showStreet(); break;
+      case 'sync': this.redraw(); break;
+      case 'goal': this.showGoal(e.goal); break;
+      case 'hit': this.showHit(e.tree, e.felled); break;
+      case 'felled': this.showFall(e.tree); break;
+      case 'regrow': this.showRegrowth(e.tree); break;
+      case 'worked':
+        if (e.coins > 0) this.wallet.refresh();
+        this.workerDone(e.kind);
+        break;
+      case 'lumberjackGoes': this.lumberjackWalks(e.tree); break;
+      case 'lumberjackChops': sfx.chop(); this.lumberjackReturns(); break;
+      case 'noLog':
+        sfx.burp();
+        if (this.sawHint) this.shake(this.sawHint);
+        break;
+      case 'sawed': this.showSawing(e.planks); break;
+      case 'started': sfx.pop(); this.openOverlay(); break;
+      case 'hammered': this.showHammering(e.done); break;
+      case 'sold':
+        this.wallet.refresh(); sfx.coin();
+        if (e.all) for (let i = 0; i < 5; i++) this.fly('coin', this.hud.fromWorld(e.from.x, e.from.y), this.wallet.icon, 0.5, i * 70);
+        else this.fly('coin', this.hud.fromWorld(e.from.x, e.from.y), this.wallet.icon, 0.5);
+        break;
+      case 'bought': sfx.coin(); sfx.chest(); break;
+      case 'refused': this.showRefusal(e.what); break;
+    }
+  }
+
+  private showRefusal({ kind, id }: Refused): void {
+    if (kind === 'product') sfx.burp();   // `pay()` has burped for the shop
+    const card = this.cards.get(id);
+    if (card) this.shake(card);
   }
 
   // ---------- the street ----------
@@ -156,10 +169,10 @@ export class Sawmill extends StageScene {
   }
 
   private buildTrees(): void {
-    for (const p of treeSpots()) {
-      const img = this.add.image(p.x, p.y, 'tree').setOrigin(0.5, 1).setScale(TREE_SCALE).setDepth(p.y);
-      const bar = this.add.rectangle(p.x - 45, p.y - 360, 90, 14, 0xe8453c).setOrigin(0, 0.5).setStrokeStyle(4, INK).setDepth(p.y + 1).setVisible(false);
-      this.trees.push({ x: p.x, y: p.y, hp: newTree(), img, bar, standing: true, cool: 0 });
+    for (const tree of this.sim.trees) {
+      const img = this.add.image(tree.x, tree.y, 'tree').setOrigin(0.5, 1).setScale(TREE_SCALE).setDepth(tree.y);
+      const bar = this.add.rectangle(tree.x - 45, tree.y - 360, 90, 14, 0xe8453c).setOrigin(0, 0.5).setStrokeStyle(4, INK).setDepth(tree.y + 1).setVisible(false);
+      this.trees.set(tree, { img, bar });
     }
   }
 
@@ -220,64 +233,39 @@ export class Sawmill extends StageScene {
     this.axe.setTexture(AXES[this.axeTier].tex).setScale(axeStats(this.axeTier).scale);
   }
 
-  private walk(dt: number): void {
-    const v = this.joy.read();
-    if (v.lengthSq() > 0.01) {
-      // Slide along the edges: try each axis on its own.
-      const nx = this.player.x + v.x * SPEED * dt;
-      if (!isBlocked(nx, this.player.y)) this.player.x = nx;
-      const ny = this.player.y + v.y * SPEED * dt;
-      if (!isBlocked(this.player.x, ny)) this.player.y = ny;
-      if (Math.abs(v.x) > 0.1) this.body.setFlipX(v.x < 0);
-      this.body.setAngle(Math.sin(this.time.now / 70) * 4);
-    } else {
-      this.body.setAngle(0);
-    }
-    this.player.setDepth(this.player.y);
-  }
-
-  /** The axe goes round you; every tree it touches takes a hit (a tree can be hit again after a moment). */
-  private spin(dt: number): void {
+  /** You on the street, and the axe going round. */
+  private drawPlayer(): void {
+    const { player, walking, facingLeft, axeAngle } = this.sim;
+    this.player.setPosition(player.x, player.y).setDepth(player.y);
+    this.body.setFlipX(facingLeft).setAngle(walking ? Math.sin(this.time.now / 70) * 4 : 0);
     this.updateAxe();
-    const st = axeStats(this.axeTier);
-    this.axeAngle += st.spin * dt;
-    const cx = this.player.x, cy = this.player.y - CHEST;
-    this.axe.setPosition(cx, cy).setRotation(this.axeAngle + AXE_TILT).setDepth(this.player.y + 1);
-    const pts = bladePoints(cx, cy, this.axeAngle, st.reach);
-    for (const tr of this.trees) {
-      tr.cool -= dt;
-      if (tr.standing && tr.cool <= 0 && touches(pts, tr.x, tr.y - 110, TREE_HIT_RADIUS)) this.hitTree(tr);
-    }
+    this.axe.setPosition(player.x, player.y - CHEST).setRotation(axeAngle + AXE_TILT).setDepth(player.y + 1);
   }
 
-  private hitTree(tr: Tr): void {
-    tr.cool = HIT_COOLDOWN;
+  private showHit(tree: SimTree, felled: boolean): void {
+    const { img, bar } = this.trees.get(tree)!;
     if (this.time.now - this.lastChop > 90) { sfx.chop(); this.lastChop = this.time.now; }
-    this.tweens.add({ targets: tr.img, angle: 2.5, duration: 40, yoyo: true, repeat: 1, onComplete: () => tr.img.setAngle(0) });
+    this.tweens.add({ targets: img, angle: 2.5, duration: 40, yoyo: true, repeat: 1, onComplete: () => img.setAngle(0) });
     for (let i = 0; i < 3; i++) {
-      const chip = this.add.rectangle(tr.x, tr.y - 110, 18, 10, 0xe6b873).setStrokeStyle(3, INK).setDepth(tr.y + 2);
-      this.tweens.add({ targets: chip, x: tr.x + Phaser.Math.Between(-140, 140), y: tr.y - 110 + Phaser.Math.Between(-120, 60), angle: Phaser.Math.Between(-180, 180), alpha: 0, duration: 450, onComplete: () => chip.destroy() });
+      const chip = this.add.rectangle(tree.x, tree.y - 110, 18, 10, 0xe6b873).setStrokeStyle(3, INK).setDepth(tree.y + 2);
+      this.tweens.add({ targets: chip, x: tree.x + Phaser.Math.Between(-140, 140), y: tree.y - 110 + Phaser.Math.Between(-120, 60), angle: Phaser.Math.Between(-180, 180), alpha: 0, duration: 450, onComplete: () => chip.destroy() });
     }
-    const felled = chopHit(this.s, tr.hp);
-    tr.bar.setVisible(!felled).setScale(Math.max(0, tr.hp.hp) / TREE_HP, 1);
-    if (felled) { this.fellTree(tr, true); this.sync(); }
+    bar.setVisible(!felled).setScale(Math.max(0, tree.wood.hp) / TREE_HP, 1);
   }
 
-  /** A tree falls and grows back after a while; `fly`: its log flies to the stock bar (the log is already counted). */
-  private fellTree(tr: Tr, fly: boolean): void {
-    if (!tr.standing) return;
-    tr.standing = false;
-    tr.bar.setVisible(false);
+  /** A tree topples, and its log flies to the stock bar. */
+  private showFall(tree: SimTree): void {
+    const { img, bar } = this.trees.get(tree)!;
+    bar.setVisible(false);
     sfx.crack();
-    if (fly && !this.tab) this.fly('log', this.hud.fromWorld(tr.x, tr.y - 120), this.stockAt(LOG_ICON), 0.5, 250);
-    this.tweens.add({
-      targets: tr.img, angle: -80, alpha: 0, duration: 500, ease: 'Quad.in',
-      onComplete: () => this.time.delayedCall(REGROW * 1000, () => {
-        if (!tr.img.active) return;
-        tr.img.setAngle(0).setScale(0.1);
-        this.tweens.add({ targets: tr.img, alpha: 1, scale: TREE_SCALE, duration: 600, ease: 'Back.out', onComplete: () => { tr.standing = true; } });
-      }),
-    });
+    if (!this.sim.tab) this.fly('log', this.hud.fromWorld(tree.x, tree.y - 120), this.stockAt(LOG_ICON), 0.5, 250);
+    this.tweens.add({ targets: img, angle: -80, alpha: 0, duration: FALL_MS, ease: 'Quad.in' });
+  }
+
+  private showRegrowth(tree: SimTree): void {
+    const { img } = this.trees.get(tree)!;
+    img.setAngle(0).setScale(0.1);
+    this.tweens.add({ targets: img, alpha: 1, scale: TREE_SCALE, duration: GROW_MS, ease: 'Back.out' });
   }
 
   /** Where an icon of the stock bar is, which hangs at the top middle of the HUD. */
@@ -285,11 +273,11 @@ export class Sawmill extends StageScene {
 
   /** The hired workers standing outside: the lumberjack in the forest, the others by their workplace. Rebuilt when something changes. */
   private buildTownWorkers(): void {
-    this.townSig = this.signature();
+    this.townSig = lookOf(this.s);
     for (const w of Object.values(this.townWorkers)) { this.tweens.killTweensOf([w.img, w.badge]); w.img.destroy(); w.badge.destroy(); }
     this.townWorkers = {};
     const at: Record<WorkerKind, { x: number; y: number }> = {
-      lumberjack: { x: FOREST_X1 - 120, y: 1060 },
+      lumberjack: LUMBERJACK,
       sawyer: { x: BUILDINGS[0].x - 150, y: BASE + 120 },
       carpenter: { x: BUILDINGS[1].x - 150, y: BASE + 120 },
       seller: { x: BUILDINGS[2].x - 150, y: BASE + 120 },
@@ -304,8 +292,6 @@ export class Sawmill extends StageScene {
       this.townWorkers[wd.kind] = { img, badge };
     }
   }
-
-  private signature(): string { return `${Object.values(this.s.workers).join('')}${Object.values(this.s.gear).join('')}`; }
 
   private badgeTexture(kind: WorkerKind): string {
     return kind === 'lumberjack' ? AXES[this.s.gear.axe].tex : kind === 'sawyer' ? SAWS[this.s.gear.saw].tex : kind === 'carpenter' ? TOOLS[this.s.gear.tools].tex : 'coin';
@@ -322,25 +308,21 @@ export class Sawmill extends StageScene {
     for (const o of this.interior) (o as Phaser.GameObjects.Rectangle).setVisible(false);
   }
 
-  private enterBuilding(id: Place): void {
+  private showInside(id: Place): void {
     sfx.whoosh();
     this.joy.setEnabled(false);
-    // Taps on things inside a Container are matched against the camera's scroll, so the inside needs an unscrolled camera.
+    // the taps inside are in the design area, which an unscrolled camera shows
     this.cameras.main.stopFollow().removeBounds();
     this.centreInside();
     this.title.setText(t(TAB_KEY[id])).setAlpha(1);
     for (const o of this.interior) (o as Phaser.GameObjects.Rectangle).setVisible(true);
-    this.showTab(id);
+    this.showTab();
   }
 
-  private exitBuilding(): void {
-    closeBench(this.s, this.bench);
-    cancelJob(this.s, this.job);
+  private showStreet(): void {
     this.clearPanel();
-    const id = this.tab!;
-    this.tab = null;
     for (const o of this.interior) (o as Phaser.GameObjects.Rectangle).setVisible(false);
-    const p = exitPoint(id);
+    const p = this.sim.player;
     this.player.setPosition(p.x, p.y);
     this.boundWorld(0, 0, WORLD_W, H);
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
@@ -348,7 +330,6 @@ export class Sawmill extends StageScene {
     this.joy.setEnabled(true);
     this.title.setText(t('mill.hint.town')).setAlpha(0.45);
     this.paintSigns();
-    this.sync();
   }
 
   /** Inside a building the camera stands still with the design area in the middle of the screen. */
@@ -357,10 +338,9 @@ export class Sawmill extends StageScene {
     this.centreCamera();
   }
 
-  private showTab(tab: Place): void {
-    this.tab = tab;
+  private showTab(): void {
     this.clearPanel();
-    switch (tab) {
+    switch (this.sim.tab) {
       case 'saw': this.buildSaw(); break;
       case 'work': this.buildWork(); break;
       case 'sell': this.buildSell(); break;
@@ -372,6 +352,7 @@ export class Sawmill extends StageScene {
     for (const o of this.panel.list) this.tweens.killTweensOf(o);
     this.panel.removeAll(true);
     this.workerImgs = {};
+    this.cards.clear();
     this.benchLog = this.sawImg = this.sawHint = undefined;
     this.overlay = undefined;
   }
@@ -386,19 +367,18 @@ export class Sawmill extends StageScene {
     this.plankLabel = this.hud.pin(text(this, PLANK_ICON.x + 230, STOCK_Y, String(this.s.planks), 76).setDepth(HUD + 1), PLANK_ICON.x + 230, STOCK_Y);
   }
 
-  /** Something changed in the stock or the money: update the numbers, the open building, the workers outside, the stars, and save. */
-  private sync(): void {
+  /** Something changed in the stock or the money: update the numbers, the open building and the workers outside. */
+  private redraw(): void {
     const { logs, planks } = this.s;
     if (logs !== this.shown.logs) { if (logs > this.shown.logs) this.pulse(this.logLabel); this.shown.logs = logs; }
     if (planks !== this.shown.planks) { if (planks > this.shown.planks) this.pulse(this.plankLabel); this.shown.planks = planks; }
     this.logLabel.setText(String(logs));
     this.plankLabel.setText(String(planks));
-    if (this.tab === 'work' && !this.job.id) this.showTab('work');
-    else if (this.tab === 'sell' || this.tab === 'shop') this.showTab(this.tab);
-    else if (this.tab === 'saw') this.updateSaw();
-    if (this.signature() !== this.townSig) this.buildTownWorkers();
-    saveMill();
-    this.checkGoals();
+    const { tab, job } = this.sim;
+    if (tab === 'work' && !job.id) this.showTab();
+    else if (tab === 'sell' || tab === 'shop') this.showTab();
+    else if (tab === 'saw') this.updateSaw();
+    if (lookOf(this.s) !== this.townSig) this.buildTownWorkers();
   }
 
   private pulse(o: Phaser.GameObjects.Text): void {
@@ -406,15 +386,11 @@ export class Sawmill extends StageScene {
   }
 
   /** A goal reached for the first time: a star and its name pop up, and it is banked at once. */
-  private checkGoals(): void {
-    const now = goalsReached(this.s);
-    const fresh = now.findIndex((v, i) => v && !this.goalsSeen[i]);
-    this.goalsSeen = now;
-    if (fresh < 0) return;
+  private showGoal(goal: number): void {
     this.bank(millStars(this.s));
     sfx.ding();
     const star = this.hud.add(this.add.image(W / 2, 560, 'star').setDepth(7000).setScale(0));
-    const label = this.hud.add(outlined(text(this, W / 2, 720, t(GOAL_KEY[fresh]), 72).setDepth(7000)).setScale(0));
+    const label = this.hud.add(outlined(text(this, W / 2, 720, t(GOAL_KEY[goal]), 72).setDepth(7000)).setScale(0));
     this.tweens.add({ targets: [star, label], scale: 1, duration: 350, ease: 'Back.out' });
     this.tweens.add({ targets: [star, label], alpha: 0, delay: 1700, duration: 500, onComplete: () => { star.destroy(); label.destroy(); } });
   }
@@ -446,6 +422,10 @@ export class Sawmill extends StageScene {
     });
   }
 
+  private card(box: Box, color: number, alpha: number): Phaser.GameObjects.Rectangle {
+    return this.put(this.add.rectangle(box.x, box.y, box.w, box.h, color, alpha));
+  }
+
   private shake(o: Phaser.GameObjects.GameObject & { x: number }): void {
     this.tweens.add({ targets: o, x: o.x + 14, duration: 55, yoyo: true, repeat: 3 });
   }
@@ -466,31 +446,28 @@ export class Sawmill extends StageScene {
     if (outside) this.tweens.add({ targets: outside.img, scaleY: outside.img.scaleY * 1.12, duration: 110, yoyo: true });
     const inside = this.workerImgs[kind];
     if (inside?.active) this.tweens.add({ targets: inside, scaleY: inside.scaleY * 1.12, duration: 110, yoyo: true });
-    if (kind === 'lumberjack') this.lumberjackFells();
-    if (kind === 'sawyer' && this.tab === 'saw') for (let i = 0; i < 4; i++) this.fly('plank', { x: W / 2 - 300, y: 900 }, PLANK_ICON, 0.3, i * 90);
+    if (kind === 'sawyer' && this.sim.tab === 'saw') for (let i = 0; i < 4; i++) this.fly('plank', { x: W / 2 - 300, y: 900 }, PLANK_ICON, 0.3, i * 90);
     if (kind === 'seller') {
       sfx.coin();
-      if (this.tab !== 'sell') this.fly('coin', outside ? this.hud.fromWorld(outside.img.x, outside.img.y - 120) : this.hud.fromWorld(W / 2, 700), this.wallet.icon, 0.5);
+      if (this.sim.tab !== 'sell') this.fly('coin', outside ? this.hud.fromWorld(outside.img.x, outside.img.y - 120) : this.hud.fromWorld(W / 2, 700), this.wallet.icon, 0.5);
     }
   }
 
-  /** The lumberjack walks to the nearest standing tree and fells it (his log is already counted). */
-  private lumberjackFells(): void {
+  private lumberjackWalks(tree: SimTree): void {
     const me = this.townWorkers.lumberjack;
-    const standing = this.trees.filter((tr) => tr.standing);
-    if (!me || standing.length === 0) return;
-    standing.sort((a, b) => Math.hypot(a.x - me.img.x, a.y - me.img.y) - Math.hypot(b.x - me.img.x, b.y - me.img.y));
-    const tr = standing[0];
-    const home = { x: me.img.x, y: me.img.y };
-    this.tweens.add({
-      targets: me.img, x: tr.x + 110, y: tr.y + 4, duration: 600,
-      onUpdate: () => { me.img.setDepth(me.img.y); me.badge.setPosition(me.img.x, me.img.y - me.img.displayHeight - 30).setDepth(me.img.y); },
-      onComplete: () => {
-        sfx.chop();
-        this.fellTree(tr, true);
-        this.tweens.add({ targets: me.img, x: home.x, y: home.y, delay: 500, duration: 700, onUpdate: () => { me.img.setDepth(me.img.y); me.badge.setPosition(me.img.x, me.img.y - me.img.displayHeight - 30).setDepth(me.img.y); } });
-      },
-    });
+    if (!me) return;
+    this.tweens.add({ targets: me.img, x: tree.x + 110, y: tree.y + 4, duration: 600, onUpdate: () => this.followBadge(me) });
+  }
+
+  private lumberjackReturns(): void {
+    const me = this.townWorkers.lumberjack;
+    if (!me) return;
+    this.tweens.add({ targets: me.img, x: LUMBERJACK.x, y: LUMBERJACK.y, delay: 500, duration: 700, onUpdate: () => this.followBadge(me) });
+  }
+
+  private followBadge({ img, badge }: TownWorker): void {
+    img.setDepth(img.y);
+    badge.setPosition(img.x, img.y - img.displayHeight - 30).setDepth(img.y);
   }
 
   // ---------- saw ----------
@@ -503,30 +480,22 @@ export class Sawmill extends StageScene {
     this.sawImg = this.put(this.add.image(W / 2 + 180, 700, SAWS[this.s.gear.saw].tex).setScale(1.3));
     this.sawHint = this.put(text(this, W / 2, 400, '', 64));
     this.worker('sawyer', W / 2 - 700, 1200);
-    const zone = this.put(this.add.rectangle(W / 2, 800, 1500, 800, 0xffffff, 0.001).setInteractive());
-    zone.on('pointerdown', () => this.sawTapped());
     this.updateSaw();
   }
 
   /** The log on the bench shrinks as planks come off it; the hint says what to do next. */
   private updateSaw(): void {
-    const left = this.bench.on ? (4 - this.bench.cuts) / 4 : 0;
-    this.benchLog?.setVisible(this.bench.on).setScale(1.9 * Math.max(left, 0.05), 1.9);
-    this.sawHint?.setText(!this.bench.on && this.s.logs < 1 ? t('mill.hint.nolog') : t('mill.hint.saw'));
+    const { on, cuts } = this.sim.bench;
+    const left = on ? (4 - cuts) / 4 : 0;
+    this.benchLog?.setVisible(on).setScale(1.9 * Math.max(left, 0.05), 1.9);
+    this.sawHint?.setText(!on && this.s.logs < 1 ? t('mill.hint.nolog') : t('mill.hint.saw'));
   }
 
-  private sawTapped(): void {
-    if (!this.bench.on && !loadBench(this.s, this.bench)) {
-      sfx.burp();
-      if (this.sawHint) this.shake(this.sawHint);
-      return;
-    }
-    const n = sawTap(this.s, this.bench);
+  private showSawing(planks: number): void {
     sfx.saw();
     if (this.sawImg) this.tweens.add({ targets: this.sawImg, y: 790, duration: 110, yoyo: true });
     const from = { x: W / 2 - 360 + 190, y: 900 };
-    for (let i = 0; i < n; i++) this.fly('plank', this.hud.fromWorld(from.x, from.y), this.stockAt(PLANK_ICON), 0.32, i * 90);
-    this.sync();
+    for (let i = 0; i < planks; i++) this.fly('plank', this.hud.fromWorld(from.x, from.y), this.stockAt(PLANK_ICON), 0.32, i * 90);
   }
 
   // ---------- workshop ----------
@@ -534,33 +503,25 @@ export class Sawmill extends StageScene {
   private buildWork(): void {
     this.put(text(this, W / 2, 365, t('mill.hint.work'), 52));
     PRODUCTS.forEach((p, i) => {
-      const x = gridX(i), y = 590 + Math.floor(i / 5) * 400;
+      const box = workCard(i), { x, y } = box;
       const can = this.s.planks >= p.planks;
       const picked = this.s.pick === p.id && this.s.workers.carpenter > 0;
-      const bg = this.put(this.add.rectangle(x, y, CARD.w, CARD.h, picked ? 0xc9f2b4 : 0xffffff, 0.92).setStrokeStyle(picked ? 14 : 8, picked ? GREEN : INK));
+      const bg = this.card(box, picked ? 0xc9f2b4 : 0xffffff, 0.92).setStrokeStyle(picked ? 14 : 8, picked ? GREEN : INK);
+      this.cards.set(p.id, bg);
       const img = this.put(this.fit(this.add.image(x, y - 78, p.tex), 170));
-      this.put(text(this, x, y + 32, t(p.name), 38).setWordWrapWidth(CARD.w - 30));
+      this.put(text(this, x, y + 32, t(p.name), 38).setWordWrapWidth(box.w - 30));
       this.put(this.add.image(x - 50, y + 88, 'plank').setScale(0.2));
       this.put(text(this, x + 50, y + 88, `×${p.planks}`, 48));
       this.price(x, y + 138, p.price, 48);
       if (!can) { img.setAlpha(0.45); bg.setAlpha(0.6); }
-      bg.setInteractive().on('pointerdown', () => this.pick(p, bg));
     });
     this.worker('carpenter', 130, 1290, 0.3);
-    if (this.job.id) this.openOverlay();
-  }
-
-  private pick(p: Product, card: Phaser.GameObjects.Rectangle): void {
-    if (this.job.id) return;
-    if (!startJob(this.s, this.job, p.id)) { sfx.burp(); this.shake(card); return; }
-    sfx.pop();
-    this.sync();
-    this.openOverlay();
+    if (this.sim.job.id) this.openOverlay();
   }
 
   /** The bench: the product appears (faintly) and every hammer tap makes it more real. */
   private openOverlay(): void {
-    const id = this.job.id;
+    const id = this.sim.job.id;
     if (!id) return;
     const p = productOf(id);
     const box = this.put(this.add.container(0, 0));
@@ -572,34 +533,30 @@ export class Sawmill extends StageScene {
     box.add(this.add.rectangle(W / 2, 1010, 600, 40, 0xffffff, 0.8).setStrokeStyle(6, INK));
     const bar = this.add.rectangle(W / 2 - 294, 1010, 588, 28, GREEN).setOrigin(0, 0.5).setScale(0, 1);
     box.add([ghost, hammer, bar]);
-    const zone = this.add.rectangle(W / 2, 800, W, 1000, 0xffffff, 0.001).setInteractive();
-    box.add(zone);
-    this.overlay = { box, ghost, hammer, bar, busy: false };
+    this.overlay = { box, ghost, hammer, bar };
     this.paintOverlay();
-    zone.on('pointerdown', () => this.hammer());
   }
 
   private paintOverlay(): void {
     const o = this.overlay;
-    if (!o || !this.job.id) return;
-    const f = this.job.taps / workNeeded(this.s, this.job.id);
+    const { id, taps } = this.sim.job;
+    if (!o || !id) return;
+    const f = taps / workNeeded(this.s, id);
     o.ghost.setAlpha(0.25 + 0.75 * f);
     o.bar.setScale(f, 1);
   }
 
-  private hammer(): void {
+  private showHammering(done: boolean): void {
     const o = this.overlay;
-    if (!o || o.busy || !this.job.id) return;
+    if (!o) return;
     sfx.bang();
     this.tweens.add({ targets: o.hammer, angle: -60, duration: 80, yoyo: true });
     this.tweens.add({ targets: o.ghost, scale: o.ghost.scale * 1.06, duration: 60, yoyo: true });
-    if (!hammerTap(this.s, this.job)) { this.paintOverlay(); return; }
-    o.busy = true;
+    if (!done) { this.paintOverlay(); return; }
     o.ghost.setAlpha(1);
     o.bar.setScale(1, 1);
     sfx.chest();
     this.tweens.add({ targets: o.ghost, scale: o.ghost.scale * 1.25, duration: 220, yoyo: true, ease: 'Back.out' });
-    this.time.delayedCall(700, () => this.sync());
   }
 
   // ---------- sell ----------
@@ -609,38 +566,23 @@ export class Sawmill extends StageScene {
     this.put(text(this, W / 2, any ? 380 : 700, any ? '' : t('mill.sell.empty'), 70));
     PRODUCTS.forEach((p, i) => {
       const n = this.s.goods[p.id];
-      const x = gridX(i), y = 560 + Math.floor(i / 5) * 360;
-      const bg = this.put(this.add.rectangle(x, y, CARD.w, 330, 0xffffff, n > 0 ? 0.92 : 0.45).setStrokeStyle(8, INK));
+      const box = sellCard(i), { x, y } = box;
+      this.card(box, 0xffffff, n > 0 ? 0.92 : 0.45).setStrokeStyle(8, INK);
       this.put(this.fit(this.add.image(x, y - 50, p.tex), 170).setAlpha(n > 0 ? 1 : 0.4));
-      this.put(text(this, x, y + 70, t(p.name), 36).setWordWrapWidth(CARD.w - 30));
+      this.put(text(this, x, y + 70, t(p.name), 36).setWordWrapWidth(box.w - 30));
       this.price(x, y + 125, p.price, 46);
       if (n > 0) {
         this.put(this.add.circle(x - 130, y - 130, 40, 0xffd23f).setStrokeStyle(7, INK));
         this.put(text(this, x - 130, y - 130, String(n), 46));
-        bg.setInteractive().on('pointerdown', () => this.sellOneOf(p.id, x, y));
       }
     });
     if (any) {
       const total = PRODUCTS.reduce((sum, p) => sum + this.s.goods[p.id] * p.price, 0);
-      const btn = this.put(this.add.rectangle(W / 2, 1225, 620, 100, 0x5dd39e).setStrokeStyle(8, INK).setInteractive());
+      this.card(SELL_ALL, 0x5dd39e, 1).setStrokeStyle(8, INK);
       this.put(text(this, W / 2 - 40, 1225, t('mill.sell.all'), 52));
       this.price(W / 2 + 200, 1225, total, 46);
-      btn.on('pointerdown', () => {
-        const coins = sellAll(this.s);
-        earn(coins); this.wallet.refresh(); sfx.coin();
-        for (let i = 0; i < 5; i++) this.fly('coin', this.hud.fromWorld(W / 2, 1000), this.wallet.icon, 0.5, i * 70);
-        this.sync();
-      });
     }
     this.worker('seller', 130, 1290, 0.3);
-  }
-
-  private sellOneOf(id: Product['id'], x: number, y: number): void {
-    const coins = sellOne(this.s, id);
-    if (coins === 0) return;
-    earn(coins); this.wallet.refresh(); sfx.coin();
-    this.fly('coin', this.hud.fromWorld(x, y), this.wallet.icon, 0.5);
-    this.sync();
   }
 
   // ---------- shop ----------
@@ -650,14 +592,15 @@ export class Sawmill extends StageScene {
     GOAL_KEY.forEach((k, i) => this.put(text(this, 380 + i * 640, 365, `${reached[i] ? '⭐' : '☆'} ${t(k)}`, 40)));
     this.put(text(this, 520, 445, t('mill.shop.gear'), 56));
     this.put(text(this, 1530, 445, t('mill.shop.workers'), 56));
-    (Object.keys(GEAR) as GearKind[]).forEach((kind, i) => this.gearRow(kind, 600 + i * 240));
-    WORKERS.forEach((w, i) => this.workerRow(w.kind, 570 + i * 190));
+    (Object.keys(GEAR) as GearKind[]).forEach((kind, i) => this.gearRow(kind, gearRow(i)));
+    WORKERS.forEach((w, i) => this.workerRow(w.kind, workerRow(i)));
   }
 
-  private gearRow(kind: GearKind, y: number): void {
+  private gearRow(kind: GearKind, box: Box): void {
+    const { y } = box;
     const tiers = GEAR[kind], cur = this.s.gear[kind], next = tiers[cur + 1];
     const cost = gearCost(this.s, kind);
-    const bg = this.put(this.add.rectangle(520, y, 940, 215, 0xffffff, 0.92).setStrokeStyle(8, INK));
+    this.cards.set(kind, this.card(box, 0xffffff, 0.92).setStrokeStyle(8, INK));
     this.put(this.fit(this.add.image(150, y - 10, tiers[cur].tex), 150));
     this.put(text(this, 150, y + 80, t(tiers[cur].name), 30).setWordWrapWidth(210));
     if (!next || cost === null) { this.put(text(this, 640, y, t('mill.max'), 64)); return; }
@@ -665,18 +608,13 @@ export class Sawmill extends StageScene {
     this.put(this.fit(this.add.image(510, y - 10, next.tex), 150));
     this.put(text(this, 510, y + 80, t(next.name), 30).setWordWrapWidth(210));
     this.price(770, y, cost, 56);
-    bg.setInteractive().on('pointerdown', () => {
-      if (!pay(this, this.wallet, cost)) { this.shake(bg); return; }
-      buyGear(this.s, kind);
-      sfx.coin(); sfx.chest();
-      this.sync();
-    });
   }
 
-  private workerRow(kind: WorkerKind, y: number): void {
+  private workerRow(kind: WorkerKind, box: Box): void {
+    const { y } = box;
     const def = WORKERS.find((w) => w.kind === kind)!;
     const level = this.s.workers[kind], cost = workerCost(this.s, kind);
-    const bg = this.put(this.add.rectangle(1530, y, 940, 170, 0xffffff, 0.92).setStrokeStyle(8, level > 0 ? def.tint : INK));
+    this.cards.set(kind, this.card(box, 0xffffff, 0.92).setStrokeStyle(8, level > 0 ? def.tint : INK));
     const img = this.put(this.add.image(1130, y + 78, 'worker').setOrigin(0.5, 1).setScale(0.3));
     if (level === 0) img.setAlpha(0.45);
     this.put(text(this, 1360, y - 30, t(def.name), 44).setWordWrapWidth(300));
@@ -685,11 +623,5 @@ export class Sawmill extends StageScene {
     }
     if (cost === null) { this.put(text(this, 1750, y, t('mill.max'), 52)); return; }
     this.price(1760, y, cost, 52);
-    bg.setInteractive().on('pointerdown', () => {
-      if (!pay(this, this.wallet, cost)) { this.shake(bg); return; }
-      buyWorker(this.s, kind);
-      sfx.coin(); sfx.chest();
-      this.sync();
-    });
   }
 }

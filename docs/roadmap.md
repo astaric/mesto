@@ -30,6 +30,8 @@ updates the matching docs, and ticks its box here in the same commit as the last
 ## Other todos
 
 - [ ] **Faster `?check`.** It takes a few minutes. See whether it can be made quicker without missing problems.
+- [ ] **New home screen icon on iOS.** A new picture for the game when it is added to the home screen
+  (`public/icons/`, `index.html`, `public/manifest.webmanifest`).
 
 By hand, not a code item: check the frame rate in the town on the oldest iPad (a very large world drawn with vector
 graphics; nothing measured yet).

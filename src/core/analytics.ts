@@ -1,6 +1,6 @@
 /** Which minigames are played and how often, counted by GoatCounter (https://astaric.goatcounter.com, the script is in
- *  `index.html`). No cookies and nothing about the player: only the name of the game. The script does not count on
- *  localhost or the LAN, so the dev server and `?check` add nothing. */
+ *  `index.html`). No cookies and nothing about the player: only the name of the game. The dev server leaves the script
+ *  out (`dev/noPlayCounter.ts`), and it does not count on localhost or the LAN, so development adds nothing. */
 
 interface GoatCounter {
   count?(hit: { path: string; title: string; event: boolean; no_session: boolean }): void;

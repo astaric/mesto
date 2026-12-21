@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import { execSync } from 'node:child_process';
+import { noPlayCounter } from './src/dev/noPlayCounter.ts';
 
 // Latest commit (local date/time + subject), shown small on the title screen so
 // it is clear which version is running. Empty when git is unavailable.
@@ -16,6 +17,7 @@ function latestCommit(): string {
 
 export default defineConfig({
   base: './',
+  plugins: [noPlayCounter],
   define: { __BUILD_COMMIT__: JSON.stringify(latestCommit()) },
   server: { host: true, port: 5173, strictPort: true },
   // Tests cover the logic that has no Phaser in it (see `npm test`); jsdom gives them localStorage and location.

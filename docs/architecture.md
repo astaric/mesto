@@ -39,7 +39,7 @@ The town has two exits. North of the street the player may only walk in `northZo
 
 ## Play counts
 
-`core/analytics.ts` counts plays with GoatCounter (dashboard: https://astaric.goatcounter.com; the script tag is in `index.html`, and also counts page visits). `StageScene.preload()` sends the event `play/<SceneKey>` for every minigame opened, replays included; a scene that is a menu or goes on to its own next part overrides `startsPlay()` (`League`, `Jail`). No cookies and nothing about the player is sent. Nothing is counted on localhost or the LAN, offline, or with an ad blocker.
+`core/analytics.ts` counts plays with GoatCounter (dashboard: https://astaric.goatcounter.com; the script tag is in `index.html`, and also counts page visits). `StageScene.preload()` sends the event `play/<SceneKey>` for every minigame opened, replays included; a scene that is a menu or goes on to its own next part overrides `startsPlay()` (`League`, `Jail`). No cookies and nothing about the player is sent. Nothing is counted on localhost or the LAN, offline, or with an ad blocker. The dev server does not load the script at all (the `noPlayCounter` Vite plugin), so its "not counting" warnings do not fill `?check`.
 
 ## Translations and assets
 

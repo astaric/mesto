@@ -25,3 +25,7 @@ export function fakeInput(): { input: Phaser.Input.InputPlugin; emit: (event: st
 /** A pointer that is down at height `y`, `distance` away from where it went down. */
 export const finger = (id: number, y = 0, distance = 0): Phaser.Input.Pointer =>
   ({ id, y, isDown: true, getDistance: () => distance }) as unknown as Phaser.Input.Pointer;
+
+/** A finger at (x, y), in the world and on the screen alike, `distance` away from where it went down. */
+export const fingerAt = (id: number, x: number, y: number, distance = 0): Phaser.Input.Pointer =>
+  ({ id, x, y, worldX: x, worldY: y, isDown: true, getDistance: () => distance }) as unknown as Phaser.Input.Pointer;

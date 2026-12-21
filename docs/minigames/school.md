@@ -28,7 +28,7 @@ src/i18n/lessons/*.ts         lesson material (words), not translated
 Grade 1 has three courses (folders under `grades/grade1/`). Word data (`i18n/lessons/grade1Slovene.ts`): `Word { emoji, word, syl }`
 with a hand-made syllable split (a test checks it joins to the word), school supplies, and people for vikaš/tikaš. Shared Phaser-free helpers:
 `schoolUtil.ts` (`shuffle`, `sylOf`, `sylLabel`), `testUtil.ts` (`seeded` rng for tests); the shared picture card is `WordCard.ts`.
-Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misses)`), and syllables show as `JA - BOL - KO` after an answer (not in the word chain).
+Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misses)`), and syllables show as `JA - BOL - KO` after an answer (not in the word chain or same start / ending).
 
 - **Letters** (`letters/`), **First letter** (`FirstLetter`): a letter, three emoji, tap the one whose word starts with it (`firstLetterLogic.ts`).
 - **Syllables** (`syllables/`), from the workbook (see `school-ideas.md`):
@@ -36,8 +36,8 @@ Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misse
     or pick the word whose syllable count equals a die (`syllableCountLogic.ts`).
   - **Long or short word** (`BinSort`, `kind: 'length'`): sort cards into two bins; short = 1 syllable, long = 3+, two-syllable words never appear;
     tap a bin or drag the picture onto it (vikaš/tikaš is tap only) (`binSortLogic.ts`).
-  - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): a syllable on the board, six pictures, tap the two that start (end)
-    with it; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
+  - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): six pictures, pictures only (no letters), find the two that start (end)
+    with the same syllable: the first tap marks a picture, the second judges the pair; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
   - **Word chain** (`WordChain`): a chain of eight different words, five boxes on screen (earlier ones slide out to the left), the first filled; the child picks, from six pictures, the one word that
     starts with the last syllable of the last picture. Pictures only, no words or syllables written. Chains are found by search over the word list (`allChains`), so adding words adds chains; each tray has exactly one valid card
     (`wordChainLogic.ts`).

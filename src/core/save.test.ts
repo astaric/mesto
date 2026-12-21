@@ -15,8 +15,8 @@ async function open() {
     idle: await import('../scenes/minigames/idle/idleSave'),
     football: await import('../scenes/minigames/stadium/footballSave'),
     baseball: await import('../scenes/minigames/stadium/baseballSave'),
-    menu: await import('../scenes/minigames/pizzaRotation'),
-    shelf: await import('../scenes/minigames/pizzaShelf'),
+    menu: await import('../scenes/minigames/pizza/pizzaRotation'),
+    shelf: await import('../scenes/minigames/pizza/pizzaShelf'),
     rome: await import('../scenes/minigames/rome/romeSave'),
     jail: await import('../scenes/minigames/west/jail/jailSave'),
   };

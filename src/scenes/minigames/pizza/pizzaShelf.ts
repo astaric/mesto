@@ -1,5 +1,5 @@
 /** Which ingredient stands in which tin place. Dropping one tin on another swaps them; saved between visits. */
-import { readSave, writeSave } from '../../core/save';
+import { readSave, writeSave } from '../../../core/save';
 import { INGREDIENTS, type Ingredient } from './pizzaData';
 import { TINS } from './pizzaLayout';
 

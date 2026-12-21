@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { sfx } from '../../core/sfx';
-import { hudTitle, band } from '../../core/ui';
-import { puff, tiledWall } from './kitchen';
-import { t } from '../../i18n';
-import { INK } from '../../core/theme';
+import { W } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { sfx } from '../../../core/sfx';
+import { hudTitle, band } from '../../../core/ui';
+import { puff, tiledWall } from '../shared/kitchen';
+import { t } from '../../../i18n';
+import { INK } from '../../../core/theme';
 
 const INGREDIENTS = [
   { key: 'octopus', scale: 0.22, drop: 0.45 },

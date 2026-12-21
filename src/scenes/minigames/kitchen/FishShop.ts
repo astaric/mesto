@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { W, BLEED } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { outing, type Catch } from '../../core/nav';
-import { sfx } from '../../core/sfx';
-import { text } from '../../core/touch';
-import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../core/ui';
-import { t, type Key } from '../../i18n';
+import { W, BLEED } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { outing, type Catch } from '../../../core/nav';
+import { sfx } from '../../../core/sfx';
+import { text } from '../../../core/touch';
+import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../../core/ui';
+import { t, type Key } from '../../../i18n';
 
 const OFFERS: { kind: Catch; x: number; scale: number; label: Key; price: number }[] = [
   { kind: 'fish', x: 540, scale: 0.62, label: 'fishShop.fish', price: 3 },

@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { W, H } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { dragX } from '../../core/touch';
-import { sfx } from '../../core/sfx';
-import { starsFor } from '../../core/stars';
-import { counter, hudTitle, type Counter } from '../../core/ui';
-import { t } from '../../i18n';
+import { W, H } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { dragX } from '../../../core/touch';
+import { sfx } from '../../../core/sfx';
+import { starsFor } from '../../../core/stars';
+import { counter, hudTitle, type Counter } from '../../../core/ui';
+import { t } from '../../../i18n';
 
 const GOAL = 12;
 /** Crumbs fall past a lot even when you play well, so the star limits are looser than the usual ones. */

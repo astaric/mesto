@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import { StageScene } from '../../core/MiniGame';
-import type { Pet } from '../../core/stages';
-import { hasColors, hasPet, isCurrentPet, PET_COLORS, petTexture, profile, spend, takePet, type PetColor } from '../../core/profile';
-import { sfx } from '../../core/sfx';
-import { text } from '../../core/touch';
-import { coinCounter, hudTitle, priceTag, type CoinCounter, band } from '../../core/ui';
-import { INK } from '../../core/theme';
-import { t } from '../../i18n';
+import { StageScene } from '../../../core/MiniGame';
+import type { Pet } from '../../../core/stages';
+import { hasColors, hasPet, isCurrentPet, PET_COLORS, petTexture, profile, spend, takePet, type PetColor } from '../../../core/profile';
+import { sfx } from '../../../core/sfx';
+import { text } from '../../../core/touch';
+import { coinCounter, hudTitle, priceTag, type CoinCounter, band } from '../../../core/ui';
+import { INK } from '../../../core/theme';
+import { t } from '../../../i18n';
 
 const OFFERS: { pet: Pet; price: number }[] = [
   { pet: 'bunny', price: 4 },

@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { W, H, BLEED } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { sfx } from '../../core/sfx';
-import { band, circleButton, coinCounter, hudTitle, pay, priceTag, type CoinCounter } from '../../core/ui';
-import { t } from '../../i18n';
-import { INK } from '../../core/theme';
+import { W, H, BLEED } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { sfx } from '../../../core/sfx';
+import { band, circleButton, coinCounter, hudTitle, pay, priceTag, type CoinCounter } from '../../../core/ui';
+import { t } from '../../../i18n';
+import { INK } from '../../../core/theme';
 
 type Treat = 'cake' | 'cupcake';
 

@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { StageScene } from '../../core/MiniGame';
-import { earn } from '../../core/profile';
-import { sfx } from '../../core/sfx';
-import { starsFor } from '../../core/stars';
-import { coinCounter, counter, hudTitle, outlined, type CoinCounter, type Counter, band } from '../../core/ui';
-import { t } from '../../i18n';
+import { StageScene } from '../../../core/MiniGame';
+import { earn } from '../../../core/profile';
+import { sfx } from '../../../core/sfx';
+import { starsFor } from '../../../core/stars';
+import { coinCounter, counter, hudTitle, outlined, type CoinCounter, type Counter, band } from '../../../core/ui';
+import { t } from '../../../i18n';
 
 const GOODS = ['apple', 'bread', 'milk', 'cheese', 'banana'];
 const BELT_Y = 960;

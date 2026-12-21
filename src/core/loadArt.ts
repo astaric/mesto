@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { W, H } from './layout';
 import { INK } from './theme';
 import { matchArt, SCENE_ART, SHARED_ART } from './sceneArt';
-import { pieceKey, SCATTERED_LAYERS, splitPieces } from '../scenes/minigames/pizzaScatter';
+import { pieceKey, SCATTERED_LAYERS, splitPieces } from '../scenes/minigames/pizza/pizzaScatter';
 
 // The sources are packed into the code, so showing a new picture needs no request.
 const svgs = import.meta.glob('../art/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;

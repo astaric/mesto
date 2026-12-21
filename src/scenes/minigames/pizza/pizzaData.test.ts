@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { artKeys } from '../../test/art';
-import { en } from '../../i18n/en';
+import { artKeys } from '../../../test/art';
+import { en } from '../../../i18n/en';
 import {
   INGREDIENTS, MAX_LAYERS, TIERS, canAdd, check, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf,
   maxPieces, mistakes, ovenLook, payOf, priceOf, stackRank, type Ingredient, type Pizza,

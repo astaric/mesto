@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, BLEED } from '../../core/layout';
+import { W, BLEED } from '../../../core/layout';
 
 /** A chequered tile wall from the top of the screen down to `height` (kitchen and pizzeria share it). */
 export function tiledWall(scene: Phaser.Scene, height: number, light: number, dark: number, tileH = 128): void {

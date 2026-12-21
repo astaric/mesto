@@ -1,5 +1,5 @@
 /** Which pizzas the customers order: all of them, unless some were unticked in the menu. Saved between visits. */
-import { readSave, writeSave } from '../../core/save';
+import { readSave, writeSave } from '../../../core/save';
 import { TIERS, type Pizza, type PizzaId } from './pizzaData';
 
 const all = (): PizzaId[] => TIERS.flat().map((p) => p.id);

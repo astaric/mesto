@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { W, BLEED } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { sfx } from '../../core/sfx';
-import { starsFor } from '../../core/stars';
-import { counter, hudTitle, type Counter, band } from '../../core/ui';
-import { t } from '../../i18n';
+import { W, BLEED } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { sfx } from '../../../core/sfx';
+import { starsFor } from '../../../core/stars';
+import { counter, hudTitle, type Counter, band } from '../../../core/ui';
+import { t } from '../../../i18n';
 
 const TARGET = 10;
 const NEST_Y = 720;

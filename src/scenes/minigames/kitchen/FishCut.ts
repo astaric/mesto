@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { W } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { outing, type Catch } from '../../core/nav';
-import { sfx } from '../../core/sfx';
-import { hudTitle, band } from '../../core/ui';
-import { tiledWall } from './kitchen';
-import { t } from '../../i18n';
+import { W } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { outing, type Catch } from '../../../core/nav';
+import { sfx } from '../../../core/sfx';
+import { hudTitle, band } from '../../../core/ui';
+import { tiledWall } from '../shared/kitchen';
+import { t } from '../../../i18n';
 
 const CUTS = [0.25, 0.5, 0.75];
 const CX = W / 2;

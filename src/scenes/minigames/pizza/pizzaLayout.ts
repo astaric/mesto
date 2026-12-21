@@ -1,5 +1,5 @@
 /** Where things are on the pizzeria's prep line (design coordinates), and what a finger is over. */
-import { H, W } from '../../core/layout';
+import { H, W } from '../../../core/layout';
 import { INGREDIENTS, isAfterBake, type Ingredient } from './pizzaData';
 
 export interface Box { x: number; y: number; w: number; h: number }

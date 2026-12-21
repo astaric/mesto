@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
-import { W, H, BLEED } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { text } from '../../core/touch';
-import { sfx } from '../../core/sfx';
-import { earn } from '../../core/profile';
-import { starsFor } from '../../core/stars';
-import { counter, hudTitle, type Counter, HUD } from '../../core/ui';
-import { Joystick } from '../../core/Joystick';
-import { t } from '../../i18n';
+import { W, H, BLEED } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { text } from '../../../core/touch';
+import { sfx } from '../../../core/sfx';
+import { earn } from '../../../core/profile';
+import { starsFor } from '../../../core/stars';
+import { counter, hudTitle, type Counter, HUD } from '../../../core/ui';
+import { Joystick } from '../../../core/Joystick';
+import { t } from '../../../i18n';
 
 interface Data { animals: ('hen' | 'pig')[]; goal: number; speed: number; gold?: boolean }
 

@@ -1,6 +1,6 @@
 # Pizzas not added yet
 
-The pizzeria (`PizzaMaker`) serves real pizzas from the Harlekin inn menu (http://www.harlekin.si/gostilna/jedilnik/, section "Pice iz krušne peči", read 2026-11-18). Only pizzas whose toppings are fully covered by the current ingredient layers are in the game (`src/scenes/minigames/pizzaData.ts`):
+The pizzeria (`PizzaMaker`) serves real pizzas from the Harlekin inn menu (http://www.harlekin.si/gostilna/jedilnik/, section "Pice iz krušne peči", read 2026-11-18). Only pizzas whose toppings are fully covered by the current ingredient layers are in the game (`src/scenes/minigames/pizza/pizzaData.ts`):
 
 - In the game: Margerita, Romana, Gobova, Štirje letni časi, Pica s tuno, Hrenovka, Kraška, Harlekin, Ogrska, Kmečka, Pikantna, Feta, Rukola, Mediteranska, Pivska, Ribn'čan, Sv. Ana, Mornarska, Gamberi, Lahka, Žerjavica, Gozdarska, Pica Špica, Pica z morskimi sadeži (mussels and prawns).
 - Current ingredients: sauce (pelati), cheese (mocarela), ham, mushrooms, olives, frankfurter, prosciutto, onion, tuna, salami, sour cream, ajvar, panceta, klobasa (sausage), garlic, feferoni, rukola, fresh tomato, artichokes, feta, tabasco, basil, parmesan, rosemary, pork neck (vratovina), porcini, chicken, prawns, anchovies, egg, chilli, asparagus, capers, horseradish, Trieste sauce (tržaška omaka), mussels.

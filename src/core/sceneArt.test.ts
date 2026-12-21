@@ -13,7 +13,7 @@ const NOT_ART: Record<string, string[]> = {
   'city/draw': ['bunny'],
   'idle/idleDraw': ['board'], 'idle/idleForklift': ['board'], 'idle/idlePlank': ['board'], 'idle/idleTruck': ['board'],
   'idle/idleView': ['board', 'worker'], 'idle/idleLogic': ['plank'], 'idle/IdleMill': ['worker'],
-  'minigames/pizzaData': ['cheese', 'egg', 'garlic', 'ham'], 'minigames/pizzaLayout': ['egg'],
+  'pizza/pizzaData': ['cheese', 'egg', 'garlic', 'ham'], 'pizza/pizzaLayout': ['egg'],
   'stadium/leagueData': ['rock'], 'stadium/fighters': ['cat'],
   'gold/goldLogic': ['rock'],
   // The lesson tables name the signs the School lobby draws; the exercises import them but never show them.

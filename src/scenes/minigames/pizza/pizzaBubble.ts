@@ -1,7 +1,7 @@
 /** The guest's complaint: a speech bubble that shows, without words, what was wrong with the pizza. */
 import Phaser from 'phaser';
-import { INK } from '../../core/theme';
-import { text } from '../../core/touch';
+import { INK } from '../../../core/theme';
+import { text } from '../../../core/touch';
 import type { Ingredient, Mistake } from './pizzaData';
 import { HATCH } from './pizzaLayout';
 

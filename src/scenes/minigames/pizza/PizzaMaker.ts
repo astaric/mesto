@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { H, W, BLEED } from '../../core/layout';
-import { StageScene } from '../../core/MiniGame';
-import { sfx } from '../../core/sfx';
-import { text } from '../../core/touch';
-import { puff, tiledWall } from './kitchen';
+import { H, W, BLEED } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { sfx } from '../../../core/sfx';
+import { text } from '../../../core/touch';
+import { puff, tiledWall } from '../shared/kitchen';
 import {
   TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, ovenLook, payOf, stackRank, BIN_FEE, PEEK_FEE, WRONG_FEE,
   type Ingredient, type Look, type Mistake, type Pizza,
@@ -13,10 +13,10 @@ import { mistakeBubble } from './pizzaBubble';
 import { loadRotation, randomPizza, saveRotation, toggle } from './pizzaRotation';
 import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, MENU_BAR, MENU_BACK, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, placeAt, type Box, type Tin } from './pizzaLayout';
 import { loadArrangement, saveArrangement, swapPlaces } from './pizzaShelf';
-import { t } from '../../i18n';
-import { CREAM, INK } from '../../core/theme';
-import { earn, lose } from '../../core/profile';
-import { circleButton, coinCounter, outlined, type CoinCounter, band } from '../../core/ui';
+import { t } from '../../../i18n';
+import { CREAM, INK } from '../../../core/theme';
+import { earn, lose } from '../../../core/profile';
+import { circleButton, coinCounter, outlined, type CoinCounter, band } from '../../../core/ui';
 
 const PS = 0.64;                        // layer textures are 750px (500 @1.5x): 0.64 => 480px pizza
 const COUNTER_Y = 590;

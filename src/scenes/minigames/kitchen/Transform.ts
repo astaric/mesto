@@ -1,8 +1,8 @@
-import { W } from '../core/layout';
-import { StageScene } from '../core/MiniGame';
-import { sfx } from '../core/sfx';
-import { hudTitle } from '../core/ui';
-import { t } from '../i18n';
+import { W } from '../../../core/layout';
+import { StageScene } from '../../../core/MiniGame';
+import { sfx } from '../../../core/sfx';
+import { hudTitle } from '../../../core/ui';
+import { t } from '../../../i18n';
 
 export class Transform extends StageScene {
   constructor() { super('Transform'); }

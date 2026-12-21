@@ -20,8 +20,8 @@ The plan's older notes can be out of date (the last entries and `idle-rules.md` 
 
 ## Traps
 
-- **Two cameras** (`IdleMill.ts`): the main one shows the world (scrolls and zooms), a second one shows only the HUD. Any new world object goes in the world layer and is ignored by the
-  HUD camera (`ui.ignore(obj)`); any new HUD object is ignored by the main camera (`cam.ignore(obj)`).
+- **World and HUD** (`IdleMill.ts`): the main camera shows the world (scrolls and zooms). Any new world object goes in the world layer; any new HUD object goes on the HUD layer
+  (`this.hud.add`/`pin`, `docs/architecture.md`, HUD layer). Where a finger is on the HUD is `this.hud.point(p)`.
 - A world tap handler must ignore a pointer that has moved past the drag threshold, and a HUD tap must not also act on the world.
 - Rules and numbers go in Phaser-free modules (`idleData.ts`, `idleLogic.ts`, `*Pose.ts`, `idleTransfer.ts`, `idleLayout.ts`, `idleIso.ts`) with vitest tests next to them; the other
   modules only draw and wire input. Never import Phaser in the logic files.

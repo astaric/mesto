@@ -64,6 +64,16 @@ The town has two exits. North of the street the player may only walk in `northZo
 
 **Screens in HTML**: none. The text-heavy ones, the school's, are a few large words and pictures that animate and are tapped, which the canvas does well; HTML over the canvas would be a second layout to keep in step with `FIT`, the HUD, the fades and `?check`. Reconsider for a screen with running text to read or a field to type in.
 
+## Simulation and scene
+
+The three big games (the lookout hunt, the sawmill, the pizzeria) are split so that play can be tested, taps included:
+
+- **The simulation** (`huntSim.ts`, `millSim.ts`, `pizzaSim.ts`; no Phaser at run time, only its types) holds everything about one play: what is where, what each tap and drag does, and how long each step takes. It moves only by `update(delta)` and the input events: `listen(this.input)` subscribes it to the scene's fingers (it reads `worldX`/`worldY`), and a tap on a Phaser button calls a method (`climb()`, `back()`, `closeMenu()`). It waits with `core/clock.ts`, not `time.delayedCall`, takes its randomness from a `random` option (`core/random.ts`), and may use what is Phaser-free anyway (the wallet, saves, `carrier`, `scrollList`).
+- **The scene** draws the simulation's state each frame and answers its events (`emit`) with sounds, tweens and new objects. It decides nothing: a tween that ends does not move the game on, the simulation's own timer does, so their durations are shared constants. Things tapped inside a panel are not interactive objects: their boxes are in a layout module (`millLayout.ts`, `pizzaLayout.ts`, `Box` from `core/box.ts`) that the scene draws from and the simulation hit-tests.
+- **The tests** (`*Sim.test.ts`) play through the game with a fake input (`test/input.ts`: `fakeInput`, `fingerAt`).
+
+Use the same split when a game grows past rules that a `*Logic.ts` covers.
+
 ## Play counts
 
 `core/analytics.ts` counts plays with GoatCounter (dashboard: https://astaric.goatcounter.com; the script tag is in `index.html`, and also counts page visits). `StageScene.preload()` sends the event `play/<SceneKey>` for every minigame opened, replays included; a scene that is a menu or goes on to its own next part overrides `startsPlay()` (`League`, `Jail`). No cookies and nothing about the player is sent. Nothing is counted on localhost or the LAN, offline, or with an ad blocker.

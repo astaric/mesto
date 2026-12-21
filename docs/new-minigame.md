@@ -34,6 +34,7 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
    sound is a one-line `tone()` entry in `sfx`.
 10. **Logic + test** when there are rules (counts, thresholds, scoring): a Phaser-free `<name>Logic.ts` and `<name>Logic.test.ts`
     next to it (see `barnyard/barnyardLogic.ts`). The scene only draws and wires input. Never import Phaser in the logic file.
+    A game with much going on over time (moving things, several screens, drag and drop) puts its whole play, taps included, in a `<name>Sim.ts` that the scene only draws (`architecture.md`, Simulation and scene).
 11. **Docs**: one line in `CLAUDE.md` if it adds a rule the others must know, how shared parts work in `docs/architecture.md`; the
     game's own details go in `docs/minigames/<area>.md` (create it if the game is new).
 12. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`;

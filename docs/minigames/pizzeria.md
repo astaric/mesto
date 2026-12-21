@@ -1,6 +1,6 @@
 # Pizzeria (`PizzaMaker`)
 
-`src/scenes/minigames/pizza/PizzaMaker.ts`, data in `pizzaData.ts`, the complaint bubble in `pizzaBubble.ts`, places and drop targets in `pizzaLayout.ts`, where the toppings lie in `pizzaScatter.ts`. `PizzaMaker` serves customers without end; ◀ leaves. The pizzas are real ones from the Harlekin inn menu (harlekin.si); the ones not added yet, and what ingredient each still needs, are in `TODO-pizzas.md`.
+`src/scenes/minigames/pizza/`: the game as it is played (guests, taps, drags, timing) in `pizzaSim.ts`, drawn by `PizzaMaker.ts` (`architecture.md`, Simulation and scene; `pizzaSim.test.ts` serves guests), data in `pizzaData.ts`, the complaint bubble in `pizzaBubble.ts`, places and drop targets in `pizzaLayout.ts`, where the toppings lie in `pizzaScatter.ts`. `PizzaMaker` serves customers without end; ◀ leaves. The pizzas are real ones from the Harlekin inn menu (harlekin.si); the ones not added yet, and what ingredient each still needs, are in `TODO-pizzas.md`.
 
 ## The screen
 

@@ -37,6 +37,10 @@ The town has two exits. North of the street the player may only walk in `northZo
 
 **Reset** (`core/reset.ts`): the hold-to-reload button in `index.html` is also the reset button: before reloading it fires `RESET_EVENT`, and `resetProgress()` erases the save and the old keys (everything but the language).
 
+## Play counts
+
+`core/analytics.ts` counts plays with GoatCounter (dashboard: https://astaric.goatcounter.com; the script tag is in `index.html`, and also counts page visits). `StageScene.preload()` sends the event `play/<SceneKey>` for every minigame opened, replays included; a scene that is a menu or goes on to its own next part overrides `startsPlay()` (`League`, `Jail`). No cookies and nothing about the player is sent. Nothing is counted on localhost or the LAN, offline, or with an ad blocker.
+
 ## Translations and assets
 
 **Translations** (`src/i18n/`): `en.ts` is the source of truth, a flat `as const` object of English-keyed strings (`'quest.bear': '🐻 Defeat bears {n}'`) and `type Key = keyof typeof en`; `sl.ts` is `Record<Key, string>`, so a missing translation fails `tsc`. `t(key, { n })` fills `{name}` placeholders. Never write player-visible text inline in a scene: add a key to both files (namespaced by area: `stage.*`, `quest.*`, `forest.*`, ...) and call `t()` inside `create()`/methods, not at module top level (the language is read at startup and can change on the Title screen). Data tables store keys, not text (`Stage.label` and `Journey.title` are `Key`s; pizza names are `pizza.${id}`), and are translated where rendered. The language comes from `?lang=sl|en` (remembered), then localStorage `lang`, then Slovene; the corner button on `Title` switches it and restarts the scene. To add a language: extend `Lang`/`LANGS` in `index.ts`, add a `Record<Key, string>` table. No plural helper yet: add one when a string needs a real count.

@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { W, H } from './layout';
 import { bankStars } from './stages';
 import { playing } from './nav';
+import { countPlay } from './analytics';
 import { sfx } from './sfx';
 import { GameScene } from './GameScene';
 import { CREAM } from './theme';
@@ -22,7 +23,11 @@ export abstract class StageScene extends GameScene {
   preload(): void {
     this.starKey = playing(); // the trail may have moved on by the time the last stars are banked
     super.preload();
+    if (this.startsPlay()) countPlay(this.sys.settings.key);
   }
+
+  /** Whether opening this scene is a play to count (`analytics.ts`): not for a menu, or a game going on to its next part. */
+  protected startsPlay(): boolean { return true; }
 
   /** Record the stars won in this stage so far (a replay can only improve them). */
   protected bank(stars: number): void { bankStars(this.starKey, stars); }

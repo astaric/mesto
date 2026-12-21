@@ -52,6 +52,9 @@ export class Jail extends StageScene {
 
   constructor() { super('Jail'); }
 
+  /** Only the way in from the town is a play, not each room after it. */
+  protected override startsPlay(): boolean { return !(this.sys.settings.data as { room?: Level }).room; }
+
   /** `data` comes from the room before; on the way in from the town it is the room you had got to. */
   create(data: { room?: Level; misses?: number } = {}): void {
     this.level = data.room ?? readRoom();

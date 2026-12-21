@@ -39,6 +39,9 @@ export class League extends StageScene {
 
   private pages: Required<Pages> = { clubs: 0, players: 0 };
 
+  /** A menu: the matches are what is played. */
+  protected override startsPlay(): boolean { return false; }
+
   /** Which page of clubs and of players to show; by default the clubs page with the next one to beat. */
   init(data: Pages): void {
     const next = Math.min(this.spec.save.beaten, CLUBS.length - 1);

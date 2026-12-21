@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { W } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
-import { currentCatch } from '../../core/stages';
+import { outing, type Catch } from '../../core/nav';
 import { sfx } from '../../core/sfx';
 import { hudTitle, band } from '../../core/ui';
 import { tiledWall } from './kitchen';
@@ -27,8 +27,9 @@ export class FishCut extends StageScene {
 
   constructor() { super('FishCut'); }
 
-  init(): void {
-    this.queue = [currentCatch()];
+  /** `catch`: what this stage cuts; without one, what was bought in the fish shop. */
+  init(data: { catch?: Catch }): void {
+    this.queue = [data.catch ?? outing.fish];
   }
 
   create(): void {

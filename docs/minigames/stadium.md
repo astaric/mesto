@@ -1,8 +1,8 @@
 # Stadium
 
 A building where the street ends (spot `stadium`, `kind: 'stadium'`, drawn by `addStadium` in `city/draw.ts`). Its
-stage is a series with its own hub: `journeys.stadium` has `hub: 'Stadium'`, so the lobby (`stadium/Stadium.ts`, one
-card per sport with its best stars) is where every sport returns. ◀ in the lobby is `leaveSeries('stadium')`, which
+stage holds a group with a lobby: `groups.stadium` has `lobby: 'Stadium'`, so the lobby (`stadium/Stadium.ts`, one
+card per sport with its best stars) is where every sport returns. ◀ in the lobby goes back, which
 puts the player back at the stadium's door (or in the minigame list, when started from there). The building shows the
 average stars of the six sports.
 

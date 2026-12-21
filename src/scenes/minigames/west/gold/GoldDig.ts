@@ -4,7 +4,7 @@ import { sfx } from '../../../../core/sfx';
 import { counter, hudTitle, outlined, type Counter } from '../../../../core/ui';
 import { text } from '../../../../core/touch';
 import { t } from '../../../../i18n';
-import { GoldGame } from './GoldGame';
+import { StageScene } from '../../../../core/MiniGame';
 import { DIG, digStep, newDig, type Cell } from './goldLogic';
 
 const CELL = 140;
@@ -17,7 +17,7 @@ const cx = (i: number): number => LEFT + (i % DIG.cols) * CELL + CELL / 2;
 const cy = (i: number): number => TOP + Math.floor(i / DIG.cols) * CELL + CELL / 2;
 
 /** Under ground: hold a finger where to dig. Fill the bag and carry the gold back up to the top. */
-export class GoldDig extends GoldGame {
+export class GoldDig extends StageScene {
   private cells: Cell[] = [];
   private tiles: Phaser.GameObjects.Rectangle[] = [];
   private glints: (Phaser.GameObjects.Image | null)[] = [];

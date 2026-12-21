@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { W } from '../../../core/layout';
 import { GameScene } from '../../../core/GameScene';
 import { sfx } from '../../../core/sfx';
-import { enterStage, hubScene, leaveSeries, starsEarned, type Stage } from '../../../core/stages';
+import { openStage, starsEarned, type Stage } from '../../../core/stages';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { circleButton, guardedTap, starRow } from '../../../core/ui';
@@ -53,17 +53,14 @@ export class School extends GameScene {
   }
 
   private play(stage: Stage): void {
-    if (this.leaving) return;
-    const to = enterStage(stage);
-    this.fadeToScene(to.scene, to.data);
+    this.openGame(() => openStage('school', stage, { scene: 'School' }));
   }
 
   private back(): void {
     if (this.leaving) return;
     if (schoolNav.course) { schoolNav.course = null; this.fadeToScene('School'); return; }
     if (schoolNav.grade) { schoolNav.grade = null; this.fadeToScene('School'); return; }
-    leaveSeries('school');
-    this.fadeToScene(hubScene());
+    this.goBack();
   }
 
   private addCard(c: Card, i: number, x: number, y: number): void {

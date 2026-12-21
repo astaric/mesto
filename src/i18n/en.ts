@@ -14,11 +14,11 @@ export const en = {
   'map.go': "Let's go!",
   'ui.reload': 'Hold to reset the game (erases coins and stars)',
 
-  // Journey titles (stage map header)
-  'journey.food': 'Funny food',
-  'journey.city': 'City',
-  'journey.farm': 'Farm',
-  'journey.octopus': 'Octopus',
+  // Titles of stage groups (map and lobby headers)
+  'group.food': 'Funny food',
+  'group.city': 'City',
+  'group.farm': 'Farm',
+  'group.octopus': 'Octopus',
 
   // Stage labels on the stage map
   'stage.crumbs': 'Crumbs!',
@@ -312,7 +312,7 @@ export const en = {
   'idle.zone.yard': 'Loading yard',
   'idle.zone.delivery': 'Delivery road',
   'idle.zone.exit': 'Exit',
-  'journey.school': '🏫 School',
+  'group.school': '🏫 School',
   'stage.school': 'School',
   'school.pickGrade': 'Pick your grade',
   'school.pickCourse': 'Pick a subject',
@@ -341,7 +341,7 @@ export const en = {
   'school.supplies.title': 'Find this one!',
   'school.formal.title': 'VIKAŠ or TIKAŠ?',
   'school.firstLetter.title': 'Which picture starts with this letter?',
-  'journey.stadium': '🏟️ Stadium',
+  'group.stadium': '🏟️ Stadium',
   'stage.stadium': 'Stadium',
   'stage.football': 'Football',
   'stage.tennis': 'Table tennis',
@@ -472,7 +472,7 @@ export const en = {
   'footballer.titan': 'Titan',
   'footballer.legend': 'Legend',
   'stage.portal': 'Time portal',
-  'journey.rome': '🏛️ Ancient Rome',
+  'group.rome': '🏛️ Ancient Rome',
   'stage.pottery': 'Pottery',
   'stage.forge': 'Smithy',
   'stage.army': 'Army',
@@ -485,7 +485,7 @@ export const en = {
   'battle.tooStrong': 'They have {n} soldiers. Get more first!',
   'battle.joined': '+{n} soldiers joined you!',
   'battle.won': 'All armies beaten!',
-  'journey.west': '🤠 Wild West',
+  'group.west': '🤠 Wild West',
   'stage.gold': 'Gold mine',
   'stage.oil': 'Oil field',
   'stage.bandits': 'Bandits',

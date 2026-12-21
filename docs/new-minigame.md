@@ -8,10 +8,10 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
 1. **Scene** `src/scenes/minigames/<Name>.ts` (or a folder `<area>/` when it has several files): `class Name extends StageScene`,
    `constructor() { super('Name'); }` (the key is the class name). Skeleton: see **Skeleton**.
 2. **Register** in `src/scenes/registry.ts`: one `import` and the class name in the `scenes` object. `SceneKey` is derived from it.
-3. **Stage** in `src/core/stages.ts`, `journeys.city.stages`: `{ id, scene: 'Name', icon, label: 'stage.<id>' }`.
-   `icon` is a texture key (an SVG in `src/art`); `id` is unique in the journey. It shows up in the `GameSelect` list by itself.
-   A stage that is part of a series (`food`, `farm`, `octopus`) goes into that journey's `stages` instead and has no building.
-4. **Building** (city stages only) in `src/scenes/city/town.ts`, `spots`: a row with the **same `id`**
+3. **Stage** in `src/core/stages.ts`, `groups.city.stages`: `{ id, scene: 'Name', icon, label: 'stage.<id>' }`.
+   `icon` is a texture key (an SVG in `src/art`); `id` is unique in the group. It shows up in the `GameSelect` list by itself.
+   A stage that belongs behind another door (a stage map: `food`, `farm`, `octopus`; a lobby) goes into that group's `stages` instead and has no building.
+4. **Building** (town stages only) in `src/scenes/city/town.ts`, `spots`: a row with the **same `id`**
    (`{ id, x, base: TOP_BASE | BOTTOM_BASE, w: 460, wall, roof, gable? }`). `city/draw.ts` draws it from the row, including the
    door, sign (the stage's `icon` and `label`) and stars; there is nothing to draw by hand. Rows are full where
    they are: `buildings in a row do not overlap` and `holds every farm building, inside the world` in `town.test.ts` tell you
@@ -34,15 +34,16 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
 10. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`; `?scene=<SceneKey>` opens it directly), `?check` reports no problems, commit.
 
 Other things a game may need: a saved value (a module in the game's folder using `readSave()`/`writeSave()` from `core/save.ts`,
-with its section added to `Section` there; `resetProgress()` erases it with the rest), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
+with its section added to `Section` there; `resetProgress()` erases it with the rest), a shop first (`openStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
 `data` for reusing one scene with different settings (`Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do; a scene gets only the data it was opened with).
 
-## A sport in the stadium (a series with its own lobby)
+## A sport in the stadium (a lobby)
 
-The stadium is a journey with a `hub` (`journeys.stadium`, `hub: 'Stadium'`): a new sport goes into its `stages` and has no building
-or city spot. The lobby (`stadium/Stadium.ts`) lays its cards out as two fixed rows of three with one colour each (`COLORS`), so a
+The stadium is a group with a `lobby` (`groups.stadium`, `lobby: 'Stadium'`): a new sport goes into its `stages` and has no building
+or town spot. The lobby (`stadium/Stadium.ts`) lays its cards out as two fixed rows of three with one colour each (`COLORS`), so a
 seventh sport needs a new layout there. Scene, registry, text, art, tests and `docs/minigames/stadium.md` as in the checklist.
-Another lobby like this one is a new `JourneyId` with a `hub`, entered by a city stage with `series`; its ◀ calls `leaveSeries(<door id>)`.
+Another lobby like this one is a new `GroupId` with a `lobby`, behind a town stage with `inside`. The lobby is a `GameScene`: a card does
+`this.openGame(() => openStage(group, stage, { scene: <the lobby> }))` and ◀ does `this.goBack()`.
 
 ## Skeleton
 
@@ -127,6 +128,8 @@ Depth is set by hand. The HUD is drawn over the whole world; within it the ◀ b
 - `t()` inside `create()`/methods only; the language is read at startup and can change.
 - All code in English (identifiers, comments, file names, texture keys, ids). Slovene appears only as values in `sl.ts`.
 - A scene that reacts to taps and also has a `Joystick` must ask `joy.owns(p)` first.
-- Do not advance `progress.index` or switch scenes yourself to leave: use `win()` / `finish()` / the ◀ button, which route through
-  `advanceFlow()` so hubs, series and the game list all work.
+- Do not switch scenes yourself to leave: use `win()` / `finish()` / the ◀ button, which go back to wherever the stage was opened from
+  (town, lobby, stage map or minigame list; `docs/architecture.md`, Getting around). A menu that opens games of its own uses
+  `openGame()` with `visit()`, as `GoldMine` does.
+- Record stars before the end with `this.bank(stars)`.
 - A new saved value is a new `Section` in `core/save.ts`, not a new localStorage key.

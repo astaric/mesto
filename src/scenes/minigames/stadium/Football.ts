@@ -164,9 +164,6 @@ export class Football extends StageScene {
     return this.two ? kickOff(to) : kickOff(to, squadOf(footballSave.owned), clubSquad(this.level));
   }
 
-  /** Back to the league after a match, or out of one with ◀. */
-  protected fadeToNext(): void { this.fadeToScene('League'); }
-
   /** Time is up: three stars for winning, two for a draw, one otherwise. A win pays the prize and opens the next club. */
   private finishMatch(): void {
     this.done = true;

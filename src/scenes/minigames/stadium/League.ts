@@ -1,5 +1,6 @@
 import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
+import { visit } from '../../../core/nav';
 import { footballSave, saveFootball } from './footballSave';
 import type { LeagueSave } from './leagueSave';
 import type { SceneKey } from '../../registry';
@@ -80,7 +81,10 @@ export class League extends StageScene {
     if (!open) return;
     card.setInteractive().on('pointerdown', guardedTap(this, () => {
       sfx.whistle();
-      this.fadeToScene(this.spec.match, { level });
+      this.openGame(() => {
+        visit({ back: { scene: this.sys.settings.key as SceneKey } });
+        return { scene: this.spec.match, data: { level } };
+      });
     }));
   }
 

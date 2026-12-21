@@ -1,7 +1,7 @@
 import { W } from '../../../core/layout';
 import { GameScene } from '../../../core/GameScene';
 import { sfx } from '../../../core/sfx';
-import { enterStage, hubScene, journeys, leaveSeries, starsEarned, type Stage } from '../../../core/stages';
+import { groups, openStage, starsEarned, type Stage } from '../../../core/stages';
 import { text } from '../../../core/touch';
 import { INK } from '../../../core/theme';
 import { circleButton, guardedTap, starRow } from '../../../core/ui';
@@ -18,16 +18,12 @@ export class Stadium extends GameScene {
 
   create(): void {
     this.fadeInScene(0xbfe6b8);
-    text(this, W / 2, 140, t('journey.stadium'), 120);
+    text(this, W / 2, 140, t(groups.stadium.title), 120);
     // one child against the computer, or two together (football, table tennis, hockey, basketball)
     modeButton(this, W - 200, 140);
-    circleButton(this, '◀', () => {
-      if (this.leaving) return;
-      leaveSeries('stadium');
-      this.fadeToScene(hubScene());
-    });
+    circleButton(this, '◀', () => this.goBack());
     // two rows of three
-    journeys.stadium.stages.forEach((st, i) => {
+    groups.stadium.stages.forEach((st, i) => {
       this.addCard(st, i, W / 2 + (i % 3 - 1) * (CARD_W + 80), i < 3 ? 560 : 1150);
     });
   }
@@ -43,8 +39,7 @@ export class Stadium extends GameScene {
     card.on('pointerdown', guardedTap(this, () => {
       if (this.leaving) return;
       sfx.whoosh();
-      const to = enterStage(stage);
-      this.fadeToScene(to.scene, to.data);
+      this.openGame(() => openStage('stadium', stage, { scene: 'Stadium' }));
     }));
   }
 }

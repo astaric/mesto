@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { W, BLEED } from '../../core/layout';
 import { StageScene } from '../../core/MiniGame';
-import { progress, type Catch } from '../../core/stages';
+import { outing, type Catch } from '../../core/nav';
 import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
 import { coinCounter, hudTitle, pay, priceTag, type CoinCounter, band } from '../../core/ui';
@@ -45,7 +45,7 @@ export class FishShop extends StageScene {
     if (this.picked) return;
     if (!pay(this, this.wallet, o.price)) return;
     this.picked = true;
-    progress.fish = o.kind;
+    outing.fish = o.kind;
     sfx.pop();
     this.tweens.add({ targets: [...this.tags, this.title], alpha: 0, duration: 300 });
     this.children.list.forEach(c => {

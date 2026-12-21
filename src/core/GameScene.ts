@@ -6,6 +6,7 @@ import { W, H, fitScreen } from './layout';
 import { safeInsets } from './safeArea';
 import { Hud } from './hud';
 import { switchScene } from './openScene';
+import { leave, type Place } from './nav';
 
 /** Base for the scenes that fade in and out: the screen they fill, their HUD layer (`hud`), and one place for the fade
  *  colour and the fade-then-start sequence.
@@ -120,11 +121,28 @@ export abstract class GameScene extends Phaser.Scene {
     if (this.claimExit()) this.switchTo(this.sys.settings.key as SceneKey, data);
   }
 
-  /** Fade out, then go to scene `key` (a function is called after the fade, for when the target depends on state
+  /** Fade out, then go to scene `key` (a function is called after the fade, for when the place depends on state
    *  that changes meanwhile). Ignored when the scene is already leaving. */
-  protected fadeToScene(key: SceneKey | (() => SceneKey), data?: object, ms = 400): void {
+  protected fadeToScene(key: SceneKey | (() => Place), data?: object, ms = 400): void {
     if (!this.claimExit()) return;
     this.hud.camera.fadeOut(ms, ...FADE_RGB);
-    this.hud.camera.once('camerafadeoutcomplete', () => this.switchTo(typeof key === 'function' ? key() : key, data));
+    this.hud.camera.once('camerafadeoutcomplete', () => {
+      const to = typeof key === 'function' ? key() : { scene: key, data };
+      this.switchTo(to.scene, to.data);
+    });
   }
+
+  /** Open a game from this screen, to come back here when it is done: `open` is `openStage()`, `openFromMap()` or a
+   *  `visit()` (`nav.ts`). It is not called when the scene is already leaving. */
+  protected openGame(open: () => Place, ms?: number): void {
+    if (this.leaving) return;
+    const to = open();
+    this.fadeToScene(to.scene, to.data, ms);
+  }
+
+  /** Set once the game on this screen has been won: going back then counts as that (see `Visit.won`). */
+  protected stageWon = false;
+
+  /** Go back where this screen was opened from. */
+  protected goBack(ms?: number): void { this.fadeToScene(() => leave(this.stageWon), undefined, ms); }
 }

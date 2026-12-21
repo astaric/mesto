@@ -4,7 +4,7 @@ import { sfx } from '../../../../core/sfx';
 import { starsFor } from '../../../../core/stars';
 import { counter, hudTitle, type Counter } from '../../../../core/ui';
 import { t } from '../../../../i18n';
-import { GoldGame } from './GoldGame';
+import { StageScene } from '../../../../core/MiniGame';
 import { CART_GOAL, moveLane, nextItem } from './goldLogic';
 
 const LANE_Y = [620, 920, 1220];
@@ -15,7 +15,7 @@ const SPAWN_MS = 800;
 interface Item { img: Phaser.GameObjects.Image; lane: number; gold: boolean }
 
 /** The runaway mine cart: tap above or below it to change rails, take the gold, miss the rocks. */
-export class GoldCart extends GoldGame {
+export class GoldCart extends StageScene {
   private lane = 1;
   private items: Item[] = [];
   private got = 0;

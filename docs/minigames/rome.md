@@ -1,6 +1,6 @@
 # Ancient Rome (the time portal)
 
-Reached through the time portal (`docs/minigames/west.md` describes it). The hub is `RomeCamp` (an `EraCamp`):
+Reached through the time portal (`docs/minigames/west.md` describes it). The lobby is `RomeCamp` (an `EraCamp`):
 three houses walked into with the joystick, and a portal home. All files are in `src/scenes/minigames/rome/`.
 
 - **Pottery** (`Pottery.ts`, `potteryLogic.ts`): the pot is a stack of slices; drag a side until it meets the dash, where it snaps and stays.

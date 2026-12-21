@@ -1,6 +1,6 @@
 import { readSave, writeSave } from './save';
 
-// What the player keeps across journeys and sessions: one coin wallet (earned in Checkout, the farm and the
+// What the player keeps across games and sessions: one coin wallet (earned in Checkout, the farm and the
 // forest, spent in the pet shop and the weapon shop) and the pet that follows them around the town.
 
 export type Pet = 'dog' | 'cat' | 'bunny' | 'hound';   // the hound is the hunting dog: it fetches the deer in the lookout hunt

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { journeys } from '../../core/stages';
+import { groups } from '../../core/stages';
 import { ROAD_Y, SOUTH_ROAD_END, BODY_H, BOTTOM_BASE, SOUTH_BASE, STREET2_E, CLEARING, FARM_X, FOREST_GATE_Y, MAX_Y, PATH, PATH_X, START, TOP_BASE, WORLD_W, YARD_END, YARD_WALK, exitPoint, inDoorZone, isBlocked, spots, type Rect } from './town';
 
 describe('town', () => {
-  it('has exactly one building per stage of the city journey, matched by id', () => {
-    const stageIds = journeys.city.stages.map((s) => s.id).sort();
+  it('has exactly one building per stage of the town, matched by id', () => {
+    const stageIds = groups.city.stages.map((s) => s.id).sort();
     const spotIds = spots.map((s) => s.id).sort();
     expect(spotIds).toEqual(stageIds);
   });
@@ -110,7 +110,7 @@ describe('fishing boat', () => {
 
   it('is the only ship, and its stage is the boat game', () => {
     expect(spots.filter((s) => s.kind === 'ship').map((s) => s.id)).toEqual(['boat']);
-    expect(journeys.city.stages.find((s) => s.id === 'boat')?.scene).toBe('FishingBoat');
+    expect(groups.city.stages.find((s) => s.id === 'boat')?.scene).toBe('FishingBoat');
   });
 
   it('floats in a pond (a rect of x +-500, 330 up) that stays in the world and clear of the octopus house', () => {

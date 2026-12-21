@@ -156,23 +156,20 @@ describe('stars', () => {
 
   it('survive a reload, pressing Play and the minigame list', async () => {
     let g = (await open()).stages;
-    g.startJourney('city');
-    g.progress.building = 'checkout';
-    g.bankStars(3);
+    g.bankStars('city:checkout', 3);
     g = (await open()).stages;
     expect(g.totalStars()).toBe(3);
-    g.startJourney('city'); // the title screen's Play
-    g.startSolo(g.journeys.city.stages.find((s) => s.id === 'lookout')!);
+    g.openStage('city', g.groups.city.stages.find((s) => s.id === 'lookout')!, { scene: 'GameSelect' });
     g.prepareScene('Cook');
     expect(g.totalStars()).toBe(3);
-    g.bankStars(2);
+    g.bankStars('octopus:cook', 2);
     expect((await open()).stages.totalStars()).toBe(5);
     expect((await open()).stages.starsEarned('city', 'checkout')).toBe(3);
   });
 
   it('drops garbled entries', async () => {
     put({ save: json({ version: 1, stars: { 'city:pets': 2, 'city:fish': 7, 'city:cut': 'x', 'city:egg': 0 } }) });
-    expect((await open()).stages.progress.earned).toEqual({ 'city:pets': 2 });
+    expect((await open()).stages.earned).toEqual({ 'city:pets': 2 });
     put({ save: json({ version: 1, stars: [3] }) });
     expect((await open()).stages.totalStars()).toBe(0);
   });

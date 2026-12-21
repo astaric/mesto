@@ -4,7 +4,6 @@ import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { forestSave, saveForest } from './forestSave';
 import { profile, earn as addCoins } from '../../../core/profile';
-import { bankStars } from '../../../core/stages';
 import { forestStars } from '../../../core/stars';
 import { Joystick } from '../../../core/Joystick';
 import { t } from '../../../i18n';
@@ -493,7 +492,7 @@ export class ForestRun extends StageScene {
     const meters = Math.floor(s.distU / 100);
     const record = this.recordBest();
     const stars = forestStars(win, this.quests.done);
-    bankStars(stars); // earned the moment the run ends, whichever button is pressed next
+    this.bank(stars); // earned the moment the run ends, whichever button is pressed next
     showEndScreen(this, { win, meters, score: s.score, quests: this.quests.done, stars, record, best: forestSave.best }, {
       again: () => this.fadeToScene('ForestRun'),
       finish: () => this.finish(stars),
@@ -514,7 +513,7 @@ export class ForestRun extends StageScene {
   protected override onBack(): void {
     if (!this.s.over) {
       this.recordBest();
-      bankStars(forestStars(false, this.quests.done));
+      this.bank(forestStars(false, this.quests.done));
     }
     super.onBack();
   }

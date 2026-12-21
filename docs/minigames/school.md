@@ -1,7 +1,7 @@
 # School
 
 A city building (the south row, on the second street below the bottom row; `SOUTH_BASE` in `city/town.ts`), entered like the stadium: stage `school`
-(`series: 'school'`), scene `School`, journey `school` with `hub: 'School'`.
+(`inside: ['school']`), scene `School`, group `school` with `lobby: 'School'`.
 
 ## Structure (`src/scenes/minigames/school/`)
 
@@ -13,7 +13,7 @@ grades/<grade>/<course>/      index.ts (a Course with its exercises, each a norm
 src/i18n/lessons/*.ts         lesson material (words), not translated
 ```
 
-`journeys.school.stages` is `allExercises()`, so an exercise has stars (`starsEarned('school', id)`), and finishing or ◀ returns to
+`groups.school.stages` is `allExercises()`, so an exercise has stars (`starsEarned('school', id)`), and finishing or ◀ returns to
 `School`. `schoolNav` (module state) remembers the grade and course so the way back from an exercise lands on its list.
 
 ## Rules

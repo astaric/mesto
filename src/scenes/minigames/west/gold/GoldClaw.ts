@@ -5,7 +5,7 @@ import { starsFor } from '../../../../core/stars';
 import { INK } from '../../../../core/theme';
 import { counter, hudTitle, type Counter, band } from '../../../../core/ui';
 import { t } from '../../../../i18n';
-import { GoldGame } from './GoldGame';
+import { StageScene } from '../../../../core/MiniGame';
 import { CLAW, clawFinds } from './goldLogic';
 
 const PIVOT = { x: W / 2, y: 330 };
@@ -16,7 +16,7 @@ const OUT = 1000;
 interface Thing { img: Phaser.GameObjects.Image; gold: boolean }
 
 /** The winch: the claw swings, a tap lets it fly, and it hauls up whatever it catches. */
-export class GoldClaw extends GoldGame {
+export class GoldClaw extends StageScene {
   private things: Thing[] = [];
   private held: Thing | null = null;
   private state: 'swing' | 'out' | 'in' = 'swing';

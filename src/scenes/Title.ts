@@ -3,7 +3,7 @@ import { GameScene } from '../core/GameScene';
 import { unlockAudio, sfx } from '../core/sfx';
 import { text, tapButton } from '../core/touch';
 import { CREAM, INK, INK_CSS, FONT } from '../core/theme';
-import { startJourney, hubScene } from '../core/stages';
+import { newOuting } from '../core/nav';
 import { circleButton } from '../core/ui';
 import { t, getLang, setLang, LANGS } from '../i18n';
 
@@ -20,13 +20,13 @@ export class Title extends GameScene {
     // Build version (latest commit), small and unobtrusive at the bottom.
     const version = __BUILD_COMMIT__ ? text(this, W / 2, H - 60, __BUILD_COMMIT__, 30).setAlpha(0.45).setWordWrapWidth(W - 100) : undefined;
     if (version) this.hud.pin(version, W / 2, H - 60);
-    // Play goes straight into the city and is the one big button; the other journeys sit under a small "Minigames" pill.
+    // Play goes straight into the city and is the one big button; the list of single games sits under a small "Minigames" pill.
     // Either tap unlocks iOS audio.
     const play = tapButton(this, W / 2, 1090, t('title.play'), () => {
       if (!this.claimExit()) return;
       unlockAudio();
-      startJourney('city');
-      this.switchTo(hubScene());
+      newOuting();
+      this.switchTo('CityHub');
     });
     play.setScale(1.3);
     this.tweens.killTweensOf(play); // tapButton pulses around scale 1; pulse around the bigger size instead

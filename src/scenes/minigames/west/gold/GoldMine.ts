@@ -1,7 +1,7 @@
 import { W } from '../../../../core/layout';
 import { GameScene } from '../../../../core/GameScene';
 import { sfx } from '../../../../core/sfx';
-import { hubScene } from '../../../../core/stages';
+import { visit } from '../../../../core/nav';
 import type { Key } from '../../../../i18n';
 import { t } from '../../../../i18n';
 import { text } from '../../../../core/touch';
@@ -25,7 +25,7 @@ export class GoldMine extends GameScene {
   create(): void {
     this.fadeInScene(0x6b4a32);
     text(this, W / 2, 140, t('stage.gold'), 110).setColor('#ffffff');
-    circleButton(this, '◀', () => this.fadeToScene(hubScene()));
+    circleButton(this, '◀', () => this.goBack());
     WAYS.forEach(({ scene, icon, label }, i) => {
       const x = W / 2 + ((i % 2) - 0.5) * (CARD_W + 80), y = 570 + Math.floor(i / 2) * (CARD_H + 60);
       const bg = this.add.rectangle(0, 0, CARD_W, CARD_H, 0xf3dfb8).setStrokeStyle(10, INK);
@@ -37,7 +37,7 @@ export class GoldMine extends GameScene {
       card.on('pointerdown', guardedTap(this, () => {
         if (this.leaving) return;
         sfx.whoosh();
-        this.fadeToScene(scene);
+        this.openGame(() => { visit({ back: { scene: 'GoldMine' } }); return { scene }; });
       }));
     });
   }

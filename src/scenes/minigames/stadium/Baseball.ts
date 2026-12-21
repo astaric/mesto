@@ -308,9 +308,6 @@ export class Baseball extends StageScene {
     this.time.delayedCall(1100, () => this.win(stars, { pay: true, message }));
   }
 
-  /** Back to the league after a match, or out of one with ◀. */
-  protected fadeToNext(): void { this.fadeToScene('BaseballLeague'); }
-
   /** The next round: the teams change back. */
   private startBatting(): void {
     this.round++;

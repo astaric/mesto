@@ -1,13 +1,13 @@
 # The time portal and the Wild West
 
 The city stage `portal` (a `kind: 'portal'` spot in the south row, west of the school) opens `time/TimePortal`: one card per era
-(`Stage.eras`), which calls `startSeries()` and goes to that journey's hub. A hub is a `time/EraCamp`: one screen with a house per
-stage (texture `<journey>-<stage id>`), a portal home and ◀, both `leaveSeries('portal')`. A new era is a journey with such a hub,
-a card in `TimePortal` and an entry in the portal stage's `eras`.
+(the portal stage's `inside`), which goes on to that group's lobby. The lobby is a `time/EraCamp`: one screen with a house per
+stage (texture `<group>-<stage id>`), a portal home and ◀, both back to the portal's door in town. A new era is a group with such a
+lobby, a card in `TimePortal` and an entry in the portal stage's `inside`.
 
 The Wild West (`west/`, rules and tests in `westLogic.ts`); every game pays by stars:
 
-- **Gold mine** (`gold/`, rules and tests in `goldLogic.ts`): `GoldMine` is a menu of four games. Each is a `GoldGame`, which goes back
+- **Gold mine** (`gold/`, rules and tests in `goldLogic.ts`): `GoldMine` is a menu of four games. Each is opened with `visit()`, so it goes back
   to the menu when won or left; their stars are all the `gold` stage's (best wins).
   `GoldDig`: hold where to dig; carry at most `DIG.bag` nuggets up to the surface. `GoldCart`: change rails, take gold, rocks are misses.
   `GoldPan`: tap to scoop, shake sideways until the sand is gone, pick the nuggets. `GoldClaw`: tap to drop the swinging claw.

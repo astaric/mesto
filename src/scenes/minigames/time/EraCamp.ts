@@ -3,21 +3,22 @@ import { W, H } from '../../../core/layout';
 import { GameScene } from '../../../core/GameScene';
 import { Joystick } from '../../../core/Joystick';
 import { sfx } from '../../../core/sfx';
-import { enterStage, hubScene, journeys, leaveSeries, progress, starsEarned, type JourneyId } from '../../../core/stages';
+import { groups, openStage, starsEarned, type GroupId } from '../../../core/stages';
 import { text } from '../../../core/touch';
 import { circleButton, coinCounter, outlined, starRow } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { inDoorZone, exitPoint } from '../../city/town';
 import { addPortal } from './portal';
+import type { SceneKey } from '../../registry';
 
 const SPEED = 560;
 export const DOOR_Y = 800;
 const HOME = { x: 1650, y: 1340 }; // the portal back to the town
 
-/** A place beyond the time portal, one screen: walk into its houses (the stages of journey `era`); the portal or ◀ leads home.
+/** A place beyond the time portal, one screen: walk into its houses (the stages of group `era`); the portal or ◀ leads home.
  *  A subclass names the era, says where each door is and draws the ground. Each stage's house is the texture `<era>-<stage id>`. */
 export abstract class EraCamp extends GameScene {
-  protected abstract readonly era: JourneyId;
+  protected abstract readonly era: GroupId;
   protected abstract readonly doorX: Record<string, number>;
   protected abstract readonly sky: number;
   protected abstract readonly houseScale: number;
@@ -28,10 +29,14 @@ export abstract class EraCamp extends GameScene {
   /** Ground and scenery, behind the houses. */
   protected abstract drawPlace(): void;
 
+  private from?: string; // the house to stand in front of; none: by the portal
+
+  init(data: { door?: string }): void { this.from = data.door; }
+
   create(): void {
     this.fadeInScene(this.sky);
     this.drawPlace();
-    for (const stage of journeys[this.era].stages) {
+    for (const stage of groups[this.era].stages) {
       const x = this.doorX[stage.id];
       const house = this.add.image(x, DOOR_Y, `${this.era}-${stage.id}`).setOrigin(0.5, 1).setDepth(DOOR_Y).setScale(this.houseScale);
       const top = DOOR_Y - house.displayHeight;
@@ -41,12 +46,12 @@ export abstract class EraCamp extends GameScene {
     addPortal(this, HOME.x, HOME.y);
     outlined(text(this, HOME.x, HOME.y - 400, t('time.home'), 56)).setDepth(HOME.y);
 
-    text(this, W / 2, 100, t(journeys[this.era].title), 100);
+    text(this, W / 2, 100, t(groups[this.era].title), 100);
     coinCounter(this);
     circleButton(this, '◀', () => this.goHome());
 
     // Start in front of the house you left, or by the portal when you have just arrived.
-    const at = this.doorX[progress.building ?? ''];
+    const at = this.doorX[this.from ?? ''];
     const start = at ? exitPoint({ x: at, y: DOOR_Y }) : { x: HOME.x - 260, y: HOME.y };
     this.body = this.add.image(0, 0, 'person').setOrigin(0.5, 1).setScale(0.55);
     this.player = this.add.container(start.x, start.y, [this.add.ellipse(0, 0, 110, 36, 0x000000, 0.22), this.body]).setDepth(start.y);
@@ -66,11 +71,10 @@ export abstract class EraCamp extends GameScene {
     } else this.body.setAngle(0);
 
     if (inDoorZone(HOME, this.player.x, this.player.y)) { this.goHome(); return; }
-    const stage = journeys[this.era].stages.find((s) => inDoorZone({ x: this.doorX[s.id], y: DOOR_Y }, this.player.x, this.player.y));
+    const stage = groups[this.era].stages.find((s) => inDoorZone({ x: this.doorX[s.id], y: DOOR_Y }, this.player.x, this.player.y));
     if (stage) {
       sfx.whoosh();
-      const to = enterStage(stage);
-      this.fadeToScene(to.scene, to.data);
+      this.openGame(() => openStage(this.era, stage, { scene: this.sys.settings.key as SceneKey, data: { door: stage.id } }));
     }
   }
 
@@ -78,7 +82,6 @@ export abstract class EraCamp extends GameScene {
     if (this.leaving) return;
     sfx.whoosh();
     this.player.setAlpha(0.4);
-    leaveSeries('portal');
-    this.fadeToScene(hubScene(), undefined, 600);
+    this.goBack(600); // the camp is the same visit as the portal: back to its door in town
   }
 }

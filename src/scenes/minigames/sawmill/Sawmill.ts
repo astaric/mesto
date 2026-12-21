@@ -5,7 +5,6 @@ import { StageScene } from '../../../core/MiniGame';
 import { millSave, saveMill } from './millSave';
 import { earn } from '../../../core/profile';
 import { sfx } from '../../../core/sfx';
-import { bankStars } from '../../../core/stages';
 import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { coinCounter, hudTitle, outlined, pay, type CoinCounter, band, HUD as HUD_PLACE } from '../../../core/ui';
@@ -134,7 +133,7 @@ export class Sawmill extends StageScene {
     closeBench(this.s, this.bench);
     cancelJob(this.s, this.job);
     saveMill();
-    bankStars(millStars(this.s));
+    this.bank(millStars(this.s));
   }
 
   /** ◀ inside a building steps back out onto the street; on the street it leaves the mill. */
@@ -412,7 +411,7 @@ export class Sawmill extends StageScene {
     const fresh = now.findIndex((v, i) => v && !this.goalsSeen[i]);
     this.goalsSeen = now;
     if (fresh < 0) return;
-    bankStars(millStars(this.s));
+    this.bank(millStars(this.s));
     sfx.ding();
     const star = this.hud.add(this.add.image(W / 2, 560, 'star').setDepth(7000).setScale(0));
     const label = this.hud.add(outlined(text(this, W / 2, 720, t(GOAL_KEY[fresh]), 72).setDepth(7000)).setScale(0));

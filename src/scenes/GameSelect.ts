@@ -1,16 +1,17 @@
 import Phaser from 'phaser';
 import { W } from '../core/layout';
 import { sfx } from '../core/sfx';
-import { journeys, startSolo, type Stage } from '../core/stages';
+import { groups, openStage, type Stage } from '../core/stages';
+import { newOuting } from '../core/nav';
 import { text } from '../core/touch';
 import { circleButton } from '../core/ui';
 import { GameScene } from '../core/GameScene';
 import { CREAM, INK } from '../core/theme';
 import { t } from '../i18n';
 
-// Every stage of the city, in the order of the town, each one the same as walking into its door (`startSolo`), so the
-// shops, the forest gate and the series (octopus, hen house, funny food) behave exactly as they do there.
-const stages = journeys.city.stages;
+// Every stage of the city, in the order of the town, each one the same as walking into its door (`openStage`), so the
+// shops, the forest gate and the stage maps (octopus, hen house, funny food) behave exactly as they do there.
+const stages = groups.city.stages;
 const COLORS = [0xfff6e0, 0xd9f2ff, 0xdcf5d0, 0xcdeccf, 0xffe1c4, 0xf3e0ff, 0xffe9a8];
 const COLS = 5;
 const CARD_W = 340;
@@ -80,9 +81,10 @@ export class GameSelect extends GameScene {
       this.tweens.add({
         targets: card, scale: 0.92, duration: 90, yoyo: true,
         onComplete: () => {
-          if (this.leaving) return;
-          const to = startSolo(stage);
-          this.fadeToScene(to.scene, to.data);
+          this.openGame(() => {
+            newOuting();
+            return openStage('city', stage, { scene: 'GameSelect' });
+          });
         },
       });
     });

@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { journeys } from '../../../core/stages';
+import { groups } from '../../../core/stages';
 import { en } from '../../../i18n/en';
 import { sl } from '../../../i18n/sl';
 import { artKeys } from '../../../test/art';
 import { MAX_COINS, allExercises, grades, schoolCoins } from './curriculum';
 
 describe('school curriculum', () => {
-  it('has unique ids and every exercise is a stage of the school journey', () => {
+  it('has unique ids and every exercise is a stage of the school group', () => {
     const ids = allExercises().map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(journeys.school.stages.map((s) => s.id)).toEqual(ids);
-    expect(journeys.school.hub).toBe('School');
+    expect(groups.school.stages.map((s) => s.id)).toEqual(ids);
+    expect(groups.school.lobby).toBe('School');
     for (const g of grades) expect(new Set(g.courses.map((c) => c.id)).size).toBe(g.courses.length);
   });
 

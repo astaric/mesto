@@ -1,5 +1,5 @@
 // The school as data (no Phaser): grades hold courses, courses hold exercises, an exercise is a normal `Stage`.
-// The `school` journey's stages are all the exercises, so stars and the way back to the school work as for any stage.
+// The `school` group's stages are all the exercises, so stars and the way back to the school work as for any stage.
 // To add material see `.claude/skills/school/SKILL.md`.
 import type { Key } from '../../../i18n';
 import type { Stage } from '../../../core/stages';

@@ -4,14 +4,14 @@ import { sfx } from '../../../../core/sfx';
 import { text } from '../../../../core/touch';
 import { counter, hudTitle, outlined, type Counter } from '../../../../core/ui';
 import { t } from '../../../../i18n';
-import { GoldGame } from './GoldGame';
+import { StageScene } from '../../../../core/MiniGame';
 import { SCOOPS, SHAKE, sandLeft } from './goldLogic';
 
 const PAN = { x: W / 2, y: 920 };
 const TOTAL = SCOOPS.reduce((a, b) => a + b, 0);
 
 /** Panning in the river: scoop up sand, shake the pan from side to side until the sand washes out, pick up the gold. */
-export class GoldPan extends GoldGame {
+export class GoldPan extends StageScene {
   private scoop = 0;
   private got = 0;
   private left = 0;

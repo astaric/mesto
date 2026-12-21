@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { W, H } from './layout';
-import { progress, currentJourney, hubScene, advanceFlow, bankStars } from './stages';
+import { bankStars } from './stages';
+import { playing } from './nav';
 import { sfx } from './sfx';
 import { GameScene } from './GameScene';
 import { CREAM } from './theme';
@@ -13,15 +14,24 @@ import { t, type Key } from '../i18n';
 /** How long the "well done" banner stays before the scene fades out (a scene with its own wrap-up animation passes more). */
 export const WIN_MS = 1400;
 
-/** Base for stage scenes. A scene ends a successful play with `win()`; `finish()` goes back to the map (or the
- *  journey's hub, or out of a finished journey). Every stage has the ◀ button, so a child can always get out. */
+/** Base for stage scenes. A scene ends a successful play with `win()`; `finish()` goes back to where the stage was
+ *  opened from. Every stage has the ◀ button, so a child can always get out. */
 export abstract class StageScene extends GameScene {
-  /** Leave the stage: record the stars (a replay can only improve them) and move on. Prefer `win()`. */
+  private starKey?: string;
+
+  preload(): void {
+    this.starKey = playing(); // the trail may have moved on by the time the last stars are banked
+    super.preload();
+  }
+
+  /** Record the stars won in this stage so far (a replay can only improve them). */
+  protected bank(stars: number): void { bankStars(this.starKey, stars); }
+
+  /** Leave the stage as won: record the stars and go back. Prefer `win()`. */
   protected finish(stars = 0): void {
-    bankStars(stars);
-    // Hub journeys are free roaming: any stage can be replayed, so nothing advances.
-    if (!currentJourney().hub) progress.index += 1;
-    this.fadeToNext(true);
+    this.bank(stars);
+    this.stageWon = true;
+    this.goBack();
   }
 
   /** The one way to celebrate: a banner and the earned stars, one jingle, then `finish()`. */
@@ -49,13 +59,8 @@ export abstract class StageScene extends GameScene {
     this.time.delayedCall(coins > 0 ? Math.max(ms, 2000) : ms, () => this.finish(stars));
   }
 
-  /** Fade out to the next scene: after finish() that is `advanceFlow()`, from the back button the hub. */
-  protected fadeToNext(finished: boolean): void {
-    this.fadeToScene(finished ? advanceFlow : hubScene);
-  }
-
-  /** What the ◀ button does: back to the map or the hub without finishing. A scene may bank what it has first. */
-  protected onBack(): void { this.fadeToNext(false); }
+  /** What the ◀ button does: back without winning. A scene may bank what it has first. */
+  protected onBack(): void { this.goBack(); }
 
   protected backdrop(color = CREAM): Phaser.GameObjects.Container {
     this.fadeInScene(color);

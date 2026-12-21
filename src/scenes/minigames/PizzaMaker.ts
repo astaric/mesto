@@ -16,7 +16,6 @@ import { loadArrangement, saveArrangement, swapPlaces } from './pizzaShelf';
 import { t } from '../../i18n';
 import { CREAM, INK } from '../../core/theme';
 import { earn, lose } from '../../core/profile';
-import { bankStars } from '../../core/stages';
 import { circleButton, coinCounter, outlined, type CoinCounter, band } from '../../core/ui';
 
 const PS = 0.64;                        // layer textures are 750px (500 @1.5x): 0.64 => 480px pizza
@@ -592,7 +591,7 @@ export class PizzaMaker extends StageScene {
     this.peeked = true; // paid: looking now costs nothing
     earn(coins);
     this.wallet.refresh();
-    if (!this.wrongOnce) bankStars(++this.clean);
+    if (!this.wrongOnce) this.bank(++this.clean);
     sfx.coin();
     const paid = this.add.container(HATCH.x, 560, [
       this.add.image(-60, 0, 'coin').setScale(0.7),

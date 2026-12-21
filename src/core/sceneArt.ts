@@ -1,14 +1,14 @@
 /** Which pictures each scene needs. A scene loads its own before `create()` (`GameScene.preload()`), and only those
  *  not loaded yet, so the game starts without waiting for all of `src/art`. `sceneArt.test.ts` checks the lists
  *  against the texture names in the code. */
-import { journeys, type JourneyId } from './stages';
+import { groups, type GroupId } from './stages';
 import type { SceneKey } from '../scenes/registry';
 
 /** Loaded by `Boot`: what the title screen and the shared HUD draw. No scene has to list these. */
 export const SHARED_ART: readonly string[] = ['city-icon', 'button', 'coin', 'star'];
 
-/** The signs and cards that show a journey's stages. */
-const icons = (id: JourneyId): string[] => journeys[id].stages.map((s) => s.icon);
+/** The signs and cards that show a group's stages. */
+const icons = (id: GroupId): string[] => groups[id].stages.map((s) => s.icon);
 
 /** A bought pet that walks along, in any coat. */
 const PETS = ['dog-*', 'hound-*', 'cat', 'bunny'];

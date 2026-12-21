@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { W } from '../core/layout';
-import { currentJourney, enterStage, progress, totalStars } from '../core/stages';
+import { groups, openStage, totalStars } from '../core/stages';
 import { petTexture, profile } from '../core/profile';
 import { sfx } from '../core/sfx';
 import { text } from '../core/touch';
@@ -30,16 +30,20 @@ export class CityHub extends GameScene {
 
   constructor() { super('CityHub'); }
 
+  private from?: string; // the stage id of the door to stand at; none: the start of the town
+
+  init(data: { door?: string }): void { this.from = data.door; }
+
   create(): void {
     this.fadeInScene(0x7fd69a);
     this.cameras.main.setBounds(0, -NORTH, WORLD_W, WORLD_H + NORTH);
 
-    const town = new TownView(this, currentJourney().stages);
+    const town = new TownView(this, groups.city.stages);
     this.walls = town.walls;
     this.doors = town.doors;
 
     // Player (+ the pet you bought, once you have one), starting at the door you just left.
-    const door = this.doors.find(d => d.stage.id === progress.building);
+    const door = this.doors.find(d => d.stage.id === this.from);
     const start = door ? exitPoint(door) : START;
     const shadow = this.add.ellipse(0, 0, 110, 36, 0x000000, 0.22);
     this.body = this.add.image(0, 0, 'person').setOrigin(0.5, 1).setScale(0.5);
@@ -158,13 +162,12 @@ export class CityHub extends GameScene {
 
   private enter(d: Door): void {
     const stage = d.stage;
-    const target = enterStage(stage);
     sfx.whoosh();
     this.path = [];
     this.marker.setVisible(false);
     this.tweens.add({ targets: this.player, x: d.x, y: d.y - 20, scale: 0.7, alpha: 0, duration: 450 });
     if (this.pet) this.tweens.add({ targets: this.pet, x: d.x, y: d.y, alpha: 0, duration: 450 });
-    this.fadeToScene(target.scene, target.data, 500);
+    this.openGame(() => openStage('city', stage, { scene: 'CityHub', data: { door: stage.id } }), 500);
   }
 
   private leaveTown(): void {

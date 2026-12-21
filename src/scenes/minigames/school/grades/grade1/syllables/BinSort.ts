@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { W } from '../../../../../../core/layout';
 import { StageScene } from '../../../../../../core/MiniGame';
+import { draggable } from '../../../../../../core/drag';
 import { sfx } from '../../../../../../core/sfx';
 import { starsFor } from '../../../../../../core/stars';
 import { INK } from '../../../../../../core/theme';
@@ -9,8 +10,10 @@ import { counter, hudTitle, type Counter } from '../../../../../../core/ui';
 import { t } from '../../../../../../i18n';
 import { grade1Forms, grade1Words } from '../../../../../../i18n/lessons/grade1Slovene';
 import { schoolCoins } from '../../../curriculum';
-import { WordCard } from '../../../WordCard';
-import { SORT_ROUNDS, buildSortCards, type SortCard, type SortKind } from './binSortLogic';
+import { CARD_FILL, WordCard } from '../../../WordCard';
+import { SORT_ROUNDS, buildSortCards, dropBin, type SortCard, type SortKind } from './binSortLogic';
+
+const CARD_Y = 640;
 
 interface Bin { glyph: string; label: string; fill: number }
 
@@ -24,6 +27,7 @@ export class BinSort extends StageScene {
   private locked = false;
   private goal!: Counter;
   private card?: WordCard;
+  private bins: Phaser.GameObjects.Container[] = [];
 
   constructor() { super('BinSort'); }
 
@@ -46,14 +50,32 @@ export class BinSort extends StageScene {
     const c = this.add.container(W / 2 + (answer === 0 ? -430 : 430), 1230, [bg, text(this, 0, -80, b.glyph, 150), text(this, 0, 90, b.label, 100)])
       .setSize(800, 380).setInteractive();
     c.on('pointerdown', () => this.pick(answer, c));
+    this.bins[answer] = c;
+  }
+
+  /** The long/short picture can also be dragged onto a bin; anywhere else, or the wrong bin, it goes back. */
+  private letDrag(card: WordCard): void {
+    draggable(card, () => {
+      if (this.locked || this.leaving) return;
+      const answer = dropBin(card.x - W / 2, card.y);
+      const right = answer === this.cards[this.round].answer;
+      if (answer !== null && right) { this.pick(answer, this.bins[answer]); return; }
+      this.tweens.add({
+        targets: card, x: W / 2, y: CARD_Y, duration: 250, ease: 'Back.out',
+        onComplete: () => { if (answer !== null) this.pick(answer, this.bins[answer]); },
+      });
+    });
+    // A wobble or a way back still running would pull the card from under the finger.
+    card.on('dragstart', () => { this.tweens.killTweensOf(card); card.setScale(1).paint(CARD_FILL); });
   }
 
   private showCard(): void {
     this.card?.destroy();
     this.locked = false;
     const c = this.cards[this.round];
-    this.card = new WordCard(this, W / 2, 640, 520, c.emoji);
+    this.card = new WordCard(this, W / 2, CARD_Y, 520, c.emoji);
     if (this.kind === 'formal') this.card.showCaption(c.word.toUpperCase());
+    else this.letDrag(this.card);
     this.tweens.add({ targets: this.card, scale: { from: 0.6, to: 1 }, duration: 300, ease: 'Back.out' });
   }
 
@@ -62,6 +84,7 @@ export class BinSort extends StageScene {
     const c = this.cards[this.round];
     if (answer === c.answer) {
       this.locked = true;
+      this.card.disableInteractive();
       sfx.ding();
       this.card.right();
       this.card.showCaption(c.syl ? c.syl.join(' - ').toUpperCase() : c.word.toUpperCase());

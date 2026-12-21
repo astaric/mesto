@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { grade1People, grade1Words } from '../../../../../../i18n/lessons/grade1Slovene';
 import { seeded } from '../../../testUtil';
-import { SORT_ROUNDS, buildSortCards, lengthAnswer } from './binSortLogic';
+import { SORT_ROUNDS, buildSortCards, dropBin, lengthAnswer } from './binSortLogic';
 
 describe('bin sort', () => {
   it('long is 3+ syllables, short is 1, two is never used', () => {
@@ -10,6 +10,13 @@ describe('bin sort', () => {
       if (w.syl.length === 2) expect(a).toBeNull();
       else expect(a).toBe(w.syl.length === 1 ? 1 : 0);
     }
+  });
+
+  it('takes a card let go over a bin, and none above or between them', () => {
+    expect(dropBin(-430, 1230)).toBe(0);
+    expect(dropBin(430, 1000)).toBe(1);
+    expect(dropBin(430, 640)).toBeNull();
+    expect(dropBin(0, 1230)).toBeNull();
   });
 
   it('builds balanced cards for both kinds', () => {

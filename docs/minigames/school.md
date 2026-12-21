@@ -34,8 +34,8 @@ Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misse
 - **Syllables** (`syllables/`), from the workbook (see `school-ideas.md`):
   - **Clap the syllables** and **Syllable dice** (`SyllableCount`, `data.mode` `clap`|`die`): clap once per syllable and tick;
     or pick the word whose syllable count equals a die (`syllableCountLogic.ts`).
-  - **Long or short word** (`BinSort`, `kind: 'length'`): sort cards into two bins; short = 1 syllable, long = 3+, two-syllable words never appear
-    (`binSortLogic.ts`).
+  - **Long or short word** (`BinSort`, `kind: 'length'`): sort cards into two bins; short = 1 syllable, long = 3+, two-syllable words never appear;
+    tap a bin or drag the picture onto it (vikaš/tikaš is tap only) (`binSortLogic.ts`).
   - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): a syllable on the board, six pictures, tap the two that start (end)
     with it; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
   - **Word chain** (`WordChain`): five boxes, the first filled; the last syllable pulses and the child picks, from six pictures, the one word that

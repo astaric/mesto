@@ -13,6 +13,13 @@ export function lengthAnswer(w: Word): 0 | 1 | null {
   return w.syl.length >= 3 ? 0 : null;
 }
 
+/** The bin a dragged card was let go over, from how far right of the middle and how far down its centre is; null
+ *  above the bins or between them. */
+export function dropBin(dx: number, y: number): 0 | 1 | null {
+  if (y < 900 || Math.abs(dx) < 100) return null;
+  return dx < 0 ? 0 : 1;
+}
+
 export function buildLengthCards(words: Word[], count: number, rng: () => number): SortCard[] {
   const long = shuffle(words.filter((w) => lengthAnswer(w) === 0), rng).slice(0, count / 2);
   const short = shuffle(words.filter((w) => lengthAnswer(w) === 1), rng).slice(0, count / 2);

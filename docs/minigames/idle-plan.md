@@ -23,7 +23,7 @@ Goal: open the scene on the iPad and judge the layout, the size of things and th
 - [x] `idleLayout.ts` (Phaser-free): zones, shed, 3 rows, 9 machine slots, aisles, stations, truck stops. Test (everything inside the map, slots inside rows, aisles between the rows, stops line up).
 - [x] `idleDraw.ts`: draws the whole world once, back to front, with flat placeholder blocks (ground, trees, shed wall, debarker, pile, 3 machines, storage, 6 empty lots, yard, trucks, forklifts) and a text label per zone.
 - [x] `IdleMill.ts` scene: world camera with drag-to-pan (tap still taps) and clamped bounds, an overview button (zoom out to the whole world), HUD camera with the top and bottom bands, back button, coins, six stock counters (static zeros).
-- [x] Wired in as a city stage `idle` (door on the country road, top row) with texts in `en.ts` and `sl.ts`, so it opens from the town and from the minigame list.
+- [x] Wired in as a city stage `idle` (door on the country road, top row) with texts in `en.ts` and `sl.ts` (now the idle folder's own), so it opens from the town and from the minigame list.
 - [x] Checked in the desktop browser: renders, drag pans, the overview button zooms out and back, the HUD buttons (back) still work, opens from the minigame list.
 - [ ] Look at it on the iPad; adjust sizes, margins, start view, label sizes. Known: the zone labels are drawn in the world and collide with the HUD bands at the start view.
 

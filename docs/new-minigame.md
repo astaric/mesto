@@ -3,46 +3,98 @@
 A recipe, so a new minigame does not start with reading the other ones. Read this and `src/scenes/minigames/barnyard/CowMilk.ts`
 (105 lines, a complete small game) and start writing. Open another scene only for the variant you need (see **Variants**).
 
-## The checklist (every new minigame touches these, nothing else is needed)
+## The checklist (a new game is a folder; nothing else lists it)
 
-1. **Scene** `src/scenes/minigames/<Name>.ts` (or a folder `<area>/` when it has several files): `class Name extends StageScene`,
-   `constructor() { super('Name'); }` (the key is the class name). Skeleton: see **Skeleton**.
-2. **Register** in `src/scenes/registry.ts`: one `import` and the class name in the `scenes` object. `SceneKey` is derived from it.
-3. **Stage** in `src/core/stages.ts`, `groups.city.stages`: `{ id, scene: 'Name', icon, label: 'stage.<id>' }`.
-   `icon` is a texture key (an SVG in `src/art`); `id` is unique in the group. It shows up in the `GameSelect` list by itself.
-   A stage that belongs behind another door (a stage map: `food`, `farm`, `octopus`; a lobby) goes into that group's `stages` instead and has no building.
-4. **Building** (town stages only) in `src/scenes/city/town.ts`, `spots`: a row with the **same `id`**
-   (`{ id, x, base: TOP_BASE | BOTTOM_BASE, w: 460, wall, roof, gable? }`). `city/draw.ts` draws it from the row, including the
-   door, sign (the stage's `icon` and `label`) and stars; there is nothing to draw by hand. Rows are full where
-   they are: `buildings in a row do not overlap` and `holds every farm building, inside the world` in `town.test.ts` tell you
-   when a position does not work (on the country road between `TOWN_E` and `FARM_X`
-   there is only the idle sawmill so far).
-   Things that are not a plain building (a gate, the lookout tower, the boat, the sawmill, the stadium, the time portal) have a `kind` and their own `add*` in `draw.ts`.
-5. **Text** in `src/i18n/en.ts` **and** `sl.ts` (the Slovene one is `Record<Key, string>`, so a missing key fails `tsc`):
+1. **Folder** `src/scenes/minigames/<area>/` (English, e.g. `bakery`). A game that belongs to one that is there (another sport,
+   another farm animal) goes into that folder instead and adds to its files.
+2. **Scene** `<Name>.ts` there: `class Name extends StageScene`, `constructor() { super('Name'); }` (the key is the class name).
+   Skeleton: see **Skeleton**.
+3. **`game.ts`** (no Phaser; see **The game files**): the names it adds, `art`, `town` or `groups`, `text`.
+4. **`scenes.ts`**: its classes. `tsc` asks for one per name in `game.ts`.
+5. **Text** `en.ts` **and** `sl.ts` (the Slovene one is `Record<keyof typeof en, string>`, so a missing key fails `tsc`):
    `stage.<id>` (label of the door/card) and `<id>.title` (the instruction at the top of the scene), plus whatever else shows.
    Namespaced keys, English key names, Slovene only as a value.
-6. **Art** (style: `art-style.md`) `src/art/<name>.svg`, English file names; a texture under the file name without extension. The art
-   is rasterised at 1.5x, so a sprite's display size is its SVG size times 1.5 times its scale. Reuse what exists first
-   (`ls src/art | grep <word>`). A texture key in a table that has no file fails a test (`src/test/art.ts`). The scene gets a row in `SCENE_ART` (`src/core/sceneArt.ts`, `[]` if it draws no picture of its own; `tsc` asks for it) naming every picture it draws.
-7. **Sound**: reuse `sfx.*` (list in `src/core/sfx.ts`: pop, boing, whoosh, chomp, burp, yay, beep, coin, poof, bang, cluck,
+6. **Stage**, in `game.ts`: `town: [{ id, scene: 'Name', icon, label: 'stage.<id>' }]`. `icon` is a texture key (an SVG in
+   `src/art`); `id` is unique in the town. It shows up in the `GameSelect` list by itself. A stage that belongs behind another
+   door (a stage map: `food`, `farm`, `octopus`; a lobby) goes into that group's `stages`, in the game that declares it, and has
+   no building.
+7. **Building** (town stages only) in `src/scenes/city/town.ts`, the one file outside the folder: a row of `spots` with the
+   **same `id`** (`{ id, x, base: TOP_BASE | BOTTOM_BASE, w: 460, wall, roof, gable? }`), placed in the list where the stage
+   should be in `GameSelect`. `city/draw.ts` draws it from the row, including the door, sign (the stage's `icon` and `label`)
+   and stars; there is nothing to draw by hand. Rows are full where they are: `buildings in a row do not overlap` and
+   `holds every farm building, inside the world` in `town.test.ts` tell you when a position does not work (on the country road
+   between `TOWN_E` and `FARM_X` there is only the idle sawmill so far). Things that are not a plain building (a gate, the
+   lookout tower, the boat, the sawmill, the stadium, the time portal) have a `kind` and their own `add*` in `draw.ts`.
+8. **Art** (style: `art-style.md`) `src/art/<name>.svg`, English file names; a texture under the file name without extension. The
+   art is rasterised at 1.5x, so a sprite's display size is its SVG size times 1.5 times its scale. Reuse what exists first
+   (`ls src/art | grep <word>`). A texture key in a table that has no file fails a test (`src/test/art.ts`). `art` in `game.ts`
+   names every picture each scene draws (`[]` if none of its own).
+9. **Sound**: reuse `sfx.*` (list in `src/core/sfx.ts`: pop, boing, whoosh, chomp, burp, yay, beep, coin, poof, bang, cluck,
    chop, crack, splash, sizzle, hurt, reload, click, growl, ding, chest, shotgun, moo, baa, snip, squirt, oink ...). A new
    sound is a one-line `tone()` entry in `sfx`.
-8. **Logic + test** when there are rules (counts, thresholds, scoring): a Phaser-free `<name>Logic.ts` and `<name>Logic.test.ts`
-   next to it (see `barnyard/barnyardLogic.ts`). The scene only draws and wires input. Never import Phaser in the logic file.
-9. **Docs**: one line in `CLAUDE.md` if it adds a rule the others must know, how shared parts work in `docs/architecture.md`; the game's own details go in
-   `docs/minigames/<area>.md` (create it if the game is new).
-10. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`; `?scene=<SceneKey>` opens it directly), `?check` reports no problems, commit.
+10. **Logic + test** when there are rules (counts, thresholds, scoring): a Phaser-free `<name>Logic.ts` and `<name>Logic.test.ts`
+    next to it (see `barnyard/barnyardLogic.ts`). The scene only draws and wires input. Never import Phaser in the logic file.
+11. **Docs**: one line in `CLAUDE.md` if it adds a rule the others must know, how shared parts work in `docs/architecture.md`; the
+    game's own details go in `docs/minigames/<area>.md` (create it if the game is new).
+12. **Done** = `npm run build` and `npm test` pass, the game was played in the browser (`preview_start` with `dev`;
+    `?scene=<SceneKey>` opens it directly), `?check` reports no problems, commit.
 
-Other things a game may need: a saved value (a module in the game's folder using `readSave()`/`writeSave()` from `core/save.ts`,
-with its section added to `Section` there; `resetProgress()` erases it with the rest), a shop first (`openStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
-`data` for reusing one scene with different settings (`Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do; a scene gets only the data it was opened with).
+Other things a game may need:
+
+- **A saved value**: a module in the folder using `readSave()`/`writeSave()` from `core/save.ts`, its section declared in
+  `game.ts` (`interface SaveSections { bakery: true }`); `resetProgress()` erases it with the rest.
+- **A shop first**: `via: () => 'BakeryShop'` on the stage (it returns `undefined` to go straight in), as the lookout and the forest gate.
+- **A screen that opens games of its own** (`GoldMine`, a league): `inner: { TheGame: 'TheScreen' }`, so `?scene=TheGame` leads back.
+- **One scene, different settings**: `Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do
+  (a scene gets only the data it was opened with).
+
+## The game files
+
+```ts
+// game.ts
+import { defineGame } from '../../../core/game';
+import { en } from './en';
+import { sl } from './sl';
+
+export type Scenes = 'Bakery';
+
+declare module '../../../core/names' {
+  interface TextKeys extends Record<keyof typeof en, true> {}
+  interface SceneNames extends Record<Scenes, true> {}
+  // a stage map or lobby of its own: interface GroupNames { bakery: true }
+}
+
+export default defineGame<Scenes>({
+  text: { en, sl },
+  art: { Bakery: ['bread', 'oven'] },
+  town: [{ id: 'bakery', scene: 'Bakery', icon: 'bread', label: 'stage.bakery' }],
+});
+```
+
+```ts
+// scenes.ts
+import type { SceneClass } from '../../registry';
+import type { Scenes } from './game';
+import { Bakery } from './Bakery';
+
+export default { Bakery } satisfies Record<Scenes, SceneClass>;
+```
+
+```ts
+// en.ts
+export const en = { 'stage.bakery': 'Bakery!', 'bakery.title': 'Bake the bread!' } as const;
+// sl.ts
+import type { en } from './en';
+export const sl: Record<keyof typeof en, string> = { 'stage.bakery': '…', 'bakery.title': '…' };
+```
 
 ## A sport in the stadium (a lobby)
 
-The stadium is a group with a `lobby` (`groups.stadium`, `lobby: 'Stadium'`): a new sport goes into its `stages` and has no building
-or town spot. The lobby (`stadium/Stadium.ts`) lays its cards out as two fixed rows of three with one colour each (`COLORS`), so a
-seventh sport needs a new layout there. Scene, registry, text, art, tests and `docs/minigames/stadium.md` as in the checklist.
-Another lobby like this one is a new `GroupId` with a `lobby`, behind a town stage with `inside`. The lobby is a `GameScene`: a card does
+The stadium is a group with a `lobby` (`groups.stadium` in `stadium/game.ts`): a new sport is a scene of that folder with an
+entry in the group's `stages`, and has no building or town spot. The lobby (`stadium/Stadium.ts`) lays its cards out as two
+fixed rows of three with one colour each (`COLORS`), so a seventh sport needs a new layout there. Scene, names, text, art,
+tests and `docs/minigames/stadium.md` as in the checklist. Another lobby like this one is a new group with a `lobby` in its
+game, behind a town stage with `inside`. The lobby is a `GameScene`: a card does
 `this.openGame(() => openStage(group, stage, { scene: <the lobby> }))` and ◀ does `this.goBack()`.
 
 ## Skeleton
@@ -100,7 +152,7 @@ Override `onBack()` to bank something before the ◀ button leaves.
 | Star rule | `starsFor(misses, limits = [2, 5])`: 3 stars <= 2 misses, 2 <= 5, else 1 | `core/stars.ts` |
 | Fade to another scene | `fadeToScene(keyOrFn, data?, ms?)` (a function is called after the fade); `fadeInScene(bg)` | `core/GameScene.ts` |
 | Colours and font | `INK`, `CREAM`, `FADE_RGB`, `FONT` (no literals in scenes) | `core/theme.ts` |
-| Kitchen / barn / meadow scenery | `tiledWall`, `puff` in `minigames/kitchen.ts`; `barnInterior`, `meadow`, `shelf` in `barnyard/scenery.ts` | |
+| Kitchen / barn / meadow scenery | `tiledWall`, `puff` in `minigames/shared/kitchen.ts`; `barnInterior`, `meadow`, `shelf` in `barnyard/scenery.ts` | |
 | Saved values | `readSave`/`writeSave` (a section of the one save), never `localStorage` | `core/save.ts` |
 
 Input: up to 3 simultaneous pointers. Audio starts from a tap (`unlockAudio()` is already called by the first button).
@@ -111,12 +163,12 @@ Depth is set by hand. The HUD is drawn over the whole world; within it the ◀ b
 
 | The game is like... | Look at |
 |---|---|
-| tap things until a count is reached | `barnyard/CowMilk.ts` (the reference), `EggCollect.ts` |
+| tap things until a count is reached | `barnyard/CowMilk.ts` (the reference), `barnyard/EggCollect.ts` |
 | drag over things | `barnyard/SheepShear.ts`; drag an item to a target: `barnyard/PigFeed.ts` |
-| things pop up, tap them | `barnyard/RabbitFeed.ts`, `FarmShoot.ts` (also data-driven via `Stage.data`) |
-| steer something sideways | `CrumbCatch.ts` (`dragX`); tap at the right moment: `FeedMonster.ts` (also takes `Stage.data`) |
-| order of steps (cook, build) | `PizzaMaker.ts` + `pizzaData.ts`, `Cook.ts`, `FishCut.ts` |
-| a shop | `SweetShop.ts`, `FishShop.ts`, `PetShop.ts`, `hunt/HuntShop.ts` |
+| things pop up, tap them | `barnyard/RabbitFeed.ts`, `barnyard/FarmShoot.ts` (also data-driven via `Stage.data`) |
+| steer something sideways | `kitchen/CrumbCatch.ts` (`dragX`); tap at the right moment: `kitchen/FeedMonster.ts` (also takes `Stage.data`) |
+| order of steps (cook, build) | `pizza/PizzaMaker.ts` + `pizzaData.ts`, `kitchen/Cook.ts`, `kitchen/FishCut.ts` |
+| a shop | `shops/SweetShop.ts`, `kitchen/FishShop.ts`, `shops/PetShop.ts`, `hunt/HuntShop.ts` |
 | walk around with a joystick | `hunt/HuntLookout.ts`, and the town `CityHub.ts` |
 | first-person / pseudo-3D | `forest/ForestRun.ts` (`docs/minigames/forest.md`) |
 
@@ -126,10 +178,10 @@ Depth is set by hand. The HUD is drawn over the whole world; within it the ◀ b
   in `create()`. So nothing survives in a field: what must outlive a play goes in a save or a module-level object. Open scenes with
   `fadeToScene`, `switchTo` or `reopen`, never with `scene.start` / `scene.restart` (a test and the scene itself refuse it).
 - `t()` inside `create()`/methods only; the language is read at startup and can change.
-- All code in English (identifiers, comments, file names, texture keys, ids). Slovene appears only as values in `sl.ts`.
+- All code in English (identifiers, comments, file names, texture keys, ids). Slovene appears only as values in the `sl.ts` files.
 - A scene that reacts to taps and also has a `Joystick` must ask `joy.owns(p)` first.
 - Do not switch scenes yourself to leave: use `win()` / `finish()` / the ◀ button, which go back to wherever the stage was opened from
   (town, lobby, stage map or minigame list; `docs/architecture.md`, Getting around). A menu that opens games of its own uses
   `openGame()` with `visit()`, as `GoldMine` does.
 - Record stars before the end with `this.bank(stars)`.
-- A new saved value is a new `Section` in `core/save.ts`, not a new localStorage key.
+- A new saved value is a new section of the one save (`SaveSections`, above), not a new localStorage key.

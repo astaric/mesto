@@ -20,7 +20,7 @@ src/i18n/lessons/*.ts         lesson material (words), not translated
 
 - Each exercise pays up to 5 coins: `win(stars, { pay: schoolCoins(stars) })` -> 0/1/3/5 coins for 0/1/2/3 stars.
   (`win`'s `pay` takes a number as well as `true`.)
-- Instructions and labels are translated (`school.*` in `en.ts` and `sl.ts`); lesson words are always Slovene and live in
+- Instructions and labels are translated (`school.*` in the school folder's `en.ts` and `sl.ts`); lesson words are always Slovene and live in
   `src/i18n/lessons/`. A grade for English later is a separate grade with its own lesson file.
 
 ## Exercises so far

@@ -18,7 +18,7 @@ updates the matching docs, and ticks its box here in the same commit as the last
   play start from fresh state by construction.
 - [x] **4. Simpler navigation.** Replace `journey`, `sub`, `index`, `building`, `solo`, `series`, `hub` and `eras` with
   "open a game, get a result, go back where you came from".
-- [ ] **5. Self-contained game folders.** Each game declares its own stages, art, text and saves, so adding one does not
+- [x] **5. Self-contained game folders.** Each game declares its own stages, art, text and saves, so adding one does not
   touch six shared files, and `core/` does not import from games. Large: may be moved over one game at a time.
 - [ ] **6. Shared interactions.** Drag-and-drop, shops, popups and scrolling lists as common parts, like the joystick and
   counters. Weigh plain HTML over the canvas for text-heavy screens such as the school.

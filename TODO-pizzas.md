@@ -11,7 +11,7 @@ This file lists the rest, with what is missing for each. (Slovene names below ar
 ## How to add one
 1. Draw any missing ingredient in `docs/minigames/pizza-art-sample.py` (many are already drafted there), have it agreed, add its id to the export and run it (see `docs/minigames/pizzeria.md`).
 2. Add the ingredient to `INGREDIENTS` in `pizzaData.ts`, and to the after-baking or baked-look sets if it belongs there.
-3. Add a `pizza.<id>` key to both `src/i18n/en.ts` and `sl.ts`, and the pizza to a row of `TIERS` (easy to hard: customer 1, 2, 3).
+3. Add a `pizza.<id>` key to both `en.ts` and `sl.ts` of `src/scenes/minigames/pizza/`, and the pizza to a row of `TIERS` (easy to hard: customer 1, 2, 3).
 
 ## Klasične
 - Calcone (folded pizza: needs a folded-shape variant; ham, mushrooms, sour cream)

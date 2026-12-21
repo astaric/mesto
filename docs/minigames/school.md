@@ -38,9 +38,9 @@ Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misse
     tap a bin or drag the picture onto it (vikaš/tikaš is tap only) (`binSortLogic.ts`).
   - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): six pictures, pictures only (no letters), find the two that start (end)
     with the same syllable: the first tap marks a picture, the second judges the pair; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
-  - **Word chain** (`WordChain`): the child first picks the first word out of six (each allows a chain of 4 or more); the chain is then the longest from that word, up to 8 different words, at most five boxes on screen (earlier ones slide out to the left); the child picks, from six pictures, the one word that
-    starts with the last syllable of the last picture. Pictures only, no words or syllables written. Chains are found by search over the word list (`longestChain`), so adding words adds chains; each tray has exactly one valid card
-    (`wordChainLogic.ts`).
+  - **Word chain** (`WordChain`): the child first picks the first word out of six (each allows a chain of 4 or more); the chain's length is that of the longest one from that word, up to 8 different words, at most five boxes on screen (earlier ones slide out to the left); the child picks, from six pictures, a word that
+    starts with the last syllable of the last picture. Up to three cards are right and the pick decides how the chain goes on; a word that fits but cannot reach the full length is not shown. Pictures only, no words or syllables written. Chains are found by search over the word list (`longestChain`), so adding words adds chains
+    (`wordChainLogic.ts`, `nextStep` builds each tray after the previous pick).
 - **Words** (`words/`): **School supplies** (`SchoolSupplies`, a named thing on the board, tap it among six; only the six that have an emoji)
   and **Vikaš or tikaš** (`BinSort`, `kind: 'formal'`: people cards into the red VIKAŠ / green TIKAŠ bin).
 

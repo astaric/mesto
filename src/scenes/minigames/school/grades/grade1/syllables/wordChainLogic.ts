@@ -8,16 +8,13 @@ export const MIN_LENGTH = 4;
 export const VIEW = 5;
 /** The number of pictures offered, both as first word and as next one. */
 export const TRAY = 6;
+/** The most right cards in a tray. */
+export const VALID = 3;
 
 /** One coin on top of the school pay for every word the chain has beyond five. */
 export const bonusCoins = (length: number): number => Math.max(0, length - 5);
 /** The first box on screen while `filled` pictures are in a chain of `length`. */
 export const viewStart = (filled: number, length: number): number => Math.max(0, Math.min(filled - (VIEW - 1), length - VIEW));
-
-/** The last picks of a chain: after `chain[i]` the child picks `chain[i + 1]` out of `tray`, the only card in it that
- *  starts with the syllable (or letter) `chain[i]` ends on. */
-export interface ChainStep { need: string; tray: Word[]; answer: number }
-export interface Chain { chain: Word[]; steps: ChainStep[] }
 
 /** What links two words: the next starts with the syllable, or the letter, the previous one ends on. */
 export type LinkBy = 'syllable' | 'letter';
@@ -33,12 +30,11 @@ const LINKS: Record<LinkBy, Link> = {
 /** Letters link so many words that not every chain can be tried: the search gives up here with the best so far. */
 const SEARCH_LIMIT = 20000;
 
-/** A random one of the longest chains found from `start`, up to `CHAIN_LENGTH` different words. */
-export function longestChain(words: Word[], start: Word, rng: () => number, by: LinkBy): Word[] {
+/** A random one of the longest chains found that begins with `head`, up to `CHAIN_LENGTH` different words. */
+function extend(words: Word[], head: Word[], rng: () => number, by: LinkBy): Word[] {
   const { pool, first, last } = LINKS[by];
-  if (!pool(start)) return [];
   const next = words.filter(pool);
-  let best: Word[] = [];
+  let best = head;
   let tried = 0;
   const walk = (path: Word[]): void => {
     if (path.length > best.length) best = path;
@@ -48,8 +44,13 @@ export function longestChain(words: Word[], start: Word, rng: () => number, by: 
       walk([...path, w]);
     }
   };
-  walk([start]);
+  walk(head);
   return best;
+}
+
+/** The chain planned from the first word: its length is the length the game is played to. */
+export function longestChain(words: Word[], start: Word, rng: () => number, by: LinkBy): Word[] {
+  return LINKS[by].pool(start) ? extend(words, [start], rng, by) : [];
 }
 
 /** The pictures to choose the first word from: each allows a chain of at least `MIN_LENGTH`. */
@@ -61,16 +62,25 @@ export function startWords(words: Word[], rng: () => number, by: LinkBy): Word[]
   return out;
 }
 
-export function buildChain(words: Word[], start: Word, rng: () => number, by: LinkBy): Chain {
-  const { first, last } = LINKS[by];
-  const chain = longestChain(words, start, rng, by);
-  if (chain.length === 0) throw new Error('no word chains');
-  const steps: ChainStep[] = [];
-  for (let i = 0; i + 1 < chain.length; i++) {
-    const need = last(chain[i]);
-    const wrong = shuffle(words.filter((w) => first(w) !== need && !chain.includes(w)), rng).slice(0, TRAY - 1);
-    const tray = shuffle([chain[i + 1], ...wrong], rng);
-    steps.push({ need, tray, answer: tray.indexOf(chain[i + 1]) });
+/** One pick: `plans[i]` is the chain the game goes on with if `tray[i]` is picked, `null` for a wrong card. */
+export interface ChainStep { need: string; tray: Word[]; plans: (Word[] | null)[] }
+
+/** The pick after the first `done` words of the planned chain `path`. Up to `VALID` cards start with the syllable
+ *  (or letter) the last picture ends on, and each of them still allows a chain as long as `path`; the other cards
+ *  do not start with it. A word that does but leads to a shorter chain is not shown. */
+export function nextStep(words: Word[], path: Word[], done: number, rng: () => number, by: LinkBy): ChainStep {
+  const { pool, first, last } = LINKS[by];
+  const played = path.slice(0, done);
+  const need = last(played[done - 1]);
+  const free = words.filter((w) => !played.includes(w));
+  // the planned word is known to work, so there is always a right card even if the search gives up on the others
+  const right = [{ word: path[done], plan: path }];
+  for (const word of shuffle(free.filter((w) => pool(w) && first(w) === need && w !== path[done]), rng)) {
+    if (right.length === VALID) break;
+    const plan = extend(words, [...played, word], rng, by);
+    if (plan.length >= path.length) right.push({ word, plan: plan.slice(0, path.length) });
   }
-  return { chain, steps };
+  const wrong = shuffle(free.filter((w) => first(w) !== need), rng).slice(0, TRAY - right.length);
+  const cards = shuffle([...right, ...wrong.map((word) => ({ word, plan: null }))], rng);
+  return { need, tray: cards.map((c) => c.word), plans: cards.map((c) => c.plan) };
 }

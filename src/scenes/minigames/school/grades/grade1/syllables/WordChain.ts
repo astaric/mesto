@@ -10,19 +10,21 @@ import { t } from '../../../../../../i18n';
 import { grade1Words, type Word } from '../../../../../../i18n/lessons/grade1Slovene';
 import { schoolCoins } from '../../../curriculum';
 import { WordCard } from '../../../WordCard';
-import { VIEW, bonusCoins, buildChain, startWords, viewStart, type Chain, type LinkBy } from './wordChainLogic';
+import { VIEW, bonusCoins, longestChain, nextStep, startWords, viewStart, type ChainStep, type LinkBy } from './wordChainLogic';
 
 const BOX = 290;
 const BOX_GAP = 40;
 const TRAY_CARD = 380;
 
 /** Grade 1 Slovene, the word chain of the syllable course and of the letter course (`by`): the child picks the first word of a chain, then, out of six
- *  pictures each time, the word that starts with its last syllable (or letter), until the chain is complete. Only the last few boxes
- *  are on screen; earlier ones slide out to the left. Pictures only: no words or syllables are written, so the child has
+ *  pictures each time, a word that starts with its last syllable (or letter), until the chain is complete. Several cards may be right:
+ *  the one picked decides what the chain goes on with. Only the last few boxes are on screen; earlier ones slide out to the left. Pictures only: no words or syllables are written, so the child has
  *  to hear them. */
 export class WordChain extends StageScene {
   private by: LinkBy = 'syllable';
-  private chain!: Chain;
+  /** The planned chain: the pictures picked so far, then one way to finish it. */
+  private path: Word[] = [];
+  private current!: ChainStep;
   private step = 0;
   private misses = 0;
   private locked = false;
@@ -38,10 +40,10 @@ export class WordChain extends StageScene {
 
   /** Where the `slot`th box on screen sits; a chain shorter than the screen is centred. */
   private slotX(slot: number): number {
-    return W / 2 + (slot - (Math.min(VIEW, this.chain.chain.length) - 1) / 2) * (BOX + BOX_GAP);
+    return W / 2 + (slot - (Math.min(VIEW, this.path.length) - 1) / 2) * (BOX + BOX_GAP);
   }
 
-  private viewAt(filled: number): number { return viewStart(filled, this.chain.chain.length); }
+  private viewAt(filled: number): number { return viewStart(filled, this.path.length); }
 
   create(): void {
     this.backdrop(0xfff3d6);
@@ -60,17 +62,17 @@ export class WordChain extends StageScene {
 
   /** The first word is chosen: lay out the boxes of its chain. */
   private start(word: Word): void {
-    if (this.chain || this.leaving) return;
-    this.chain = buildChain(grade1Words, word, Math.random, this.by);
+    if (this.path.length || this.leaving) return;
+    this.path = longestChain(grade1Words, word, Math.random, this.by);
     sfx.pop();
     this.title.setText(t('school.chain.title'));
-    this.goal = counter(this, this.chain.chain.length - 1);
-    this.chain.chain.forEach((_, i) => {
+    this.goal = counter(this, this.path.length - 1);
+    this.path.forEach((_, i) => {
       const link = this.add.container(this.slotX(i), 440, [this.add.rectangle(0, 0, BOX, BOX, 0xffffff, 0.5).setStrokeStyle(8, INK)]);
       if (i > 0) link.add(text(this, -(BOX + BOX_GAP) / 2, 0, '›', 90));
       this.links.push(link.setVisible(i < VIEW));
     });
-    this.fill(0, this.chain.chain[0]);
+    this.fill(0, this.path[0]);
     this.showStep();
   }
 
@@ -96,30 +98,32 @@ export class WordChain extends StageScene {
 
   private showStep(): void {
     this.locked = false;
-    this.showTray(this.chain.steps[this.step].tray, (_, i, card) => this.pick(i, card));
+    this.current = nextStep(grade1Words, this.path, this.step + 1, Math.random, this.by);
+    this.showTray(this.current.tray, (_, i, card) => this.pick(i, card));
   }
 
   private pick(i: number, card: WordCard): void {
     if (this.locked || this.leaving) return;
-    const s = this.chain.steps[this.step];
-    if (i !== s.answer) {
+    const plan = this.current.plans[i];
+    if (!plan) {
       this.misses++;
       sfx.boing();
       card.wrong();
       return;
     }
     this.locked = true;
+    this.path = plan;
     sfx.ding();
     this.tweens.add({
       targets: card, x: this.slotX(this.step + 1 - this.viewAt(this.step + 1)), y: 440, scale: BOX / TRAY_CARD, duration: 450, ease: 'Sine.inOut',
       onComplete: () => {
         card.destroy();
-        this.fill(this.step + 1, this.chain.chain[this.step + 1]);
+        this.fill(this.step + 1, this.path[this.step + 1]);
         this.goal.add();
         this.step++;
-        if (this.step >= this.chain.chain.length - 1) {
+        if (this.step >= this.path.length - 1) {
           const stars = starsFor(this.misses);
-          this.time.delayedCall(500, () => this.win(stars, { pay: schoolCoins(stars) + bonusCoins(this.chain.chain.length) }));
+          this.time.delayedCall(500, () => this.win(stars, { pay: schoolCoins(stars) + bonusCoins(this.path.length) }));
         } else this.slide(() => this.showStep());
       },
     });

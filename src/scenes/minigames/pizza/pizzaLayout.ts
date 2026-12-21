@@ -1,8 +1,9 @@
 /** Where things are on the pizzeria's prep line (design coordinates), and what a finger is over. */
+import { inside, type Box } from '../../../core/box';
 import { H, W } from '../../../core/layout';
 import { INGREDIENTS, isAfterBake, type Ingredient } from './pizzaData';
 
-export interface Box { x: number; y: number; w: number; h: number }
+export type { Box };
 export interface Tin extends Box { k: Ingredient }
 
 /** The pizza on the marble board. */
@@ -13,6 +14,8 @@ export const OVEN: Box = { x: 1770, y: 345, w: 460, h: 510 };
 /** The part of the counter for the things that go on after baking: three tins by three. */
 export const SHELF: Box = { x: 1719, y: 1240, w: 600, h: 430 };
 export const BIN = { x: 1919, y: 1385, r: 75 }; // the ninth place of the after-baking block
+/** A tap here empties the board into the bin. */
+const BIN_TAP: Box = { x: BIN.x, y: BIN.y, w: 200, h: 200 };
 /** Where letting go of the pizza throws it away: more generous than the bin's drawing. */
 const BIN_DROP: Box = { x: BIN.x, y: BIN.y, w: 320, h: 320 };
 /** The order ticket, hanging between the window and the oven. */
@@ -46,7 +49,6 @@ export const TINS: Tin[] = [
   ...late.map((k, i) => ({ k, x: 1519 + (i % 3) * 200, y: 1095 + Math.floor(i / 3) * 145, w: 190, h: 135 })),
 ];
 
-const inside = (b: Box, x: number, y: number): boolean => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2;
 const near = (x: number, y: number, r: number): boolean => Math.hypot(x - BOARD.x, y - BOARD.y) <= r;
 
 /** The index in `TINS` of the place under the finger. */
@@ -56,6 +58,7 @@ export const onBoard = (x: number, y: number): boolean => near(x, y, DROP_RADIUS
 export const onPizza = (x: number, y: number): boolean => near(x, y, GRAB_RADIUS);
 export const onTicket = (x: number, y: number): boolean => inside(TICKET, x, y);
 export const onHatch = (x: number, y: number): boolean => inside(HATCH, x, y);
+export const onBin = (x: number, y: number): boolean => inside(BIN_TAP, x, y);
 /** Which of the first `count` menu cells is under the finger; the title bar hides what scrolled under it. */
 export const menuAt = (x: number, y: number, count: number, scroll = 0): number | undefined =>
   y <= MENU_BAR.h ? undefined : Array.from({ length: count }, (_, i) => i).find((i) => inside(menuCell(i, scroll), x, y));

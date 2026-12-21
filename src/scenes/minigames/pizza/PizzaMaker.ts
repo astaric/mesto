@@ -5,21 +5,20 @@ import { sfx } from '../../../core/sfx';
 import { text } from '../../../core/touch';
 import { puff, tiledWall } from '../shared/kitchen';
 import {
-  TIERS, canAdd, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, mistakes, ovenLook, payOf, stackRank, BIN_FEE, PEEK_FEE, WRONG_FEE,
-  type Ingredient, type Look, type Mistake, type Pizza,
+  TIERS, hasBakedLook, ingredientList, ingredientName, isAfterBake, layerTexture, layersOf, maxPieces, ovenLook, stackRank,
+  type Ingredient, type Look, type Mistake,
 } from './pizzaData';
 import { PER_DROP, placed, toScreen } from './pizzaScatter';
 import { mistakeBubble } from './pizzaBubble';
-import { loadRotation, randomPizza, saveRotation, toggle } from './pizzaRotation';
-import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, MENU_BAR, MENU_BACK, maxMenuScroll, menuAt, menuCell, onBoard, onHatch, onPizza, onTicket, pizzaTarget, placeAt, type Box, type Tin } from './pizzaLayout';
-import { loadArrangement, saveArrangement, swapPlaces } from './pizzaShelf';
+import { BIN, BOARD, HATCH, OVEN, SHELF, TICKET, TINS, MENU_BAR, MENU_BACK, menuCell, type Tin } from './pizzaLayout';
+import {
+  FLIP_MS, FROM_OVEN_MS, GUEST_IN_MS, GUEST_OUT_MS, TO_BIN_MS, TO_GUEST_MS, TO_OVEN_MS, UNFOLD_MS,
+  PizzaSim, type PizzaEvent,
+} from './pizzaSim';
 import { t } from '../../../i18n';
 import { CREAM, INK } from '../../../core/theme';
-import { earn, lose } from '../../../core/profile';
 import { circleButton, coinCounter, outlined, type CoinCounter, band } from '../../../core/ui';
-import { carrier, isTap, type Carrier } from '../../../core/drag';
 import { popup, type Popup } from '../../../core/popup';
-import { scrollList, type ScrollList } from '../../../core/scrollList';
 
 const PS = 0.64;                        // layer textures are 750px (500 @1.5x): 0.64 => 480px pizza
 const COUNTER_Y = 590;
@@ -29,8 +28,6 @@ const GUEST_HIDDEN_Y = 1050;            // ducked below the counter
 const ICON = 124;                       // the longer side of an ingredient in its tin
 const GHOST = 200;                      // ... and while it is dragged
 const LIFT = 70;                        // what is dragged rides above the finger, so it can be seen
-const TAP_SLOP = 30;                    // a finger that moved less than this tapped
-const HOLD_MS = 600;                    // a press on the guest this long opens the menu
 const DARKEN_MS = 1000;                 // prosciutto darkening from the heat of the pizza
 const MOUTH_AT = { x: HATCH.x, y: 355 };  // the guest's mouth
 const HOT: ReadonlySet<Ingredient> = new Set<Ingredient>(['feferoni', 'tabasco']);
@@ -61,51 +58,114 @@ function buildPizza(scene: Phaser.Scene, x: number, y: number, s: number, keys: 
  * into the oven, and again to the window. Every tin is always open, and a tap on the ticket lists what the order needs.
  * A long press on the guest opens a menu to
  * tick which pizzas customers order. A wrong pizza means the same customer orders again; dragging it to the bin starts it over.
+ * The game itself is in pizzaSim.ts; this scene draws it and gives it the fingers.
  */
 export class PizzaMaker extends StageScene {
-  private served = 0;                   // customers who got their pizza
-  private clean = 0;                    // ... at the first try; these are the stage's stars
+  private sim!: PizzaSim;
   private wallet!: CoinCounter;
-  private wrongOnce = false;
-  private peeked = false;               // the list was looked up for this order (or it is already paid): it pays less
-  private order: Ingredient[] = [];
-  private want!: Pizza;
-  private rotation = loadRotation();     // the pizzas customers order
-  private busy = true;
-  private baked = false;
-  private inOven = 0;                   // pieces that were on the pizza when it was baked
-  private hand!: Carrier;               // carries an ingredient out of its tin, or the whole pizza
-  private arrangement = loadArrangement(); // the ingredient of every tin place
+  private ghost?: Phaser.GameObjects.Image;        // the ingredient being carried
   private tinViews: Phaser.GameObjects.Container[] = [];
-  private hold?: { id: number; timer: Phaser.Time.TimerEvent };
   private menu?: Popup;
   private menuList!: Phaser.GameObjects.Container; // the cards, moved up as the menu scrolls
-  private menuScroll?: ScrollList;
   private bubble?: Phaser.GameObjects.Container;
-  private bubbleAt = 0;                 // when it opened: a tap right away is not an answer to it
   private pizza!: Phaser.GameObjects.Container;
+  private bin!: Phaser.GameObjects.Container;
   private customer?: Phaser.GameObjects.Image;
   private ticket?: Phaser.GameObjects.Container;
+  private mark?: Phaser.GameObjects.Image;         // right or wrong, over the window
   private hint!: Phaser.GameObjects.Graphics;
+  private hinted?: object;                         // what the glow is drawn around
   private glow!: Phaser.GameObjects.Ellipse;
 
   constructor() { super('PizzaMaker'); }
 
   create(): void {
+    this.sim = new PizzaSim({ emit: (e) => this.on(e), closed: () => this.leaving });
     this.backdrop(0xfff1c9);
     this.buildKitchen();
     this.wallet = coinCounter(this);
     this.pizza = buildPizza(this, BOARD.x, BOARD.y, PS, []).setDepth(4);
+    this.sim.listen(this.input);
+    this.sim.start();
+  }
 
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.grab(p));
-    this.hand = carrier(this.input);
-    // a finger that moves off the guest, or lifts, was not a long press
-    const release = (p: Phaser.Input.Pointer): void => { if (this.hold?.id === p.id) this.endHold(); };
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => { if (!isTap(p, TAP_SLOP)) release(p); });
-    this.input.on('pointerup', release);
-    this.input.on('pointerupoutside', release);
+  update(_time: number, delta: number): void {
+    this.sim.update(delta);
+    this.drawHint();
+  }
 
-    this.nextCustomer();
+  // ---------- what happens in the pizzeria ----------
+
+  private on(e: PizzaEvent): void {
+    switch (e.type) {
+      case 'guest': this.showGuest(e.look); break;
+      case 'order': this.showOrder(); break;
+      case 'flip': this.showFlip(); break;
+      case 'loss': this.showFine(e.at, e.coins); break;
+      case 'lift': this.ghost = fit(this.add.image(e.x, e.y - LIFT, `pizza-ico-${e.tin.k}`), GHOST).setDepth(10); break;
+      case 'carry': this.ghost?.setPosition(e.x, e.y - LIFT); break;
+      case 'letGo': this.ghost?.destroy(); this.ghost = undefined; break;
+      case 'flyBack': {
+        const ghost = this.ghost!;
+        this.ghost = undefined;
+        this.tweens.add({ targets: ghost, x: e.tin.x, y: e.tin.y, alpha: 0, duration: 250, onComplete: () => ghost.destroy() });
+        break;
+      }
+      case 'swapped': this.showSwap(e.from, e.to); break;
+      case 'added': this.showLayer(e.k); break;
+      case 'full': sfx.boing(); break;
+      case 'pizzaLifted':
+        this.tweens.killTweensOf(this.pizza);
+        this.pizza.setPosition(BOARD.x, BOARD.y).setScale(0.8).setDepth(10);
+        break;
+      case 'pizzaMoved':
+        this.pizza.setPosition(BOARD.x + e.dx, BOARD.y + e.dy).setScale(e.overBin ? 0.4 : 0.8); // small over the bin, so the bin shows
+        break;
+      case 'pizzaPutBack':
+        if (e.refused) sfx.boing();
+        this.putBack();
+        break;
+      case 'binTapped':
+        sfx.whoosh();
+        this.tweens.add({ targets: this.bin, scale: 0.85, duration: 80, yoyo: true });
+        break;
+      case 'binned':
+        sfx.whoosh();
+        this.tweens.add({ targets: this.pizza, x: BIN.x, y: BIN.y, scale: 0.1, alpha: 0, duration: TO_BIN_MS, ease: 'Cubic.in' });
+        break;
+      case 'cleared': this.clearPizza(); break;
+      case 'toOven':
+        sfx.whoosh();
+        this.tweens.add({ targets: this.pizza, x: MOUTH.x, y: MOUTH.y + 40, scale: 0.35, duration: TO_OVEN_MS, ease: 'Cubic.in' });
+        break;
+      case 'inOven': this.showBaking(); break;
+      case 'baked': this.showBaked(); break;
+      case 'toGuest': this.tweens.add({ targets: this.pizza, x: HATCH.x, y: 470, scale: 0.55, duration: TO_GUEST_MS }); break;
+      case 'verdict': this.showVerdict(!e.wrong.length); break;
+      case 'paid': this.showPay(e.coins); break;
+      case 'star': this.bank(e.stars); break;
+      case 'leaving': this.showLeaving(); break;
+      case 'gone': this.customer!.destroy(); break;
+      case 'complaint': this.complain(e.wrong); break;
+      case 'bubbleClosed':
+        sfx.pop();
+        this.bubble!.destroy();
+        this.bubble = undefined;
+        break;
+      case 'menu': this.showMenu(); break;
+      case 'menuScrolled': this.menuList.y = -e.pos; break;
+      case 'ticked': sfx.pop(); this.showTicks(); break;
+      case 'menuRefused': sfx.boing(); break;
+      case 'menuClosed':
+        sfx.pop();
+        this.menu!.close();
+        this.menu = undefined;
+        if (!this.sim.rotation.has(this.sim.want.id)) {   // that order is taken down, another follows
+          this.tweens.killTweensOf(this.ticket!);
+          this.ticket!.destroy();
+        }
+        break;
+    }
   }
 
   /** Everything that does not move: wall, window, oven, counter, shelf, tins and bin. */
@@ -131,16 +191,8 @@ export class PizzaMaker extends StageScene {
 
     TINS.forEach((tin, i) => this.makeTin(tin, i));
 
-    const bin = this.add.container(BIN.x, BIN.y).setDepth(5);
-    bin.add([this.add.circle(0, 0, BIN.r, 0xffffff).setStrokeStyle(10, INK), text(this, 0, 4, '🗑', 80)]);
-    bin.setSize(200, 200).setInteractive();
-    bin.on('pointerdown', () => {
-      if (this.busy || !this.order.length) return;
-      sfx.whoosh();
-      this.tweens.add({ targets: bin, scale: 0.85, duration: 80, yoyo: true });
-      this.fine(BIN_FEE, BIN.x - 90, BIN.y - 150);
-      this.resetPizza();
-    });
+    this.bin = this.add.container(BIN.x, BIN.y).setDepth(5);
+    this.bin.add([this.add.circle(0, 0, BIN.r, 0xffffff).setStrokeStyle(10, INK), text(this, 0, 4, '🗑', 80)]);
 
     this.hint = this.add.graphics().setDepth(3).setVisible(false);
     this.tweens.add({ targets: this.hint, alpha: { from: 1, to: 0.2 }, duration: 600, yoyo: true, repeat: -1 });
@@ -161,14 +213,11 @@ export class PizzaMaker extends StageScene {
   private fillTin(place: number): void {
     const view = this.tinViews[place];
     view.list.slice(1).forEach((o) => o.destroy());
-    const icon = fit(this.add.image(0, 8, `pizza-ico-${this.arrangement[place]}`), Math.min(ICON, TINS[place].h - 32));
+    const icon = fit(this.add.image(0, 8, `pizza-ico-${this.sim.arrangement[place]}`), Math.min(ICON, TINS[place].h - 32));
     view.add(icon);
   }
 
-  /** Dropping one tin's ingredient on another's place swaps the two, for good. */
-  private swapTins(from: number, to: number): void {
-    if (!swapPlaces(this.arrangement, from, to)) return;
-    saveArrangement(this.arrangement);
+  private showSwap(from: number, to: number): void {
     this.fillTin(from); this.fillTin(to);
     sfx.pop();
     for (const i of [from, to]) {
@@ -178,79 +227,12 @@ export class PizzaMaker extends StageScene {
   }
 
   /** The glow on where the pizza goes next. */
-  private refresh(): void {
-    const next: Box | undefined = this.busy || !this.order.length ? undefined : this.baked ? HATCH : OVEN;
+  private drawHint(): void {
+    const next = this.sim.next;
+    if (next === this.hinted) return;
+    this.hinted = next;
     this.hint.clear().setVisible(!!next);
     if (next) this.hint.lineStyle(20, 0xffc83d).strokeRoundedRect(next.x - next.w / 2, next.y - next.h / 2, next.w, next.h, 40);
-  }
-
-  private grab(p: Phaser.Input.Pointer): void {
-    if (this.leaving) return;
-    if (this.menu) return; // the list takes the finger (`openMenu`)
-    if (this.bubble) { this.closeBubble(); return; }
-    if (this.ticket && onTicket(p.worldX, p.worldY)) { this.flipTicket(); return; } // reading is always allowed
-    if (this.busy || this.hand.busy) return;
-    if (onHatch(p.worldX, p.worldY)) {
-      this.endHold();
-      this.hold = { id: p.id, timer: this.time.delayedCall(HOLD_MS, () => this.openMenu()) };
-      return;
-    }
-    const place = placeAt(p.worldX, p.worldY);
-    if (place >= 0) this.takeIngredient(p, place);
-    else if (this.order.length && onPizza(p.worldX, p.worldY)) this.takePizza(p);
-  }
-
-  private endHold(): void {
-    this.hold?.timer.remove();
-    this.hold = undefined;
-  }
-
-  private takeIngredient(p: Phaser.Input.Pointer, place: number): void {
-    const tin: Tin = { ...TINS[place], k: this.arrangement[place] };
-    const ghost = fit(this.add.image(p.worldX, p.worldY - LIFT, `pizza-ico-${tin.k}`), GHOST).setDepth(10);
-    this.hand.take(p, {
-      move: (to) => ghost.setPosition(to.worldX, to.worldY - LIFT),
-      drop: (at) => this.dropIngredient(tin, place, ghost, at),
-      cancel: () => ghost.destroy(),
-    });
-  }
-
-  private takePizza(p: Phaser.Input.Pointer): void {
-    const fromX = p.worldX, fromY = p.worldY;
-    this.tweens.killTweensOf(this.pizza);
-    this.pizza.setPosition(BOARD.x, BOARD.y).setScale(0.8).setDepth(10);
-    this.hand.take(p, {
-      move: (to) => {
-        this.pizza.setPosition(BOARD.x + to.worldX - fromX, BOARD.y + to.worldY - fromY);
-        this.pizza.setScale(pizzaTarget(to.worldX, to.worldY) === 'bin' ? 0.4 : 0.8); // small over the bin, so the bin shows
-      },
-      drop: (at) => this.dropPizza(at),
-    });
-  }
-
-  /** A tap sends the pizza on: into the oven, or baked, to the guest. */
-  private dropPizza(p: Phaser.Input.Pointer): void {
-    const target = isTap(p, TAP_SLOP) ? (this.baked ? 'guest' : 'oven') : pizzaTarget(p.worldX, p.worldY);
-    if (target === 'oven' && !this.baked) this.bake();
-    else if (target === 'guest' && this.baked) this.serve();
-    else if (target === 'bin') this.trash();
-    else {
-      if (target) sfx.boing();
-      this.putBack();
-    }
-  }
-
-  private dropIngredient(tin: Tin, place: number, ghost: Phaser.GameObjects.Image, p: Phaser.Input.Pointer): void {
-    const other = placeAt(p.worldX, p.worldY);
-    if (other >= 0 && other !== place) { ghost.destroy(); this.swapTins(place, other); return; }
-    const landed = isTap(p, TAP_SLOP) || onBoard(p.worldX, p.worldY); // tapped, or dragged onto the pizza
-    if (landed && canAdd(tin.k, this.order)) {
-      ghost.destroy();
-      this.addLayer(tin.k);
-      return;
-    }
-    if (landed) sfx.boing(); // no room left
-    this.tweens.add({ targets: ghost, x: tin.x, y: tin.y, alpha: 0, duration: 250, onComplete: () => ghost.destroy() });
   }
 
   private putBack(): void {
@@ -260,24 +242,10 @@ export class PizzaMaker extends StageScene {
     });
   }
 
-  private trash(): void {
-    this.fine(BIN_FEE, BIN.x - 90, BIN.y - 150);
-    this.busy = true;
-    this.refresh();
-    sfx.whoosh();
-    this.tweens.add({
-      targets: this.pizza, x: BIN.x, y: BIN.y, scale: 0.1, alpha: 0, duration: 250, ease: 'Cubic.in',
-      onComplete: () => {
-        this.busy = false;
-        this.resetPizza();
-      },
-    });
-  }
-
-  private addLayer(k: Ingredient): void {
-    this.order.push(k);
+  /** The ingredient just put on: a new drawing, or one more piece of a layer that is there. */
+  private showLayer(k: Ingredient): void {
     sfx.pop();
-    const n = taps(this.order, k);
+    const n = taps(this.sim.order, k);
     // One more piece of a repeated ingredient is a new drawing of the same layer.
     const same = maxPieces(k) > 1 && n > 1 ? this.layers().find((img) => img.getData('k') === k) : undefined;
     if (same) {
@@ -287,14 +255,14 @@ export class PizzaMaker extends StageScene {
     } else {
       this.dropLayer(k);
     }
-    this.refresh();
   }
 
   private dropLayer(k: Ingredient): void {
     // Everything lands as it comes from the tin; on a baked pizza the heat then darkens the prosciutto.
-    const warms = this.baked && isAfterBake(k) && hasBakedLook(k);
+    const { baked, order } = this.sim;
+    const warms = baked && isAfterBake(k) && hasBakedLook(k);
     const images = PER_DROP[k]
-      ? addPieces(this, this.order, this.order.length - 1, PS, 'fresh')
+      ? addPieces(this, order, order.length - 1, PS, 'fresh')
       : [this.add.image(0, 0, layerTexture(k, 'fresh')).setData('k', k)];
     images.forEach((img, n) => {
       const { y } = img;
@@ -319,7 +287,8 @@ export class PizzaMaker extends StageScene {
   /** The texture of an image already on the pizza, in the given look. */
   private textureOf(img: Phaser.GameObjects.Image, look: Look): string {
     const { k, i, j } = img.data.getAll() as { k: Ingredient; i?: number; j?: number };
-    return i === undefined ? layerTexture(k, look, taps(this.order, k)) : placed(this.order, i, look)[j!].key;
+    const { order } = this.sim;
+    return i === undefined ? layerTexture(k, look, taps(order, k)) : placed(order, i, look)[j!].key;
   }
 
   private addToPizza(img: Phaser.GameObjects.Image): void {
@@ -334,42 +303,23 @@ export class PizzaMaker extends StageScene {
   }
 
   /** Throw away the layers (not the dough) and return the pizza to the board. */
-  private resetPizza(): void {
-    this.hand.cancel();
+  private clearPizza(): void {
     this.tweens.killTweensOf(this.pizza);
     this.pizza.setPosition(BOARD.x, BOARD.y).setScale(1).setAlpha(1).setDepth(4);
     for (const img of this.layers()) {
       this.tweens.killTweensOf(img);
       img.destroy();
     }
-    this.order = [];
-    this.baked = false;
-    this.refresh();
   }
 
-  private nextCustomer(): void {
-    this.want = randomPizza(this.rotation);
-    this.wrongOnce = false;
-    this.peeked = false;
-    this.busy = true;
-    this.customer = this.add.image(HATCH.x, GUEST_HIDDEN_Y, `pizza-guest-${(this.served % TIERS.length) + 1}`).setOrigin(0.5, 1).setDepth(1);
+  private showGuest(look: number): void {
+    this.customer = this.add.image(HATCH.x, GUEST_HIDDEN_Y, `pizza-guest-${look}`).setOrigin(0.5, 1).setDepth(1);
     this.customer.setScale(360 / this.customer.height);
-    this.tweens.add({
-      targets: this.customer, y: GUEST_Y, duration: 600, ease: 'Back.out',
-      onComplete: () => {
-        this.showOrder();
-        this.busy = false;
-        this.refresh();
-      },
-    });
+    this.tweens.add({ targets: this.customer, y: GUEST_Y, duration: GUEST_IN_MS, ease: 'Back.out' });
   }
 
-  /** A long press on the guest: every pizza, to tick which ones customers order. */
-  private openMenu(): void {
-    this.hold = undefined;
-    if (this.busy || this.hand.busy || this.leaving) return; // another finger got busy meanwhile
-    this.busy = true;
-    this.refresh();
+  /** Every pizza, to tick which ones customers order. */
+  private showMenu(): void {
     sfx.pop();
     const cards = TIERS.flat().map((pizza, i) => {
       const { x, y, w, h } = menuCell(i);
@@ -385,53 +335,20 @@ export class PizzaMaker extends StageScene {
     const bar = band(this, 0, MENU_BAR.h, CREAM);
     const edge = this.add.rectangle(MENU_BAR.x, MENU_BAR.h, MENU_BAR.w + 2 * BLEED, 8, INK);
     const title = text(this, MENU_BAR.x, MENU_BAR.y, t('pizza.menu'), 72);
-    const back = circleButton(this, '◀', () => this.closeMenu(), MENU_BACK);
-    // on the HUD: it covers the wallet and ◀, and its shade keeps them and the bin from being tapped
+    const back = circleButton(this, '◀', () => this.sim.closeMenu(), MENU_BACK);
+    // on the HUD: it covers the wallet and ◀, and its shade keeps them from being tapped
     this.menu = popup(this, { depth: 9500, dim: 0.75, color: INK, hud: true });
     this.menu.box.add([this.menuList, bar, edge, title, back]);
-    this.menuScroll = scrollList(this.input, {
-      max: () => maxMenuScroll(TIERS.flat().length),
-      onScroll: (y) => { this.menuList.y = -y; },
-      slop: TAP_SLOP,
-      oneFinger: true,
-      onTap: (p) => this.choose(p),
-    });
     this.showTicks();
   }
 
   private showTicks(): void {
     for (const { id } of TIERS.flat()) {
       const card = this.menuList.getByName(id) as Phaser.GameObjects.Container;
-      const on = this.rotation.has(id);
+      const on = this.sim.rotation.has(id);
       (card.getByName('face') as Phaser.GameObjects.Container).setAlpha(on ? 1 : 0.35);
       (card.getByName('tick') as Phaser.GameObjects.Image).setVisible(on);
     }
-  }
-
-  /** A tap on a pizza in the menu ticks or unticks it; the ◀ in the title bar closes the menu. */
-  private choose(p: Phaser.Input.Pointer): void {
-    const all = TIERS.flat();
-    const i = menuAt(p.worldX, p.worldY, all.length, this.menuScroll!.pos);
-    if (i === undefined) return;
-    if (!toggle(this.rotation, all[i].id)) { sfx.boing(); return; }
-    sfx.pop();
-    saveRotation(this.rotation);
-    this.showTicks();
-  }
-
-  /** A guest whose pizza is no longer in the rotation orders another. */
-  private closeMenu(): void {
-    sfx.pop();
-    this.menuScroll!.destroy();
-    this.menu!.close();
-    this.menu = undefined;
-    this.busy = false;
-    this.refresh();
-    if (this.rotation.has(this.want.id)) return;
-    this.want = randomPizza(this.rotation);
-    this.tweens.killTweensOf(this.ticket!);
-    this.ticket!.destroy();
-    this.showOrder();
   }
 
   /** The ticket has two sides: the picture of the pizza, and the list of what goes on it. */
@@ -444,16 +361,17 @@ export class PizzaMaker extends StageScene {
     // a small "list" mark in the corner says there is more to see
     bg.fillStyle(INK);
     for (let i = 0; i < 3; i++) bg.fillRoundedRect(w / 2 - 62, 22 + i * 14, 40, 7, 3);
-    const mini = buildPizza(this, 0, 205, 0.46, layersOf(this.want), 'baked');
-    const name = text(this, 0, 440, t(`pizza.${this.want.id}`), 56);
+    const { want } = this.sim;
+    const mini = buildPizza(this, 0, 205, 0.46, layersOf(want), 'baked');
+    const name = text(this, 0, 440, t(`pizza.${want.id}`), 56);
     if (name.width > 360) name.setScale(360 / name.width); // long names ("Štirje letni časi") must fit the ticket
     const picture = this.add.container(0, 0, [mini, name]).setName('picture');
     this.ticket = this.add.container(TICKET.x, TICKET.y - h / 2, [bg, picture, this.buildList()]).setDepth(1).setScale(1, 0);
-    this.tweens.add({ targets: this.ticket, scaleY: 1, duration: 400, ease: 'Back.out' });
+    this.tweens.add({ targets: this.ticket, scaleY: 1, duration: UNFOLD_MS, ease: 'Back.out' });
   }
 
   private buildList(): Phaser.GameObjects.Container {
-    const items = ingredientList(this.want);
+    const items = ingredientList(this.sim.want);
     const row = Math.min(78, (TICKET.h - 80) / items.length);
     const top = 70 + (TICKET.h - 80 - row * items.length) / 2;
     const rows = items.flatMap(({ k, n }, i) => {
@@ -467,13 +385,11 @@ export class PizzaMaker extends StageScene {
     return this.add.container(0, 0, rows).setName('list').setVisible(false);
   }
 
-  private flipTicket(): void {
+  private showFlip(): void {
     const ticket = this.ticket!;
-    if (this.tweens.isTweening(ticket)) return;
     sfx.pop();
-    this.peek();
     this.tweens.add({
-      targets: ticket, scaleX: 0, duration: 110, yoyo: true,
+      targets: ticket, scaleX: 0, duration: FLIP_MS, yoyo: true,
       onYoyo: () => {
         for (const side of ['picture', 'list']) {
           const c = ticket.getByName(side) as Phaser.GameObjects.Container;
@@ -483,19 +399,12 @@ export class PizzaMaker extends StageScene {
     });
   }
 
-  /** The first look at the list costs: show how much less this pizza will pay. */
-  private peek(): void {
-    if (this.peeked) return;
-    this.peeked = true;
-    this.showLoss(TICKET.x, TICKET.y, PEEK_FEE);
-  }
-
-  /** A wrong or wasted pizza costs coins, as far as the wallet has them; the loss shows at (x, y). */
-  private fine(fee: number, x: number, y: number): void {
-    const lost = lose(fee);
-    if (!lost) return;
+  /** Coins lost: looking at the list, the bin, a wrong pizza. */
+  private showFine(at: 'peek' | 'bin' | 'wrong', coins: number): void {
+    if (at === 'peek') { this.showLoss(TICKET.x, TICKET.y, coins); return; }  // it comes off the pay
     this.wallet.refresh();
-    this.showLoss(x, y, lost);
+    if (at === 'bin') this.showLoss(BIN.x - 90, BIN.y - 150, coins);
+    else this.showLoss(HATCH.x, 560, coins);
   }
 
   private showLoss(x: number, y: number, n: number): void {
@@ -507,76 +416,40 @@ export class PizzaMaker extends StageScene {
     this.tweens.add({ targets: cost, y: y + 140, alpha: 0, delay: 900, duration: 500, onComplete: () => cost.destroy() });
   }
 
-  private bake(): void {
-    this.busy = true;
-    this.refresh();
-    sfx.whoosh();
+  private showBaking(): void {
+    this.pizza.setAlpha(0);
+    sfx.sizzle();
+    this.tweens.add({ targets: this.glow, alpha: { from: 0.4, to: 0.95 }, duration: 250, yoyo: true, repeat: 3 });
+    for (let i = 0; i < 6; i++) puff(this, MOUTH.x + Phaser.Math.Between(-90, 90), 260, i * 250);
+  }
+
+  private showBaked(): void {
+    this.tweens.killTweensOf(this.glow); // its last pulse ends about now
+    this.glow.setAlpha(0);
+    this.pizza.setAlpha(1);
+    for (const img of this.layers()) {
+      const look = ovenLook(img.getData('k') as Ingredient);
+      img.setTexture(this.textureOf(img, look)).setData('look', look);
+    }
     this.tweens.add({
-      targets: this.pizza, x: MOUTH.x, y: MOUTH.y + 40, scale: 0.35, duration: 400, ease: 'Cubic.in',
-      onComplete: () => {
-        this.pizza.setAlpha(0);
-        sfx.sizzle();
-        this.tweens.add({ targets: this.glow, alpha: { from: 0.4, to: 0.95 }, duration: 250, yoyo: true, repeat: 3 });
-        for (let i = 0; i < 6; i++) puff(this, MOUTH.x + Phaser.Math.Between(-90, 90), 260, i * 250);
-        this.time.delayedCall(2000, () => {
-          this.tweens.killTweensOf(this.glow); // its last pulse ends about now
-          this.glow.setAlpha(0);
-          this.pizza.setAlpha(1);
-          // Out of the oven the mozzarella has melted, the rest is browned, and what should have waited is burnt.
-          this.baked = true;
-          this.inOven = this.order.length;
-          for (const img of this.layers()) {
-            const look = ovenLook(img.getData('k') as Ingredient);
-            img.setTexture(this.textureOf(img, look)).setData('look', look);
-          }
-          this.tweens.add({
-            targets: this.pizza, x: BOARD.x, y: BOARD.y, scale: 1, duration: 500, ease: 'Back.out',
-            onComplete: () => {
-              this.pizza.setDepth(4);
-              this.busy = false;
-              this.refresh();
-            },
-          });
-        });
-      },
+      targets: this.pizza, x: BOARD.x, y: BOARD.y, scale: 1, duration: FROM_OVEN_MS, ease: 'Back.out',
+      onComplete: () => this.pizza.setDepth(4),
     });
   }
 
-  private serve(): void {
-    this.busy = true;
-    this.refresh();
-    this.tweens.add({ targets: this.pizza, x: HATCH.x, y: 470, scale: 0.55, duration: 250, onComplete: () => this.verdict() });
-  }
-
-  private verdict(): void {
-    const wrong = mistakes(this.order, this.want, this.inOven);
-    const ok = !wrong.length;
-    const mark = this.add.image(HATCH.x, HATCH.y, ok ? 'pizza-check' : 'pizza-cross').setDepth(20).setScale(0);
-    this.tweens.add({ targets: mark, scale: 0.6, duration: 350, ease: 'Back.out' });
+  private showVerdict(ok: boolean): void {
+    this.mark = this.add.image(HATCH.x, HATCH.y, ok ? 'pizza-check' : 'pizza-cross').setDepth(20).setScale(0);
+    this.tweens.add({ targets: this.mark, scale: 0.6, duration: 350, ease: 'Back.out' });
     if (ok) {
-      this.pay();
       this.tweens.add({ targets: this.customer, y: GUEST_Y - 40, duration: 200, yoyo: true, repeat: 3 });
-      this.time.delayedCall(1500, () => { mark.destroy(); this.leave(); });
     } else {
       sfx.hurt();
-      this.fine(WRONG_FEE, HATCH.x, 560);
-      this.wrongOnce = true;
       this.tweens.add({ targets: this.customer, x: HATCH.x + 30, duration: 90, yoyo: true, repeat: 5 });
-      this.time.delayedCall(900, () => {
-        mark.destroy();
-        this.complain(wrong);
-      });
     }
   }
 
-  /** Coins go into the wallet at once, so leaving right after loses nothing. Stars have no screen of their own:
-   *  they are recorded as they come, one for each pizza right at the first try. */
-  private pay(): void {
-    const coins = payOf(this.want, this.peeked);
-    this.peeked = true; // paid: looking now costs nothing
-    earn(coins);
+  private showPay(coins: number): void {
     this.wallet.refresh();
-    if (!this.wrongOnce) this.bank(++this.clean);
     sfx.coin();
     const paid = this.add.container(HATCH.x, 560, [
       this.add.image(-60, 0, 'coin').setScale(0.7),
@@ -588,22 +461,13 @@ export class PizzaMaker extends StageScene {
 
   /** The guest says what was wrong. The pizza waits on the board until a tap, then the same order starts over. */
   private complain(wrong: Mistake[]): void {
+    this.mark?.destroy();
     this.tweens.add({ targets: this.pizza, x: BOARD.x, y: BOARD.y, scale: 1, duration: 300 });
     this.customer!.setX(HATCH.x);
     if (wrong.some((m) => m.kind === 'extra' && HOT.has(m.k))) this.breatheFire();
     this.bubble = mistakeBubble(this, wrong).setAlpha(0);
-    this.bubbleAt = this.time.now;
     this.tweens.add({ targets: this.bubble, alpha: 1, duration: 200 });
     sfx.pop();
-  }
-
-  private closeBubble(): void {
-    if (this.time.now - this.bubbleAt < 700) return;
-    sfx.pop();
-    this.bubble!.destroy();
-    this.bubble = undefined;
-    this.resetPizza();
-    this.busy = false;
   }
 
   /** Too hot: the guest turns red and blows flames. */
@@ -622,23 +486,14 @@ export class PizzaMaker extends StageScene {
     }
   }
 
-  /** Customer takes the pizza and leaves; the next one comes. */
-  private leave(): void {
-    const customer = this.customer!;
+  /** The guest takes the pizza and goes. */
+  private showLeaving(): void {
+    this.mark?.destroy();
     const ticket = this.ticket!;
-    this.ticket = undefined; // no more reading
-    this.refresh();
+    this.ticket = undefined;
     this.tweens.killTweensOf(ticket);
     this.tweens.add({ targets: ticket, scaleY: 0, duration: 250, onComplete: () => ticket.destroy() });
-    this.tweens.add({ targets: this.pizza, y: GUEST_HIDDEN_Y, alpha: 0, duration: 500, ease: 'Cubic.in' });
-    this.tweens.add({
-      targets: customer, y: GUEST_HIDDEN_Y, duration: 500, ease: 'Cubic.in',
-      onComplete: () => {
-        customer.destroy();
-        this.resetPizza();
-        this.served++;
-        this.nextCustomer();
-      },
-    });
+    this.tweens.add({ targets: this.pizza, y: GUEST_HIDDEN_Y, alpha: 0, duration: GUEST_OUT_MS, ease: 'Cubic.in' });
+    this.tweens.add({ targets: this.customer, y: GUEST_HIDDEN_Y, duration: GUEST_OUT_MS, ease: 'Cubic.in' });
   }
 }

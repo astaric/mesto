@@ -22,11 +22,11 @@ Art first, one ingredient at a time. Do not touch game code until it is approved
 3. Export: add the id to `NEW_IDS` (after baking: also `AFTER` and `BURNT_MARKS`), run the script with `export`.
 4. Rules in `pizzaData.ts`: `INGREDIENTS`, and `AFTER_BAKE` or `BAKED_LOOK`. Scattered pieces: `PER_DROP` in `pizzaScatter.ts`.
 5. Place its tin (`pizzaLayout.ts`). **The counter may be full**: check, and agree on how to make room before building it.
-6. Name: `ingredient.<camelCaseId>` in `src/i18n/en.ts` and `sl.ts`.
+6. Name: `ingredient.<camelCaseId>` in `en.ts` and `sl.ts` of `src/scenes/minigames/pizza/`.
 
 ## Add a pizza
 
-1. A row of `TIERS` in `pizzaData.ts` with the recipe from the menu; `pizza.<id>` in `en.ts` and `sl.ts`.
+1. A row of `TIERS` in `pizzaData.ts` with the recipe from the menu; `pizza.<id>` in `en.ts` and `sl.ts` of `src/scenes/minigames/pizza/`.
 2. Look at it baked in the game: crowded toppings mean lower `PER_DROP` counts.
 3. Move it from the missing list to "In the game" in `TODO-pizzas.md`.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { artKeys } from '../../../test/art';
-import { en } from '../../../i18n/en';
+import { en } from '../../../test/text';
 import { HUNT_WEAPONS, huntWeaponById, unlocked } from './huntWeapons';
 import { sfx } from '../../../core/sfx';
 import { DEER_HP } from './huntLogic';

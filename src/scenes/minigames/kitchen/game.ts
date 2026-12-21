@@ -1,14 +1,18 @@
 /** The kitchen games: the funny food map, the octopus map, the fish shop and the cutting house. */
 import { defineGame } from '../../../core/game';
+import { en } from './en';
+import { sl } from './sl';
 
 export type Scenes = 'CrumbCatch' | 'Transform' | 'FeedMonster' | 'OctopusCatch' | 'FishCut' | 'Cook' | 'FishShop';
 
 declare module '../../../core/names' {
+  interface TextKeys extends Record<keyof typeof en, true> {}
   interface SceneNames extends Record<Scenes, true> {}
   interface GroupNames { food: true; octopus: true }
 }
 
 export default defineGame<Scenes>({
+  text: { en, sl },
   art: {
     CrumbCatch: ['chicken-body', 'crumb', 'eyes-giggle', 'mouth-smile'],
     Transform: ['chef-hat', 'chicken-body', 'eyes-happy', 'eyes-surprised', 'mouth-smile', 'nugget'],

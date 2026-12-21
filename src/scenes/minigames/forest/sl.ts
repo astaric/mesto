@@ -1,0 +1,55 @@
+import type { en } from './en';
+
+export const sl: Record<keyof typeof en, string> = {
+  'stage.forest': 'Gozd!',
+
+  'forest.hint': '👆 Tapni sovražnika za strel\n◀ ▶ spodaj levo: premikaj se',
+  'forest.hintMore': '🐰 Zajčkov ne streljaj!\n🔥 Ognjenim kroglam se izogni!',
+  'forest.questDone': 'Naloga opravljena! ✔',
+  'forest.noBunny': 'Ne zajčka! −50',
+  'forest.saved': '🐰 Rešen!',
+  'forest.gameOver': 'Konec poti!',
+  'forest.distance': 'Razdalja: {n} m',
+  'forest.quests': 'Naloge: {done}    🎯 {score}',
+  'forest.newRecord': '🏆 Nov rekord!',
+  'forest.record': 'Rekord: {n} m',
+  'forest.finish': 'Končaj',
+
+  'quest.mushroom': '🍄 Ustreli gobce {n}',
+  'quest.bat': '🦇 Ustreli netopirje {n}',
+  'quest.spider': '🕷️ Ustreli pajke {n}',
+  'quest.bear': '🐻 Premagaj medvede {n}',
+  'quest.troll': '👹 Premagaj trola!',
+  'quest.coin': '🪙 Zberi kovance {n}',
+  'quest.chest': '🧰 Odpri skrinje {n}',
+  'quest.bunny': '🐰 Reši zajčke {n}',
+  'quest.honey': '🍯 Zberi med {n}',
+  'quest.meters': '👟 Teci {n} m',
+  'quest.nohit': '🛡️ {n} m brez zadetka',
+  'quest.slime': '🟢 Ustreli sluzavce {n}',
+  'quest.golem': '🗿 Premagaj goleme {n}',
+  'quest.snowman': '⛄ Ustreli snežake {n}',
+  'quest.wolf': '🐺 Premagaj volkove {n}',
+  'quest.polar': '🐻‍❄️ Premagaj bele medvede {n}',
+  'quest.imp': '😈 Ustreli vragce {n}',
+  'quest.skull': '💀 Ustreli ognjene lobanje {n}',
+  'quest.demon': '👿 Premagaj demona!',
+
+  // Forest worlds (banner shown when you enter one)
+  'biome.forest': 'Gozd!',
+  'biome.cave': 'Jama!',
+  'biome.arctic': 'Arktični svet!',
+  'biome.hell': 'Pekel!',
+  'forest.boss': '👿 Izogni se ognjenim kroglam!',
+  'forest.victory': 'Zmaga!',
+  'forest.shop': 'Orožje',
+
+  // Weapon shop
+  'shop.title': 'Izberi orožje!',
+  'shop.go': 'V gozd!',
+  'weapon.pistol': 'Pištola',
+  'weapon.shotgun': 'Dvocevka',
+  'weapon.smg': 'Brzostrelka',
+  'weapon.laser': 'Laserska puška',
+  'weapon.rocket': 'Raketomet',
+};

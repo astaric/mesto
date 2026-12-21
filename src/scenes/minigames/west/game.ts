@@ -1,15 +1,19 @@
 /** The Wild West, beyond the time portal. */
 import { defineGame } from '../../../core/game';
+import { en } from './en';
+import { sl } from './sl';
 import { groupIcons } from '../../../core/sceneArt';
 
 export type Scenes = 'WestTown' | 'GoldMine' | 'GoldDig' | 'GoldCart' | 'GoldPan' | 'GoldClaw' | 'OilField' | 'Bandits' | 'BankRobbery' | 'Jail';
 
 declare module '../../../core/names' {
+  interface TextKeys extends Record<keyof typeof en, true> {}
   interface SceneNames extends Record<Scenes, true> {}
   interface GroupNames { west: true }
 }
 
 export default defineGame<Scenes>({
+  text: { en, sl },
   art: {
     WestTown: () => [...groupIcons('west'), 'person', 'portal-swirl', 'west-bandits', 'west-bank', 'west-cactus', 'west-gold', 'west-jail', 'west-oil'],
     GoldMine: ['west-cart', 'west-claw', 'west-miner', 'west-pan'],

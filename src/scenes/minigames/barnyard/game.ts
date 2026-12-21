@@ -1,14 +1,18 @@
 /** The farm: the hen house map with its shooter, the egg barn and the animals in the yard. */
 import { defineGame } from '../../../core/game';
+import { en } from './en';
+import { sl } from './sl';
 
 export type Scenes = 'FarmShoot' | 'EggCollect' | 'CowMilk' | 'SheepShear' | 'PigFeed' | 'RabbitFeed';
 
 declare module '../../../core/names' {
+  interface TextKeys extends Record<keyof typeof en, true> {}
   interface SceneNames extends Record<Scenes, true> {}
   interface GroupNames { farm: true }
 }
 
 export default defineGame<Scenes>({
+  text: { en, sl },
   art: {
     FarmShoot: ['barn', 'blood-drop', 'blood-pool', 'cloud', 'crosshair', 'feather', 'fence', 'grass-tuft', 'hen',
       'hen-gold-*', 'hen-real-*', 'hill', 'hunter-*', 'pig', 'pig-real-*', 'tree'],

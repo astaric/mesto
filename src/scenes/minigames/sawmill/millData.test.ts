@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { en } from '../../../i18n/en';
+import { en } from '../../../test/text';
 import { artKeys } from '../../../test/art';
 import { AXES, GEAR, PLANKS_PER_LOG, PRODUCTS, SAWS, TOOLS, WORKERS, WORKER_LEVELS } from './millData';
 

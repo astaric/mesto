@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { bankStars, buildingStars, earned, groups, starKey, starsEarned, totalStars, type GroupId } from '../core/stages';
 import './games';
 import { artKeys } from '../test/art';
-import { en } from '../i18n/en';
+import { en } from '../test/text';
 
 const ids = Object.keys(groups) as GroupId[];
 

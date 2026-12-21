@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { en } from './en';
-import { sl } from './sl';
+import { en, sl } from '../test/text';
 import { t } from './index';
 
 const placeholders = (s: string): string[] => (s.match(/\{\w+\}/g) ?? []).sort();

@@ -1,0 +1,55 @@
+export const en = {
+  'stage.forest': 'Forest!',
+
+  // Forest run
+  'forest.hint': '👆 Tap an enemy to shoot\n◀ ▶ bottom left: move',
+  'forest.hintMore': '🐰 Do not shoot the bunnies!\n🔥 Fireballs: get out of the way!',
+  'forest.questDone': 'Quest complete! ✔',
+  'forest.noBunny': 'Not the bunny! −50',
+  'forest.saved': '🐰 Saved!',
+  'forest.gameOver': 'End of the path!',
+  'forest.distance': 'Distance: {n} m',
+  'forest.quests': 'Quests: {done}    🎯 {score}',
+  'forest.newRecord': '🏆 New record!',
+  'forest.record': 'Record: {n} m',
+  'forest.finish': 'Finish',
+
+  // Forest quests ({n} is progress like "2/5")
+  'quest.mushroom': '🍄 Shoot mushrooms {n}',
+  'quest.bat': '🦇 Shoot bats {n}',
+  'quest.spider': '🕷️ Shoot spiders {n}',
+  'quest.bear': '🐻 Defeat bears {n}',
+  'quest.troll': '👹 Defeat the troll!',
+  'quest.coin': '🪙 Collect coins {n}',
+  'quest.chest': '🧰 Open chests {n}',
+  'quest.bunny': '🐰 Save bunnies {n}',
+  'quest.honey': '🍯 Collect honey {n}',
+  'quest.meters': '👟 Run {n} m',
+  'quest.nohit': '🛡️ {n} m without a hit',
+  'quest.slime': '🟢 Shoot slimes {n}',
+  'quest.golem': '🗿 Defeat golems {n}',
+  'quest.snowman': '⛄ Shoot snowmen {n}',
+  'quest.wolf': '🐺 Defeat wolves {n}',
+  'quest.polar': '🐻‍❄️ Defeat polar bears {n}',
+  'quest.imp': '😈 Shoot imps {n}',
+  'quest.skull': '💀 Shoot fire skulls {n}',
+  'quest.demon': '👿 Defeat the demon!',
+
+  // Forest worlds (banner shown when you enter one)
+  'biome.forest': 'Forest!',
+  'biome.cave': 'Cave!',
+  'biome.arctic': 'Arctic world!',
+  'biome.hell': 'Hell!',
+  'forest.boss': '👿 Dodge the fireballs!',
+  'forest.victory': 'Victory!',
+  'forest.shop': 'Weapons',
+
+  // Weapon shop
+  'shop.title': 'Pick a weapon!',
+  'shop.go': 'To the forest!',
+  'weapon.pistol': 'Pistol',
+  'weapon.shotgun': 'Shotgun',
+  'weapon.smg': 'Machine gun',
+  'weapon.laser': 'Laser rifle',
+  'weapon.rocket': 'Rocket launcher',
+} as const;

@@ -1,15 +1,19 @@
 /** The stadium: its lobby and the sports. */
 import { defineGame } from '../../../core/game';
+import { en } from './en';
+import { sl } from './sl';
 import { groupIcons } from '../../../core/sceneArt';
 
 export type Scenes = 'Stadium' | 'Football' | 'TableTennis' | 'Karate' | 'Hockey' | 'Basketball' | 'Baseball' | 'League' | 'BaseballLeague';
 
 declare module '../../../core/names' {
+  interface TextKeys extends Record<keyof typeof en, true> {}
   interface SceneNames extends Record<Scenes, true> {}
   interface GroupNames { stadium: true }
 }
 
 export default defineGame<Scenes>({
+  text: { en, sl },
   art: {
     Stadium: () => [...groupIcons('stadium'), 'stadium'],
     Football: ['ball-soccer'],

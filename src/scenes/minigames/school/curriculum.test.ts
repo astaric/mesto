@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groups } from '../../../core/stages';
 import '../../games';
-import { en } from '../../../i18n/en';
-import { sl } from '../../../i18n/sl';
+import { en, sl } from '../../../test/text';
 import { artKeys } from '../../../test/art';
 import { MAX_COINS, allExercises, grades, schoolCoins } from './curriculum';
 

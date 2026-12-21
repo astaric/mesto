@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLUBS, FOOTBALLERS, ROOKIE, TEAM, clubSquad, isOpen, squadOf } from './leagueData';
-import { en } from '../../../i18n/en';
+import { en } from '../../../test/text';
 
 describe('football league', () => {
   it('every player and club has a name', () => {

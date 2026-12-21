@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { artKeys } from '../../../test/art';
-import { en } from '../../../i18n/en';
+import { en } from '../../../test/text';
 import { BIOMES, BOSS_AT_M, biomeAt } from './biomes';
 import { DEFS, UNLOCK, makeTask, type Kind, type Metric } from './forestData';
 import { WEAPONS } from './weapons';

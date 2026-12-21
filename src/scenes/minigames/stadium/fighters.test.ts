@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIGHTERS, POSES, POWER_ICON, fighterSvg } from './fighters';
-import { en } from '../../../i18n/en';
+import { en } from '../../../test/text';
 
 describe('fighters', () => {
   it('fifteen of them, each with a name, a power and a face of its own', () => {

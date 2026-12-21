@@ -1,10 +1,13 @@
 /** What a game tells the rest about itself: the default export of its folder's `game.ts` (no Phaser there, so that the
  *  tests can read it; its scene classes are in `scenes.ts` next to it). `scenes/games.ts` finds them all. */
 import type { GroupId, SceneKey } from './names';
+import { addText } from '../i18n';
 import { addGroup, groups, inner, type Stage, type StageGroup } from './stages';
 import { addArt, addPieces, type ArtList, type Pieces } from './sceneArt';
 
 export interface Game<N extends SceneKey = SceneKey> {
+  /** The game's own text, `en.ts` and `sl.ts` of its folder (the shell's is the shared `i18n/`). */
+  text?: { en: Record<string, string>; sl: Record<string, string> };
   /** Every scene of the game and the pictures it draws (`sceneArt.ts`); `[]` if none of its own. */
   art: Record<N, ArtList>;
   /** The groups of stages the game owns: a stage map or a lobby. */
@@ -23,6 +26,7 @@ export const defineGame = <N extends SceneKey>(game: Game<N>): Game<N> => game;
 export type AnyGame = Omit<Game, 'art' | 'inner'> & { art: Record<string, ArtList>; inner?: Record<string, SceneKey> };
 
 export function addGame(game: AnyGame): void {
+  if (game.text) addText(game.text);
   addArt(game.art);
   for (const [id, group] of Object.entries(game.groups ?? {}) as [GroupId, StageGroup][]) addGroup(id, group);
   groups.city.stages.push(...(game.town ?? []));

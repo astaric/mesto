@@ -1,11 +1,24 @@
-import { en, type Key } from './en';
+import { en } from './en';
 import { sl } from './sl';
 import { LANG_KEY, readItem, writeItem } from '../core/storage';
+import type { TextKeys } from '../core/names';
 
-export type { Key };
+/** A shared key (`en.ts` here) or one of a game's (its folder's `en.ts`, declared in `core/names.ts`). */
+export type Key = keyof typeof en | keyof TextKeys;
 export type Lang = 'sl' | 'en';
 
-const tables: Record<Lang, Record<Key, string>> = { en, sl };
+/** The shared text, and every game's once `addText` has been called for it. */
+export const tables: Record<Lang, Record<string, string>> = { en: { ...en }, sl: { ...sl } };
+
+/** Add a game's text (`addGame` does). */
+export function addText(text: Record<Lang, Record<string, string>>): void {
+  for (const lang of Object.keys(tables) as Lang[]) {
+    for (const [key, value] of Object.entries(text[lang])) {
+      if (key in tables[lang]) throw new Error(`two ${lang} texts for ${key}`);
+      tables[lang][key] = value;
+    }
+  }
+}
 export const LANGS: Lang[] = ['sl', 'en'];
 const DEFAULT_LANG: Lang = 'sl';
 
@@ -37,7 +50,7 @@ export function setLang(next: Lang): void {
 
 /** Translate `key`, replacing `{name}` placeholders with `params.name`. */
 export function t(key: Key, params?: Record<string, string | number>): string {
-  const s = tables[lang][key] ?? en[key];
+  const s = tables[lang][key] ?? tables.en[key];
   return params ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m)) : s;
 }
 

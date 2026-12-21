@@ -1,0 +1,15 @@
+export const en = {
+  'group.rome': '🏛️ Ancient Rome',
+  'stage.pottery': 'Pottery',
+  'stage.forge': 'Smithy',
+  'stage.army': 'Army',
+  'pottery.title': 'Shape the clay to the lines',
+  'forge.title': 'Forge the swords',
+  'forge.heat': 'Tap the fire to heat the iron',
+  'forge.hammer': 'Hammer the blade!',
+  'battle.title': 'Reach the people before the other armies. Beat the green ones!',
+  'battle.score': 'Armies beaten: {n} / {goal}',
+  'battle.tooStrong': 'They have {n} soldiers. Get more first!',
+  'battle.joined': '+{n} soldiers joined you!',
+  'battle.won': 'All armies beaten!',
+} as const;

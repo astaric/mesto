@@ -6,6 +6,7 @@ import { sfx } from './sfx';
 import { text } from './touch';
 import { profile, spend } from './profile';
 import { formatNumber } from './format';
+import { priceSlots, type PriceSlots } from './priceLayout';
 
 /** A tap that already did its job is ignored for this long, so a double tap cannot start a scene twice. */
 export const TAP_GUARD_MS = 700;
@@ -110,10 +111,20 @@ export function starRow(scene: Phaser.Scene, x: number, y: number, n: number, sc
   });
 }
 
+/** Put a coin and its number around `x`: at `short` for up to two digits, else side by side (`priceLayout.ts`).
+ *  Call again after changing the number. */
+export function placePrice(coin: Phaser.GameObjects.Image, label: Phaser.GameObjects.Text, x: number, short: PriceSlots): void {
+  const gap = parseFloat(String(label.style.fontSize)) * 0.1;
+  const at = priceSlots(label.text, coin.displayWidth, label.width, gap, short);
+  coin.setX(x + at.coin);
+  label.setX(x + at.label);
+}
+
 /** A coin and a price, centred on (x, y): what a shop shows under something that costs coins. */
 export function priceTag(scene: Phaser.Scene, x: number, y: number, price: number, size = 80): Phaser.GameObjects.Container {
-  const coin = scene.add.image(-size * 0.8, 0, 'coin').setScale(size / 114);
-  const label = text(scene, size * 0.35, 0, formatNumber(price), size);
+  const coin = scene.add.image(0, 0, 'coin').setScale(size / 114);
+  const label = text(scene, 0, 0, formatNumber(price), size);
+  placePrice(coin, label, 0, { coin: -size * 0.8, label: size * 0.35 });
   return scene.add.container(x, y, [coin, label]);
 }
 

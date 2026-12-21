@@ -1,6 +1,7 @@
 import type { Key } from '../i18n';
 import type { SceneKey } from '../scenes/registry';
 import type { Pet } from './profile';
+import { readSave, writeSave } from './save';
 import { forestSave } from '../scenes/minigames/forest/forestSave';
 import { allExercises } from '../scenes/minigames/school/curriculum';
 
@@ -130,14 +131,21 @@ export const journeys: Record<JourneyId, Journey> = {
 
 export type Catch = 'fish' | 'octopus';
 
+function loadStars(): Record<string, number> {
+  const raw = readSave('stars');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).filter((e): e is [string, number] => Number.isInteger(e[1]) && e[1] >= 1 && e[1] <= 3));
+}
+
 /** `sub`: a series (see `Stage.series`) that is being played inside the current hub journey. `index` then counts
  *  through the series' stages. `fish` is the catch picked in the fish shop (a journey's own `catch` overrides it).
  *  `building`: id of the hub stage whose door the player last went through (null: start of the town).
- *  `earned`: the most stars won in each stage this journey, by `stageKey()`: replaying a stage can only improve it.
+ *  `earned`: the most stars ever won in each stage, by `stageKey()`: replaying a stage can only improve it. It is saved
+ *  (the `stars` section), and only the reset clears it: stage and journey ids must not change, or their stars are lost.
  *  `solo`: a city stage started from the minigame list instead of from its door: everything leaves to the list, not the town.
  *  Coins and the pet are not here: they outlive journeys (see `profile.ts`). */
 export const progress: { journey: JourneyId; sub: JourneyId | null; index: number; earned: Record<string, number>; fish: Catch; building: string | null; solo: boolean } = {
-  journey: 'food', sub: null, index: 0, earned: {}, fish: 'fish', building: null, solo: false,
+  journey: 'food', sub: null, index: 0, earned: loadStars(), fish: 'fish', building: null, solo: false,
 };
 
 /** Key of a stage in `progress.earned`. */
@@ -153,7 +161,10 @@ export function stageKey(): string {
 /** Record `stars` for the current stage (only if better than before). */
 export function bankStars(stars: number): void {
   const key = stageKey();
-  progress.earned[key] = Math.max(progress.earned[key] ?? 0, Math.max(0, Math.min(3, stars)));
+  const won = Math.max(0, Math.min(3, Math.floor(stars)));
+  if (won <= (progress.earned[key] ?? 0)) return;
+  progress.earned[key] = won;
+  writeSave('stars', progress.earned);
 }
 
 export function starsEarned(journey: JourneyId, stageId: string): number { return progress.earned[stageKeyOf(journey, stageId)] ?? 0; }
@@ -224,7 +235,6 @@ export function startJourney(id: JourneyId): void {
   progress.journey = id;
   progress.sub = null;
   progress.index = 0;
-  progress.earned = {};
   progress.building = null;
   progress.fish = 'fish';
   progress.solo = false;
@@ -244,10 +254,7 @@ export function enterStage(stage: Stage): { scene: SceneKey; data?: object } {
 
 /** Play one of the city's stages from the minigame list: the same as walking into its door, but afterwards back to the list. */
 export function startSolo(stage: Stage): { scene: SceneKey; data?: object } {
-  // Starting the journey clears the stars, but the list must keep them: some things (rifles) need a total of stars.
-  const earned = progress.earned;
   startJourney('city');
-  progress.earned = earned;
   progress.solo = true;
   return enterStage(stage);
 }

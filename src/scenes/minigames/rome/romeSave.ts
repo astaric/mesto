@@ -1,4 +1,4 @@
-import { readJson, writeJson, SAVE_KEYS } from '../../../core/storage';
+import { readSave, writeSave } from '../../../core/save';
 import { ARMY_COUNT, ARMY_MAX, ARMY_START, START_SOLDIERS } from './romeLogic';
 
 /** The campaign: how many soldiers you have, which armies are beaten (by index) and how big each army has grown. */
@@ -19,8 +19,8 @@ export function parseRome(raw: unknown): RomeSave {
   };
 }
 
-export const romeSave: RomeSave = parseRome(readJson(SAVE_KEYS.rome));
-export function saveRome(): void { writeJson(SAVE_KEYS.rome, romeSave); }
+export const romeSave: RomeSave = parseRome(readSave('rome'));
+export function saveRome(): void { writeSave('rome', romeSave); }
 /** A new war: after all the armies are beaten. */
 export function restartRome(): void {
   Object.assign(romeSave, parseRome(null));

@@ -119,14 +119,15 @@ describe('flow', () => {
     expect(currentCatch()).toBe('fish');
   });
 
-  it('startJourney resets the progress', () => {
+  it('startJourney resets where you are, but keeps the stars', () => {
     progress.earned = { 'city:pets': 3 }; progress.building = 'pets'; progress.fish = 'octopus';
     startJourney('farm');
-    expect(progress).toMatchObject({ journey: 'farm', sub: null, index: 0, earned: {}, building: null, fish: 'fish' });
+    expect(progress).toMatchObject({ journey: 'farm', sub: null, index: 0, earned: { 'city:pets': 3 }, building: null, fish: 'fish' });
   });
 });
 
 describe('a stage played from the minigame list', () => {
+  beforeEach(() => { progress.earned = {}; });
   const stage = (id: string) => journeys.city.stages.find((s) => s.id === id)!;
 
   it('starts the same scene as its door and returns to the list', () => {
@@ -201,6 +202,7 @@ describe('opening a scene from the dev address bar', () => {
 });
 
 describe('stars', () => {
+  beforeEach(() => { progress.earned = {}; });
   it('keys a plain journey stage by its index, a hub stage by its door, and a series stage inside the series', () => {
     startJourney('farm');
     progress.index = 1;

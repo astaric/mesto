@@ -1,24 +1,10 @@
 // localStorage can be missing or throw (private mode, blocked site data), so all access goes through here and
 // the game always works without it.
 
-/** Every key the game stores. Writing takes only these, so a new save cannot be left out of the reset. */
-export const SAVE_KEYS = {
-  profile: 'profile',
-  forest: 'forest-save',
-  forestBest: 'forest-best', // the forest record used to be stored on its own
-  hunt: 'hunt-save',
-  mill: 'mill-save',
-  idle: 'idle-save',
-  football: 'football-save',
-  baseball: 'baseball-save',
-  pizzaMenu: 'pizza-menu',
-  pizzaShelf: 'pizza-tins',
-  rome: 'rome-save',
-  jail: 'jail-save',
-} as const;
-/** The language choice: the one thing a reset keeps. */
+/** The keys the game writes: the save (everything it remembers, see `save.ts`) and the language choice, which a reset keeps. */
+export const SAVE_KEY = 'save';
 export const LANG_KEY = 'lang';
-export type StorageKey = (typeof SAVE_KEYS)[keyof typeof SAVE_KEYS] | typeof LANG_KEY;
+export type StorageKey = typeof SAVE_KEY | typeof LANG_KEY;
 
 export function readItem(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }

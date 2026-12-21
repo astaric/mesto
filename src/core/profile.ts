@@ -1,4 +1,4 @@
-import { readJson, writeJson, SAVE_KEYS } from './storage';
+import { readSave, writeSave } from './save';
 
 // What the player keeps across journeys and sessions: one coin wallet (earned in Checkout, the farm and the
 // forest, spent in the pet shop and the weapon shop) and the pet that follows them around the town.
@@ -17,8 +17,6 @@ export const petTexture = (pet: Pet, color: PetColor): string => (hasColors(pet)
 /** The hound's two running frames (the hunt): `hound-run-1-brown`. */
 export const houndRunTexture = (color: PetColor, frame: 1 | 2): string => `hound-run-${frame}-${color}`;
 
-const KEY = SAVE_KEYS.profile;
-const LEGACY_FOREST_KEY = SAVE_KEYS.forest; // the forest used to keep its own coins in here
 const PETS: readonly Pet[] = ['dog', 'cat', 'bunny', 'hound'];
 
 function coinsOf(v: unknown): number {
@@ -27,7 +25,7 @@ function coinsOf(v: unknown): number {
 }
 
 function load(): Profile {
-  const raw = readJson(KEY) as Partial<Profile> | null;
+  const raw = readSave('profile') as Partial<Profile> | null;
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const pet = PETS.includes(raw.pet as Pet) ? (raw.pet as Pet) : 'dog';
     // Saves from before the colour choice: the dog was tan (brown) and the hound black.
@@ -39,15 +37,12 @@ function load(): Profile {
     if (petOwned && !owned.includes(petTexture(pet, color))) owned.push(petTexture(pet, color));
     return { coins: coinsOf(raw.coins), pet, petOwned, color, owned };
   }
-  // First start with the shared wallet: take over the coins the forest had saved on its own.
-  const legacy = readJson(LEGACY_FOREST_KEY) as { coins?: unknown } | null;
-  const legacyCoins = legacy && typeof legacy === 'object' ? coinsOf(legacy.coins) : 0;
-  return { coins: legacyCoins, pet: 'dog', petOwned: false, color: 'brown', owned: [] };
+  return { coins: 0, pet: 'dog', petOwned: false, color: 'brown', owned: [] };
 }
 
 export const profile: Profile = load();
 
-export function saveProfile(): void { writeJson(KEY, profile); }
+export function saveProfile(): void { writeSave('profile', profile); }
 
 /** Has this pet (in this coat, for the dogs) been bought already? */
 export const hasPet = (pet: Pet, color: PetColor): boolean => profile.owned.includes(petTexture(pet, color));

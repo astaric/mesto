@@ -1,6 +1,6 @@
 import { GEAR, PRODUCTS, WORKERS, WORKER_LEVELS, type GearKind, type ProductId, type WorkerKind } from './millData';
 import { newMill, type MillSave } from './millLogic';
-import { readJson, writeJson, SAVE_KEYS } from '../../../core/storage';
+import { readSave, writeSave } from '../../../core/save';
 
 // What the sawmill remembers between sessions: the stock (logs, planks, products), the equipment, the workers hired.
 // Coins are in the shared wallet (see `profile.ts`).
@@ -13,7 +13,7 @@ const count = (v: unknown): number => {
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 function load(): MillSave {
-  const raw = readJson(SAVE_KEYS.mill);
+  const raw = readSave('mill');
   const s = newMill();
   if (!isObject(raw)) return s;
   s.logs = count(raw.logs);
@@ -33,4 +33,4 @@ function load(): MillSave {
 
 export const millSave: MillSave = load();
 
-export function saveMill(): void { writeJson(SAVE_KEYS.mill, millSave); }
+export function saveMill(): void { writeSave('mill', millSave); }

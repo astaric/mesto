@@ -32,8 +32,9 @@ updates the matching docs, and ticks its box here in the same commit as the last
 
 - [x] **Faster `?check`.** It takes a few minutes. See whether it can be made quicker without missing problems. (It draws one
   frame in ten, the first and last included, and waits between scenes without timers.)
-- [ ] **New home screen icon on iOS.** A new picture for the game when it is added to the home screen
-  (`public/icons/`, `index.html`, `public/manifest.webmanifest`).
+- [x] **New home screen icon on iOS.** A new picture for the game when it is added to the home screen
+  (`public/icons/`, `index.html`, `public/manifest.webmanifest`). A little town; `icon-180.png` is rendered from
+  `icon.svg` and must stay a full opaque square (iOS rounds the corners).
 
 By hand, not a code item: check the frame rate in the town on the oldest iPad (a very large world drawn with vector
 graphics; nothing measured yet).

@@ -28,7 +28,7 @@ src/i18n/lessons/*.ts         lesson material (words), not translated
 Grade 1 has three courses (folders under `grades/grade1/`). Word data (`i18n/lessons/grade1Slovene.ts`): `Word { emoji, word, syl }`
 with a hand-made syllable split (a test checks it joins to the word), school supplies, and people for vikaš/tikaš. Shared Phaser-free helpers:
 `schoolUtil.ts` (`shuffle`, `sylOf`, `sylLabel`), `testUtil.ts` (`seeded` rng for tests); the shared picture card is `WordCard.ts`.
-Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misses)`), and syllables show as `JA - BOL - KO` after an answer.
+Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misses)`), and syllables show as `JA - BOL - KO` after an answer (not in the word chain).
 
 - **Letters** (`letters/`), **First letter** (`FirstLetter`): a letter, three emoji, tap the one whose word starts with it (`firstLetterLogic.ts`).
 - **Syllables** (`syllables/`), from the workbook (see `school-ideas.md`):
@@ -38,8 +38,8 @@ Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misse
     tap a bin or drag the picture onto it (vikaš/tikaš is tap only) (`binSortLogic.ts`).
   - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): a syllable on the board, six pictures, tap the two that start (end)
     with it; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
-  - **Word chain** (`WordChain`): five boxes, the first filled; the last syllable pulses and the child picks, from six pictures, the one word that
-    starts with it. Chains are found by search over the word list (`allChains`), so adding words adds chains; each tray has exactly one valid card
+  - **Word chain** (`WordChain`): five boxes, the first filled; the child picks, from six pictures, the one word that
+    starts with the last syllable of the last picture. Pictures only, no words or syllables written. Chains are found by search over the word list (`allChains`), so adding words adds chains; each tray has exactly one valid card
     (`wordChainLogic.ts`).
 - **Words** (`words/`): **School supplies** (`SchoolSupplies`, a named thing on the board, tap it among six; only the six that have an emoji)
   and **Vikaš or tikaš** (`BinSort`, `kind: 'formal'`: people cards into the red VIKAŠ / green TIKAŠ bin).

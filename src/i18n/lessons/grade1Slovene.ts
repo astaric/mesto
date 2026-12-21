@@ -56,7 +56,7 @@ w('🥝', 'ki-vi'), w('🥥', 'ko-kos'), w('🍊', 'po-ma-ran-ča'), w('🫐', '
   // more words to link in the chains, many for the letters few words start with (a, o, e, i)
   w('🚌', 'av-to-bus'), w('🥑', 'a-vo-ka-do'), w('🧑‍🚀', 'as-tro-navt'), w('👼', 'an-gel'),
   w('🦅', 'o-rel'), w('🪟', 'ok-no'), w('🔥', 'o-genj'), w('👓', 'o-ča-la'),
-  w('🦄', 'sa-mo-rog'), w('🪡', 'i-gla'),
+  w('🦄', 'sa-mo-rog'), w('🪡', 'i-gla'), w('1️⃣', 'e-na'),
   w('🔪', 'nož'), w('🧀', 'sir'), w('🧂', 'sol'), w('🪑', 'stol'), w('🍚', 'riž'), w('☂️', 'dež-nik'),
   w('👅', 'je-zik'), w('🔑', 'ključ'), w('⚓', 'si-dro'),
   w('🛣️', 'ce-sta'), w('🧙', 'ča-rov-nik'), w('👨‍🚒', 'ga-si-lec'), w('🍭', 'li-zi-ka'),

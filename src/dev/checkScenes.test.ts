@@ -28,9 +28,20 @@ describe('scene check', () => {
     let loading = 0;
     let steps = 0;
     const step = game.step;
-    game.step = (time, delta) => { steps++; if (loading > 0) loading--; step(time, delta); };
+    game.step = (time, delta, draw) => { steps++; if (loading > 0) loading--; step(time, delta, draw); };
     await checkScenes(game, () => undefined, () => {}, { unload: () => { loading = 2; }, busy: () => loading > 0 });
     expect(steps).toBe(5 * (2 + 180));
+  });
+
+  it('draws only some frames, the first and the last among them', async () => {
+    const { game } = fakeGame({});
+    const drawn: boolean[] = [];
+    game.step = (_time, _delta, draw) => { drawn.push(draw); };
+    await checkScenes(game, () => undefined);
+    const scene = drawn.slice(0, 180);
+    expect(scene[0]).toBe(true);
+    expect(scene[179]).toBe(true);
+    expect(scene.filter(Boolean)).toHaveLength(19);
   });
 
   it('opens every scene but Boot, and a broken one does not stop the rest', async () => {

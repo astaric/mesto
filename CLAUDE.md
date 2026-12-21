@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run preview` — serve the production build (also `preview` in `.claude/launch.json`, port 4173).
 - The latest commit's date/time and subject are injected at build/dev-start as `__BUILD_COMMIT__` (`define` in `vite.config.ts`, typed in `src/build-info.d.ts`) and shown faintly at the bottom of `Title`. In dev it only updates when the dev server restarts.
 - Dev-only helpers: `?scene=<SceneKey>` in the URL (e.g. `?scene=PizzaMaker`) opens that scene straight away, `window.__game` exposes the Phaser game instance, `?debug` shows an FPS counter.
-- **Scene check:** after changing a scene, shared UI, art keys or translations, open the dev server with `?check` (a few minutes) and expect `problems: 0`. It opens every scene with only its own pictures loaded, runs each for 3 s of game time and lists what threw or was logged (`src/dev/`). It does not tap anything and does not run on deploy.
+- **Scene check:** after changing a scene, shared UI, art keys or translations, open the dev server with `?check` (well under a minute) and expect `problems: 0`. It opens every scene with only its own pictures loaded, runs each for 3 s of game time and lists what threw or was logged (`src/dev/`). It does not tap anything and does not run on deploy.
 
 ## Workflow
 

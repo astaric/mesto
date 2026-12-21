@@ -11,7 +11,7 @@ scene `School`: grade, then course, then the exercises of that course. An exerci
 ## Add an exercise to an existing course (the usual job)
 
 1. Scene `src/scenes/minigames/school/grades/<grade>/<course>/<Name>.ts`: `class Name extends StageScene`, key = class name.
-   Copy the shape of `grades/grade1/slovene/FirstLetter.ts` (rounds, `counter`, `hudTitle`, `starsFor(misses)`).
+   Copy the shape of `grades/grade1/letters/FirstLetter.ts` (rounds, `counter`, `hudTitle`, `starsFor(misses)`).
    End with `this.win(stars, { pay: schoolCoins(stars) })` (`curriculum.ts`): up to 5 coins, 5 for 3 stars. Do not use `pay: true`.
 2. Rules and randomness in a Phaser-free `<name>Logic.ts` next to it, with `<name>Logic.test.ts` (inject `rng`, as `firstLetterLogic.ts`).
 3. Register the class in `src/scenes/registry.ts` (`SceneKey` is derived from it).

@@ -1,6 +1,6 @@
 ---
 name: new-minigame
-description: Use when adding or changing a minigame, stage, shop or town building in this game (a new scene in src/scenes/minigames, a new door in the city, a new entry in journeys). Gives the checklist of files to touch and the shared helpers so you do not have to survey the existing scenes.
+description: Use when adding or changing a minigame, stage, shop or town building in this game (a new scene in src/scenes/minigames, a new door in the city, a new entry in the stage groups). Gives the checklist of files to touch and the shared helpers so you do not have to survey the existing scenes.
 ---
 
 # New minigame

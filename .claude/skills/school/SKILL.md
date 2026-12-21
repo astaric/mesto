@@ -5,7 +5,7 @@ description: Use when adding or changing material in the school building of this
 
 # Adding school material
 
-Read `docs/minigames/school.md` first (structure, rules, coins). The school is a journey (`journeys.school`) with its own lobby
+Read `docs/minigames/school.md` first (structure, rules, coins). The school is a stage group (`groups.school`) with its own lobby
 scene `School`: grade, then course, then the exercises of that course. An exercise is an ordinary stage scene.
 
 ## Add an exercise to an existing course (the usual job)

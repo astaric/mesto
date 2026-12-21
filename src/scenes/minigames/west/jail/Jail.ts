@@ -5,7 +5,9 @@ import { sfx } from '../../../../core/sfx';
 import { starsFor } from '../../../../core/stars';
 import { INK } from '../../../../core/theme';
 import { text, tapButton } from '../../../../core/touch';
-import { circleButton, hudTitle, outlined } from '../../../../core/ui';
+import { hudTitle, outlined } from '../../../../core/ui';
+import { draggable, isTap } from '../../../../core/drag';
+import { popup, type Popup } from '../../../../core/popup';
 import { t, type Key } from '../../../../i18n';
 import {
   COUNTED, LAMPS, NEEDS, ROOM_COUNT, combine, held, lightsOn, newColors, newCount, newEscape, newLamps, openChest, openCupboard, roomOf, solvePuzzle, toggle, use, type Count, type Escape, type Item, type Level, type Thing,
@@ -47,7 +49,7 @@ export class Jail extends StageScene {
   private bag: { item: Item; slot: Phaser.GameObjects.Container }[] = [];
   private selected: Item | null = null;
   private things: [Thing, Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text][] = [];
-  private panel: Phaser.GameObjects.Container | null = null;
+  private panel: Popup | null = null;
   private puzzle: ReturnType<typeof makePuzzle> | null = null;
 
   constructor() { super('Jail'); }
@@ -147,10 +149,8 @@ export class Jail extends StageScene {
     this.bag = held(this.escape).map((item, i) => {
       const back = this.add.circle(0, 0, 80, item === this.selected ? 0xffd23f : 0xf3dfb8).setStrokeStyle(8, INK);
       const slot = this.add.container(120 + i * 180, H - 100, [back, text(this, 0, 0, EMOJI[item], 100)]).setDepth(10).setSize(170, 170);
-      slot.setInteractive({ draggable: true });
-      slot.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => slot.setPosition(x, y));
-      slot.on('dragend', (p: Phaser.Input.Pointer) => {
-        if (p.getDistance() < 40) this.pick(item);
+      draggable(slot, (p) => {
+        if (isTap(p, 40)) this.pick(item);
         else this.drop(item, p.worldX, p.worldY);
         this.drawBag();
       });
@@ -276,17 +276,12 @@ export class Jail extends StageScene {
 
   /** A panel over the cell, with its own ✕. */
   private open(height: number): Phaser.GameObjects.Container {
-    const shade = this.add.rectangle(0, 0, W + 2 * BLEED, H + 2 * BLEED, 0x000000, 0.5).setInteractive();
-    const paper = this.add.rectangle(0, 0, 1100, height, 0xf3dfb8).setStrokeStyle(12, INK);
-    const panel = this.add.container(W / 2, H / 2, [shade, paper]).setDepth(30);
-    panel.add(circleButton(this, '✕', () => this.close(), { x: 500, y: -height / 2 + 60 }));
-    this.panel = panel;
-    return panel;
+    this.panel = popup(this, { depth: 30, paper: { w: 1100, h: height, color: 0xf3dfb8 }, onClose: () => { this.panel = null; } });
+    return this.panel.box;
   }
 
   private close(): void {
-    this.panel?.destroy();
-    this.panel = null;
+    this.panel?.close();
   }
 
   /** What to count, in the order of the chest's wheels. Where there is a note saying so, they keep their secret until it is found. */
@@ -363,7 +358,7 @@ export class Jail extends StageScene {
         this.picked.push(c);
         if (this.picked.length < WIRE_COLORS.length) return;
         this.time.delayedCall(400, () => {
-          if (this.panel !== panel) return;
+          if (this.panel?.box !== panel) return;
           if (openCupboard(this.escape, this.colors, this.picked)) { this.solved('jail.magnet'); return; }
           this.miss();
           this.picked = [];

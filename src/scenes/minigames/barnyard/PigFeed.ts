@@ -6,6 +6,7 @@ import { hudTitle, counter, type Counter } from '../../../core/ui';
 import { t } from '../../../i18n';
 import { nearest, pigSize, pigStage } from './barnyardLogic';
 import { meadow, shelf } from './scenery';
+import { carrier, type Carrier } from '../../../core/drag';
 
 const GOAL = 3;
 const PIG_X = [380, 1024, 1668];
@@ -25,7 +26,7 @@ export class PigFeed extends StageScene {
   private pigs: Pig[] = [];
   private hams = 0;
   private done = false;
-  private apple: Phaser.GameObjects.Image | null = null;
+  private hand!: Carrier;   // an apple out of the basket
   private goal!: Counter;
   private title!: Phaser.GameObjects.Text;
 
@@ -44,14 +45,8 @@ export class PigFeed extends StageScene {
     this.goal = counter(this, GOAL);
     this.title = hudTitle(this, t('pigs.title'));
 
-    this.input.on('pointerdown', this.onDown, this);
-    this.input.on('pointermove', this.onMove, this);
-    this.input.on('pointerup', this.onUp, this);
-    this.events.once('shutdown', () => {
-      this.input.off('pointerdown', this.onDown, this);
-      this.input.off('pointermove', this.onMove, this);
-      this.input.off('pointerup', this.onUp, this);
-    });
+    this.hand = carrier(this.input);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.takeApple(p));
   }
 
   // ---------- pigs ----------
@@ -85,16 +80,13 @@ export class PigFeed extends StageScene {
   }
 
   private poke(p: Pig): void {
-    if (this.done || !p.alive || this.apple) return;
+    if (this.done || !p.alive || this.hand.busy) return;
     if (pigStage(p.apples) === 'fat') { this.slaughter(p); return; }
     sfx.oink();
     this.tweens.add({ targets: p.img, angle: { from: -4, to: 4 }, duration: 70, yoyo: true, repeat: 2, onComplete: () => p.img.setAngle(0) });
   }
 
-  private feed(p: Pig): void {
-    const apple = this.apple;
-    if (!apple) return;
-    this.apple = null;
+  private feed(p: Pig, apple: Phaser.GameObjects.Image): void {
     const m = this.mouth(p);
     this.tweens.add({
       targets: apple, x: m.x, y: m.y, scale: 0.2, duration: 220, ease: 'Quad.in',
@@ -142,25 +134,22 @@ export class PigFeed extends StageScene {
 
   // ---------- dragging an apple from the basket ----------
 
-  private onDown(p: Phaser.Input.Pointer): void {
-    if (this.done || this.apple) return;
+  private takeApple(p: Phaser.Input.Pointer): void {
+    if (this.done || this.hand.busy) return;
     if (Math.abs(p.worldX - BASKET.x) > 260 || p.worldY < BASKET.y - 330 || p.worldY > BASKET.y + 40) return;
     sfx.pop();
-    this.apple = this.add.image(p.worldX, p.worldY - 90, 'apple').setScale(0.7).setDepth(9500);
+    const apple = this.add.image(p.worldX, p.worldY - 90, 'apple').setScale(0.7).setDepth(9500);
+    this.hand.take(p, {
+      move: (to) => apple.setPosition(to.worldX, to.worldY - 90),
+      drop: (at) => this.dropApple(apple, at),
+    });
   }
 
-  private onMove(p: Phaser.Input.Pointer): void {
-    if (this.apple && p.isDown) this.apple.setPosition(p.worldX, p.worldY - 90);
-  }
-
-  private onUp(p: Phaser.Input.Pointer): void {
-    const apple = this.apple;
-    if (!apple) return;
+  private dropApple(apple: Phaser.GameObjects.Image, p: Phaser.Input.Pointer): void {
     const alive = this.pigs.filter(g => g.alive && pigStage(g.apples) !== 'fat');
     const i = nearest(alive.map(g => ({ x: g.x, y: FEET_Y - g.img.displayHeight * 0.5 })), { x: p.worldX, y: p.worldY - 90 }, FEED_REACH);
-    if (i >= 0) { this.feed(alive[i]); return; }
+    if (i >= 0) { this.feed(alive[i], apple); return; }
     // not on a pig: back into the basket
-    this.apple = null;
     this.tweens.add({ targets: apple, x: BASKET.x, y: BASKET.y - 150, alpha: 0, duration: 300, onComplete: () => apple.destroy() });
   }
 }

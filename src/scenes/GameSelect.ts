@@ -8,6 +8,7 @@ import { circleButton } from '../core/ui';
 import { GameScene } from '../core/GameScene';
 import { CREAM, INK } from '../core/theme';
 import { t } from '../i18n';
+import { scrollList } from '../core/scrollList';
 
 // Every stage of the city, in the order of the town, each one the same as walking into its door (`openStage`), so the
 // shops, the forest gate and the stage maps (octopus, hen house, funny food) behave exactly as they do there.
@@ -43,6 +44,8 @@ export class GameSelect extends GameScene {
     circleButton(this, '◀', () => this.fadeToScene('Title')).setDepth(11);
 
     let max = 0; // how far down the list scrolls
+    const cam = this.cameras.main;
+    const list = scrollList(this.input, { max: () => max, onScroll: (y) => { cam.scrollY = y; } });
     this.fillScreen({ centre: false });
     this.onView((view) => {
       const head = this.safeRect.y - view.y + HEADER; // the header reaches up under the status bar
@@ -54,9 +57,9 @@ export class GameSelect extends GameScene {
       cards.forEach((card, i) => card.setY(top + CARD_H / 2 + Math.floor(i / COLS) * (CARD_H + GAP)));
       header.setPosition(view.x, view.y).setSize(view.width, head);
       title.setPosition(view.centerX, this.safeRect.y + 170);
-      this.cameras.main.setBounds((W - view.width) / 2, 0, view.width, worldH).setScroll((W - view.width) / 2, 0);
+      cam.setBounds((W - view.width) / 2, 0, view.width, worldH).setScroll((W - view.width) / 2, 0);
+      list.to(0);
     });
-    this.enableScroll(() => max);
   }
 
   private addCard(stage: Stage, i: number, x: number, y: number): Phaser.GameObjects.Container {
@@ -89,15 +92,5 @@ export class GameSelect extends GameScene {
       });
     });
     return card;
-  }
-
-  /** Drag up/down (or use the mouse wheel) to move the camera over the cards. */
-  private enableScroll(max: () => number): void {
-    const cam = this.cameras.main;
-    const clamp = (v: number): number => Phaser.Math.Clamp(v, 0, max());
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (p.isDown) cam.scrollY = clamp(cam.scrollY - (p.y - p.prevPosition.y) / cam.zoom);
-    });
-    this.input.on('wheel', (_p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => { cam.scrollY = clamp(cam.scrollY + dy); });
   }
 }

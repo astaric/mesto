@@ -1,10 +1,10 @@
-import Phaser from 'phaser';
 import { W } from '../../../core/layout';
 import { StageScene } from '../../../core/MiniGame';
 import { sfx } from '../../../core/sfx';
 import { starsFor } from '../../../core/stars';
 import { hudTitle } from '../../../core/ui';
 import { t, type Key } from '../../../i18n';
+import { draggable } from '../../../core/drag';
 
 interface Data { food?: string; title?: Key }
 
@@ -40,10 +40,7 @@ export class FeedMonster extends StageScene {
         this.add.image(0, 45, 'mouth-smile').setScale(0.45),
         this.add.image(0, -110, 'chef-hat').setScale(0.45),
       ];
-    const nugget = this.add.container(home.x, home.y, parts).setSize(320, 300).setInteractive({ draggable: true });
-    this.input.setDraggable(nugget);
-    nugget.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => { nugget.setPosition(x, y); });
-    nugget.on('dragend', () => {
+    const nugget = draggable(this.add.container(home.x, home.y, parts).setSize(320, 300), () => {
       if (this.fed) return;
       const inMouth = Math.abs(nugget.x - mouth.x) < 300 && Math.abs(nugget.y - mouth.y) < 260;
       if (inMouth && this.open) {

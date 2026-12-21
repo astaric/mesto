@@ -7,5 +7,6 @@ export const letters: Course = {
   icon: 'school-book',
   exercises: [
     { id: 'g1-slovene-first-letter', scene: 'FirstLetter', icon: 'school-abc', label: 'school.g1.slovene.firstLetter' },
+    { id: 'g1-letters-chain', scene: 'WordChain', icon: 'school-chain', label: 'school.g1.letters.chain', data: { by: 'letter' } },
   ],
 };

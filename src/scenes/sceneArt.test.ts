@@ -18,7 +18,7 @@ const NOT_ART: Record<string, string[]> = {
   'stadium/leagueData': ['rock'], 'stadium/fighters': ['cat'],
   'gold/goldLogic': ['rock'],
   // The lesson tables name the signs the School lobby draws; the exercises import them but never show them.
-  'letters/index': ['school-abc', 'school-book'],
+  'letters/index': ['school-abc', 'school-book', 'school-chain'],
   'syllables/index': ['school-chain', 'school-clap', 'school-die', 'school-long-short', 'school-same-end', 'school-same-start', 'school-syllables'],
   'words/index': ['school-formal', 'school-supplies', 'school-words'],
 };

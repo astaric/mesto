@@ -15,39 +15,56 @@ export const bonusCoins = (length: number): number => Math.max(0, length - 5);
 export const viewStart = (filled: number, length: number): number => Math.max(0, Math.min(filled - (VIEW - 1), length - VIEW));
 
 /** The last picks of a chain: after `chain[i]` the child picks `chain[i + 1]` out of `tray`, the only card in it that
- *  starts with the syllable `chain[i]` ends on. */
+ *  starts with the syllable (or letter) `chain[i]` ends on. */
 export interface ChainStep { need: string; tray: Word[]; answer: number }
 export interface Chain { chain: Word[]; steps: ChainStep[] }
 
-const first = (w: Word): string => w.syl[0];
-const last = (w: Word): string => w.syl[w.syl.length - 1];
+/** What links two words: the next starts with the syllable, or the letter, the previous one ends on. */
+export type LinkBy = 'syllable' | 'letter';
 
-/** The longest chains starting with `start`, up to `CHAIN_LENGTH`: different words, each starting with the syllable
- *  the previous one ends on (only words of 2+ syllables, so a link is a real syllable of both). */
-export function longestChains(words: Word[], start: Word): Word[][] {
-  if (start.syl.length < 2) return [];
-  const pool = words.filter((w) => w.syl.length >= 2);
-  let out: Word[][] = [];
+interface Link { pool: (w: Word) => boolean; first: (w: Word) => string; last: (w: Word) => string }
+
+const LINKS: Record<LinkBy, Link> = {
+  // only words of 2+ syllables, so a link is a real syllable of both
+  syllable: { pool: (w) => w.syl.length >= 2, first: (w) => w.syl[0], last: (w) => w.syl[w.syl.length - 1] },
+  letter: { pool: () => true, first: (w) => w.word[0], last: (w) => w.word[w.word.length - 1] },
+};
+
+/** Letters link so many words that not every chain can be tried: the search gives up here with the best so far. */
+const SEARCH_LIMIT = 20000;
+
+/** A random one of the longest chains found from `start`, up to `CHAIN_LENGTH` different words. */
+export function longestChain(words: Word[], start: Word, rng: () => number, by: LinkBy): Word[] {
+  const { pool, first, last } = LINKS[by];
+  if (!pool(start)) return [];
+  const next = words.filter(pool);
+  let best: Word[] = [];
+  let tried = 0;
   const walk = (path: Word[]): void => {
-    if (!out.length || path.length > out[0].length) out = [path];
-    else if (path.length === out[0].length) out.push(path);
-    if (path.length === CHAIN_LENGTH) return;
-    for (const w of pool) if (first(w) === last(path[path.length - 1]) && !path.includes(w)) walk([...path, w]);
+    if (path.length > best.length) best = path;
+    const need = last(path[path.length - 1]);
+    for (const w of shuffle(next.filter((x) => first(x) === need && !path.includes(x)), rng)) {
+      if (best.length === CHAIN_LENGTH || tried++ > SEARCH_LIMIT) return;
+      walk([...path, w]);
+    }
   };
   walk([start]);
-  return out;
+  return best;
 }
 
 /** The pictures to choose the first word from: each allows a chain of at least `MIN_LENGTH`. */
-export function startWords(words: Word[], rng: () => number): Word[] {
-  const good = words.filter((w) => (longestChains(words, w)[0]?.length ?? 0) >= MIN_LENGTH);
-  return shuffle(good, rng).slice(0, TRAY);
+export function startWords(words: Word[], rng: () => number, by: LinkBy): Word[] {
+  const out: Word[] = [];
+  for (const w of shuffle(words, rng)) {
+    if (out.length < TRAY && longestChain(words, w, rng, by).length >= MIN_LENGTH) out.push(w);
+  }
+  return out;
 }
 
-export function buildChain(words: Word[], start: Word, rng: () => number): Chain {
-  const chains = longestChains(words, start);
-  if (chains.length === 0) throw new Error('no word chains');
-  const chain = shuffle(chains, rng)[0];
+export function buildChain(words: Word[], start: Word, rng: () => number, by: LinkBy): Chain {
+  const { first, last } = LINKS[by];
+  const chain = longestChain(words, start, rng, by);
+  if (chain.length === 0) throw new Error('no word chains');
   const steps: ChainStep[] = [];
   for (let i = 0; i + 1 < chain.length; i++) {
     const need = last(chain[i]);

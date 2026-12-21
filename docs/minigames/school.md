@@ -30,7 +30,7 @@ with a hand-made syllable split (a test checks it joins to the word), school sup
 `schoolUtil.ts` (`shuffle`, `sylOf`, `sylLabel`), `testUtil.ts` (`seeded` rng for tests); the shared picture card is `WordCard.ts`.
 Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misses)`), and syllables show as `JA - BOL - KO` after an answer (not in the word chain or same start / ending).
 
-- **Letters** (`letters/`), **First letter** (`FirstLetter`): a letter, three emoji, tap the one whose word starts with it (`firstLetterLogic.ts`).
+- **Letters** (`letters/`), **First letter** (`FirstLetter`): a letter, three emoji, tap the one whose word starts with it (`firstLetterLogic.ts`). **Letter chain** (`WordChain`, `by: 'letter'`): the word chain below, linked by the last and first letter.
 - **Syllables** (`syllables/`), from the workbook (see `school-ideas.md`):
   - **Clap the syllables** and **Syllable dice** (`SyllableCount`, `data.mode` `clap`|`die`): clap once per syllable and tick;
     or pick the word whose syllable count equals a die (`syllableCountLogic.ts`).
@@ -39,7 +39,7 @@ Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misse
   - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): six pictures, pictures only (no letters), find the two that start (end)
     with the same syllable: the first tap marks a picture, the second judges the pair; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
   - **Word chain** (`WordChain`): the child first picks the first word out of six (each allows a chain of 4 or more); the chain is then the longest from that word, up to 8 different words, at most five boxes on screen (earlier ones slide out to the left); the child picks, from six pictures, the one word that
-    starts with the last syllable of the last picture. Pictures only, no words or syllables written. Chains are found by search over the word list (`longestChains`), so adding words adds chains; each tray has exactly one valid card
+    starts with the last syllable of the last picture. Pictures only, no words or syllables written. Chains are found by search over the word list (`longestChain`), so adding words adds chains; each tray has exactly one valid card
     (`wordChainLogic.ts`).
 - **Words** (`words/`): **School supplies** (`SchoolSupplies`, a named thing on the board, tap it among six; only the six that have an emoji)
   and **Vikaš or tikaš** (`BinSort`, `kind: 'formal'`: people cards into the red VIKAŠ / green TIKAŠ bin).

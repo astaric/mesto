@@ -10,17 +10,18 @@ import { t } from '../../../../../../i18n';
 import { grade1Words, type Word } from '../../../../../../i18n/lessons/grade1Slovene';
 import { schoolCoins } from '../../../curriculum';
 import { WordCard } from '../../../WordCard';
-import { VIEW, bonusCoins, buildChain, startWords, viewStart, type Chain } from './wordChainLogic';
+import { VIEW, bonusCoins, buildChain, startWords, viewStart, type Chain, type LinkBy } from './wordChainLogic';
 
 const BOX = 290;
 const BOX_GAP = 40;
 const TRAY_CARD = 380;
 
-/** Grade 1 Slovene, the capstone of the syllable line: the child picks the first word of a chain, then, out of six
- *  pictures each time, the word that starts with its last syllable, until the chain is complete. Only the last few boxes
+/** Grade 1 Slovene, the word chain of the syllable course and of the letter course (`by`): the child picks the first word of a chain, then, out of six
+ *  pictures each time, the word that starts with its last syllable (or letter), until the chain is complete. Only the last few boxes
  *  are on screen; earlier ones slide out to the left. Pictures only: no words or syllables are written, so the child has
  *  to hear them. */
 export class WordChain extends StageScene {
+  private by: LinkBy = 'syllable';
   private chain!: Chain;
   private step = 0;
   private misses = 0;
@@ -33,6 +34,8 @@ export class WordChain extends StageScene {
 
   constructor() { super('WordChain'); }
 
+  init(d: { by?: LinkBy } | undefined): void { this.by = d?.by ?? 'syllable'; }
+
   /** Where the `slot`th box on screen sits; a chain shorter than the screen is centred. */
   private slotX(slot: number): number {
     return W / 2 + (slot - (Math.min(VIEW, this.chain.chain.length) - 1) / 2) * (BOX + BOX_GAP);
@@ -43,7 +46,7 @@ export class WordChain extends StageScene {
   create(): void {
     this.backdrop(0xfff3d6);
     this.title = hudTitle(this, t('school.chain.first'));
-    this.showTray(startWords(grade1Words, Math.random), (w) => this.start(w));
+    this.showTray(startWords(grade1Words, Math.random, this.by), (w) => this.start(w));
   }
 
   private showTray(words: Word[], onTap: (w: Word, i: number, card: WordCard) => void): void {
@@ -58,7 +61,7 @@ export class WordChain extends StageScene {
   /** The first word is chosen: lay out the boxes of its chain. */
   private start(word: Word): void {
     if (this.chain || this.leaving) return;
-    this.chain = buildChain(grade1Words, word, Math.random);
+    this.chain = buildChain(grade1Words, word, Math.random, this.by);
     sfx.pop();
     this.title.setText(t('school.chain.title'));
     this.goal = counter(this, this.chain.chain.length - 1);

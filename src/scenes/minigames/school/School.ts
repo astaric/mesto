@@ -7,7 +7,7 @@ import { INK } from '../../../core/theme';
 import { text } from '../../../core/touch';
 import { circleButton, guardedTap, starRow } from '../../../core/ui';
 import { t, type Key } from '../../../i18n';
-import { MAX_COINS, grades, schoolNav } from './curriculum';
+import { grades, schoolNav } from './curriculum';
 
 const CARD_W = 560;
 const CARD_H = 470;
@@ -33,7 +33,6 @@ export class School extends GameScene {
     let cards: Card[];
     if (course) {
       cards = course.exercises.map((st) => ({ label: st.label, icon: st.icon, stars: starsEarned('school', st.id), onTap: () => this.play(st) }));
-      text(this, W / 2, 1440, t('school.reward', { n: MAX_COINS }), 56);
     } else if (grade) {
       cards = grade.courses.map((c) => ({ label: c.label, icon: c.icon, onTap: () => this.go({ course: c.id }) }));
     } else {

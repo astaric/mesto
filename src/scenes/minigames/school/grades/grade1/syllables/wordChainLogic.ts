@@ -1,7 +1,13 @@
 import type { Word } from '../../../../../../i18n/lessons/grade1Slovene';
 import { shuffle } from '../../../schoolUtil';
 
-export const CHAIN_LENGTH = 5;
+export const CHAIN_LENGTH = 8;
+/** One coin on top of the school pay for every word the chain has beyond five. */
+export const BONUS_COINS = CHAIN_LENGTH - 5;
+/** How many boxes of the chain are on screen: the last pictures and the empty box to fill. */
+export const VIEW = 5;
+/** The first box on screen while `filled` pictures are in the chain. */
+export const viewStart = (filled: number): number => Math.max(0, Math.min(filled - (VIEW - 1), CHAIN_LENGTH - VIEW));
 export const TRAY = 6;
 
 /** The last picks of a chain: after `chain[i]` the child picks `chain[i + 1]` out of `tray`, the only card in it that

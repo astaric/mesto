@@ -4,7 +4,7 @@ import { seeded } from '../../../testUtil';
 import { CHAIN_LENGTH, TRAY, allChains, buildChain } from './wordChainLogic';
 
 describe('word chain', () => {
-  it('there are several chains of five words with valid links', () => {
+  it('there are several chains of eight words with valid links', () => {
     const chains = allChains(grade1Words, CHAIN_LENGTH);
     expect(chains.length).toBeGreaterThanOrEqual(10);
     expect(new Set(chains.map((c) => c[0].word)).size).toBeGreaterThanOrEqual(4);

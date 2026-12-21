@@ -18,7 +18,7 @@ src/i18n/lessons/*.ts         lesson material (words), not translated
 
 ## Rules
 
-- Each exercise pays up to 5 coins: `win(stars, { pay: schoolCoins(stars) })` -> 0/1/3/5 coins for 0/1/2/3 stars.
+- Each exercise pays up to 5 coins: `win(stars, { pay: schoolCoins(stars) })` -> 0/1/3/5 coins for 0/1/2/3 stars. The word chain adds one coin for each word beyond five (`BONUS_COINS`).
   (`win`'s `pay` takes a number as well as `true`.)
 - Instructions and labels are translated (`school.*` in the school folder's `en.ts` and `sl.ts`); lesson words are always Slovene and live in
   `src/i18n/lessons/`. A grade for English later is a separate grade with its own lesson file.
@@ -38,7 +38,7 @@ Every exercise is 5 rounds (the sorts 8), a wrong tap is a miss (`starsFor(misse
     tap a bin or drag the picture onto it (vikaš/tikaš is tap only) (`binSortLogic.ts`).
   - **Same start** / **Same ending** (`SyllableMatch`, `part: 'start'|'end'`): a syllable on the board, six pictures, tap the two that start (end)
     with it; groups are by the written syllable, one-syllable words are left out (`syllableMatchLogic.ts`).
-  - **Word chain** (`WordChain`): five boxes, the first filled; the child picks, from six pictures, the one word that
+  - **Word chain** (`WordChain`): a chain of eight different words, five boxes on screen (earlier ones slide out to the left), the first filled; the child picks, from six pictures, the one word that
     starts with the last syllable of the last picture. Pictures only, no words or syllables written. Chains are found by search over the word list (`allChains`), so adding words adds chains; each tray has exactly one valid card
     (`wordChainLogic.ts`).
 - **Words** (`words/`): **School supplies** (`SchoolSupplies`, a named thing on the board, tap it among six; only the six that have an emoji)

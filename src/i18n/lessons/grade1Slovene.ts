@@ -37,6 +37,20 @@ export const grade1Words: Word[] = [
   w('🎂', 'tor-ta'), w('🎒', 'tor-ba'), w('🐯', 'ti-ger'), w('☎️', 'te-le-fon'), w('📺', 'te-le-vi-zor'),
   w('🕒', 'u-ra'), w('👂', 'u-ho'),
   w('🚂', 'vlak'), w('🐺', 'volk'),
+  w('🦢', 'la-bod'), w('🎭', 'ma-ska'), w('🧱', 'o-pe-ka'), w('🫑', 'pa-pri-ka'),
+  w('📻', 'ra-di-o'), w('🪓', 'se-ki-ra'), w('🏺', 'va-za'), w('🚩', 'za-sta-va'),
+  // animals
+  w('🦘', 'ken-gu-ru'), w('🐔', 'ko-koš'), w('🦌', 'je-len'), w('🦏', 'no-so-rog'), w('🦝', 'ra-kun'),
+  w('🐼', 'pan-da'), w('🐨', 'ko-a-la'), w('🐬', 'del-fin'), w('🐙', 'ho-bot-ni-ca'), w('🐢', 'žel-va'),
+  w('🐊', 'kro-ko-dil'), w('🐿️', 've-ve-ri-ca'), w('🐹', 'hr-ček'), w('🦇', 'ne-to-pir'), w('🐜', 'mrav-lja'),
+  w('🦩', 'fla-min-go'), w('🐧', 'pin-gvin'), w('🐒', 'o-pi-ca'), w('🦫', 'bo-ber'), w('🐛', 'go-se-ni-ca'),
+  w('🦟', 'ko-mar'),
+  // fruit
+  w('🍐', 'hruš-ka'), w('🍒', 'češ-nja'), w('🍑', 'bres-kev'), w('🍇', 'groz-dje'), w('🍉', 'lu-be-ni-ca'),
+w('🥝', 'ki-vi'), w('🥥', 'ko-kos'), w('🍊', 'po-ma-ran-ča'), w('🫐', 'bo-rov-ni-ca'),
+  // vegetables
+  w('🥕', 'ko-re-nje'), w('🥒', 'ku-ma-ra'), w('🥔', 'krom-pir'), w('🧄', 'če-sen'), w('🥦', 'bro-ko-li'),
+  w('🥬', 'so-la-ta'), w('🎃', 'bu-ča'),
   w('⭐', 'zvez-da'), w('🐰', 'za-jec'), w('🦓', 'ze-bra'), w('🐉', 'zmaj'),
   w('🐸', 'ža-ba'), w('🦒', 'ži-ra-fa'), w('⚽', 'žo-ga'), w('🥄', 'žli-ca'),
 ];

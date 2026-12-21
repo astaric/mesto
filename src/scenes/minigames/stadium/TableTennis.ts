@@ -38,7 +38,6 @@ export class TableTennis extends StageScene {
 
   create(): void {
     this.two = versus.two;
-    this.target = W / 2; this.target2 = W / 2; this.live = false; this.done = false; this.misses = 0;
     this.backdrop(0xffe1c4);
     this.drawTable();
     this.his = this.addPaddle(HIS_Y, 0x3fa7ff, -1);

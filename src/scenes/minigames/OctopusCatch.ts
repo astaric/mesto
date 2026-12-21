@@ -17,7 +17,7 @@ const SCALE = 0.45;
 
 /** Under the sea: octopuses peek out from behind the rocks, tap them before they hide again. */
 export class OctopusCatch extends StageScene {
-  private busy: boolean[] = [];
+  private busy: boolean[] = HOLES.map(() => false);
   private count = 0;
   private misses = 0;
   private done = false;
@@ -26,8 +26,6 @@ export class OctopusCatch extends StageScene {
   constructor() { super('OctopusCatch'); }
 
   create(): void {
-    this.busy = HOLES.map(() => false);
-    this.count = 0; this.misses = 0; this.done = false;
     this.backdrop(0x4db6ff);
     band(this, 0, 500, 0x6fc7ff);
     band(this, 800, 736, 0xf2d8a0).setDepth(-1);

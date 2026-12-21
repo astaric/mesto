@@ -31,7 +31,7 @@ export class Battlefield extends StageScene {
   private arrow!: Phaser.GameObjects.Text;
   private troops: Troop[] = [];
   private people: Phaser.GameObjects.Image[] = [];
-  private pushedAt = 0;
+  private pushedAt = -PUSH_PAUSE_MS;
   private joy!: Joystick;
   private wallet!: CoinCounter;
   private fighting = false;
@@ -39,7 +39,6 @@ export class Battlefield extends StageScene {
   constructor() { super('Battlefield'); }
 
   create(): void {
-    this.followers = []; this.troops = []; this.people = []; this.fighting = false; this.pushedAt = -PUSH_PAUSE_MS;
     this.backdrop(0x9ccc65);
     this.followWorld(0, 0, FIELD.w, FIELD.h);
     this.drawField();

@@ -11,7 +11,6 @@ export class Title extends GameScene {
   constructor() { super('Title'); }
 
   create(): void {
-    this.resetExit();
     this.fillScreen();
     this.cameras.main.setBackgroundColor(CREAM);
     text(this, W / 2, 260, 'Mesto', 190);
@@ -27,7 +26,7 @@ export class Title extends GameScene {
       if (!this.claimExit()) return;
       unlockAudio();
       startJourney('city');
-      this.scene.start(hubScene());
+      this.switchTo(hubScene());
     });
     play.setScale(1.3);
     this.tweens.killTweensOf(play); // tapButton pulses around scale 1; pulse around the bigger size instead
@@ -46,13 +45,13 @@ export class Title extends GameScene {
       busy = true;
       unlockAudio();
       sfx.pop();
-      this.scene.start('GameSelect');
+      this.switchTo('GameSelect');
     });
   }
 
   /** Small corner button that switches to the other language and rebuilds the screen. */
   private languageToggle(): void {
     const next = LANGS[(LANGS.indexOf(getLang()) + 1) % LANGS.length];
-    circleButton(this, next.toUpperCase(), () => { if (!this.claimExit()) return; setLang(next); this.scene.restart(); }, { fontSize: 52 });
+    circleButton(this, next.toUpperCase(), () => { if (!this.claimExit()) return; setLang(next); this.switchTo('Title'); }, { fontSize: 52 });
   }
 }

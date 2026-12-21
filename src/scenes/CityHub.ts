@@ -34,7 +34,6 @@ export class CityHub extends GameScene {
     this.fadeInScene(0x7fd69a);
     this.cameras.main.setBounds(0, -NORTH, WORLD_W, WORLD_H + NORTH);
 
-    this.path = [];
     const town = new TownView(this, currentJourney().stages);
     this.walls = town.walls;
     this.doors = town.doors;

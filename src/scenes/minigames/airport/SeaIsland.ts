@@ -26,7 +26,6 @@ export class SeaIsland extends StageScene {
   constructor() { super('SeaIsland'); }
 
   create(): void {
-    this.found = 0; this.done = false; this.flyingHome = false; this.last = null; this.busy = new Set();
     this.backdrop(0x6ec6ff);
     band(this, 0, 560, 0xbfe8ff);
     this.add.image(W * 0.25, 220, 'cloud').setScale(1.3).setAlpha(0.9);

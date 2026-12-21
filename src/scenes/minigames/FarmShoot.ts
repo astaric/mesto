@@ -45,7 +45,7 @@ export class FarmShoot extends StageScene {
   private shots = 0;
   private done = false;
   private animals: Animal[] = [];
-  private worldW = 0;
+  private readonly worldW = W * WORLD_MULT;
 
   private hunter!: Phaser.GameObjects.Image;
   private hunterShadow!: Phaser.GameObjects.Ellipse;
@@ -67,14 +67,11 @@ export class FarmShoot extends StageScene {
   init(d: Data): void { this.cfg = d ?? DEFAULT_DATA; }
 
   create(): void {
-    this.hits = 0; this.shots = 0; this.done = false; this.animals = [];
-    this.faceLock = 0; this.recoil = 0; this.walkPhase = 0; this.soundCooldown = 0;
-    this.worldW = W * WORLD_MULT;
     this.backdrop(0x9fd4f5);
     this.buildWorld();
 
     // hunter
-    this.hx = this.worldW / 2; this.hy = 1250; this.facing = 1;
+    this.hx = this.worldW / 2; this.hy = 1250;
     this.hunterShadow = this.add.ellipse(this.hx, this.hy, 200, 50, 0x000000, 0.3);
     this.hunter = this.add.image(this.hx, this.hy, 'hunter-1').setOrigin(0.5, FEET);
 

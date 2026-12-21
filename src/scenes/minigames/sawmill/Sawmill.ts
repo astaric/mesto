@@ -87,12 +87,6 @@ export class Sawmill extends StageScene {
   constructor() { super('Sawmill'); }
 
   create(): void {
-    // Every bit of state is reset here: the same scene object is reused when the player comes back.
-    this.s = millSave;
-    this.bench = newBench(); this.job = newJob(); this.clocks = newClocks();
-    this.tab = null; this.workerImgs = {}; this.interior = [];
-    this.trees = []; this.signIcons = {}; this.townWorkers = {}; this.townSig = ''; this.axeTier = -1; this.axeAngle = 0; this.lastChop = 0;
-    this.benchLog = this.sawImg = this.sawHint = undefined; this.overlay = undefined;
     this.goalsSeen = goalsReached(this.s);
     this.shown = { logs: this.s.logs, planks: this.s.planks };
 

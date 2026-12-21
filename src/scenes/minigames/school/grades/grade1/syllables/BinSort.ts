@@ -30,7 +30,6 @@ export class BinSort extends StageScene {
   init(d: { kind?: SortKind } | undefined): void { this.kind = d?.kind ?? 'length'; }
 
   create(): void {
-    this.round = 0; this.misses = 0; this.locked = false; this.card = undefined;
     this.cards = buildSortCards(this.kind, grade1Words, Math.random);
     this.backdrop(0xfff3d6);
     this.goal = counter(this, SORT_ROUNDS);

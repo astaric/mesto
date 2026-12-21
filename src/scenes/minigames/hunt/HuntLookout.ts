@@ -144,15 +144,9 @@ export class HuntLookout extends StageScene {
     this.state = newHunt();
     this.weapon = huntWeaponById(huntSave.weapon);
     this.mag = new Magazine(this.weapon);
-    this.mode = 'tower'; this.done = false; this.deer = []; this.carcasses = [];
-    this.hx = LADDER.x; this.hz = LADDER.y; this.oy = 0; this.recoil = 0; this.walkPhase = 0;
-    this.tufts = []; this.corpses = [];
-    this.hold = null; this.actionLabel = null; this.carryLocked = false;
-    this.joyZone.maxX = 0;
 
     this.backdrop(0x9fd4f5);
     this.fillScreen({ centre: false });   // this camera follows you: see `look`
-    this.lookX = 0;
     this.onView(() => this.look(this.lookX));
     this.buildWorld();
 
@@ -161,7 +155,6 @@ export class HuntLookout extends StageScene {
     this.gun.setScale(640 / this.gun.height);
     this.carryImg = this.hud.add(this.add.image(this.screenRect.right - 430, this.screenRect.bottom - 190, 'deer-dead').setScale(0.9).setAngle(-12).setDepth(2100).setVisible(false));
 
-    this.dog = null;
     // dev only: `?hound` gives you the hunting dog without buying it
     const hasHound = profile.petOwned && profile.pet === 'hound' || (import.meta.env.DEV && new URLSearchParams(location.search).has('hound'));
     if (hasHound) this.dog = this.makeDog();

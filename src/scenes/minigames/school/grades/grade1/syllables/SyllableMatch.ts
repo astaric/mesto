@@ -32,7 +32,6 @@ export class SyllableMatch extends StageScene {
 
   create(): void {
     this.rounds = buildMatchRounds(grade1Words, this.part, Math.random);
-    this.round = 0; this.misses = 0; this.locked = false; this.shown = []; this.found = new Set();
     this.backdrop(0xfff3d6);
     this.goal = counter(this, ROUNDS);
     hudTitle(this, t(this.part === 'start' ? 'school.sameStart.title' : 'school.sameEnd.title'));

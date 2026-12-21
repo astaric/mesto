@@ -28,7 +28,6 @@ export class Checkout extends StageScene {
   constructor() { super('Checkout'); }
 
   create(): void {
-    this.scanned = 0; this.missed = 0; this.done = false; this.items = []; this.stripes = [];
     this.backdrop(0x3a4256);
     // Underground tiles + shelves.
     const tiles = this.add.graphics();

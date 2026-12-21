@@ -40,7 +40,7 @@ export class Football extends StageScene {
   create(): void {
     this.two = versus.two;
     this.match = this.newKickOff(0);
-    this.live = true; this.done = false; this.goals = [0, 0]; this.left = SECONDS;
+    this.live = true;
     this.backdrop(0x3f9a56);
     this.drawPitch();
     this.ring = this.add.circle(0, 0, 60).setStrokeStyle(10, 0xffd23f).setDepth(4);

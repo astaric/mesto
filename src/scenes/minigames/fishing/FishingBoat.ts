@@ -46,8 +46,6 @@ export class FishingBoat extends StageScene {
   constructor() { super('FishingBoat'); }
 
   create(): void {
-    this.fish = []; this.got = newCaught(); this.net = 'small'; this.buttons = [];
-    this.netBusy = false; this.misses = 0; this.done = false; this.ropeFrom = null; this.ropeTo = null;
     this.backdrop(0xbfe9ff);
     this.drawSea();
     this.addBoat();

@@ -27,7 +27,6 @@ export class Pottery extends StageScene {
   constructor() { super('Pottery'); }
 
   create(): void {
-    this.index = 0; this.busy = false; this.shelf = [];
     this.backdrop(0xf3dfb8);
     const g = this.add.graphics();
     const bottom = TOP + POTS[0].length * SLICE_H;

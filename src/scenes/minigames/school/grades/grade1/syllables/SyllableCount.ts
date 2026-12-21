@@ -37,7 +37,6 @@ export class SyllableCount extends StageScene {
   init(d: { mode?: CountMode } | undefined): void { this.mode = d?.mode ?? 'clap'; }
 
   create(): void {
-    this.round = 0; this.misses = 0; this.claps = 0; this.locked = false; this.shown = []; this.lamps = [];
     this.clapRounds = this.mode === 'clap' ? buildClapRounds(grade1Words, Math.random) : [];
     this.dieRounds = this.mode === 'die' ? buildDieRounds(grade1Words, Math.random) : [];
     this.backdrop(0xfff3d6);

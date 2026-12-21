@@ -33,8 +33,6 @@ export class GoldClaw extends GoldGame {
   constructor() { super('GoldClaw'); }
 
   create(): void {
-    this.things = []; this.held = null; this.state = 'swing'; this.phase = 0; this.length = REST;
-    this.got = 0; this.misses = 0; this.done = false;
     this.backdrop(0x7a5238);
     band(this, 0, PIVOT.y, 0xf0c987);
     this.add.circle(PIVOT.x, PIVOT.y, 50, 0x8a8f9a).setStrokeStyle(10, INK);

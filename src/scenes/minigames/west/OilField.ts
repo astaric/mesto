@@ -23,7 +23,6 @@ export class OilField extends StageScene {
   constructor() { super('OilField'); }
 
   create(): void {
-    this.found = 0; this.dry = 0; this.busy = false;
     this.hidden = hideOil(Math.random);
     this.backdrop(0xd9a860);
     const left = (W - FIELD.cols * CELL_W) / 2;

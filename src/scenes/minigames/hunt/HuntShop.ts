@@ -25,7 +25,6 @@ export class HuntShop extends StageScene {
   constructor() { super('HuntShop'); }
 
   create(): void {
-    this.cards = [];
     this.backdrop(0xdff1d0);
     band(this, 1250, 286, 0xb9dca0);
     hudTitle(this, t('hunt.shop.title'));

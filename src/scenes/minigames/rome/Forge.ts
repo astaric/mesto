@@ -28,7 +28,6 @@ export class Forge extends StageScene {
   constructor() { super('Forge'); }
 
   create(): void {
-    this.made = 0; this.misses = 0; this.busy = false;
     this.blade = newBlade();
     this.backdrop(0x8d7b6a);
     const g = this.add.graphics();

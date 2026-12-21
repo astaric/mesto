@@ -29,7 +29,7 @@ export class Basketball extends StageScene {
   create(): void {
     this.court = newCourt();
     this.two = versus.two;
-    this.live = true; this.done = false; this.points = [0, 0]; this.left = SECONDS;
+    this.live = true;
     this.backdrop(0xcfeaff);
     this.drawCourt();
     this.players = this.court.players.map(p => this.add.image(p.x, FLOOR, p.team === 0 ? 'hooper-red' : 'hooper-blue')

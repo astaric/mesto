@@ -34,7 +34,6 @@ export class WordChain extends StageScene {
 
   create(): void {
     this.chain = buildChain(grade1Words, Math.random);
-    this.step = 0; this.misses = 0; this.locked = false; this.tray = [];
     this.backdrop(0xfff3d6);
     this.goal = counter(this, CHAIN_LENGTH - 1);
     hudTitle(this, t('school.chain.title'));

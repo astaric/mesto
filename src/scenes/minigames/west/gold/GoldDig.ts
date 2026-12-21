@@ -34,7 +34,6 @@ export class GoldDig extends GoldGame {
   constructor() { super('GoldDig'); }
 
   create(): void {
-    this.at = DIG.start; this.bag = 0; this.saved = 0; this.done = false; this.nextAt = 0;
     this.backdrop(0xbfe3ff);
     this.cells = newDig(Math.random);
     this.tiles = this.cells.map((c, i) => {

@@ -20,7 +20,6 @@ export class ForestShop extends StageScene {
   constructor() { super('ForestShop'); }
 
   create(): void {
-    this.cards = [];
     this.backdrop(0xdff1d0);
     band(this, 1250, 286, 0xb9dca0);
     hudTitle(this, t('shop.title'));

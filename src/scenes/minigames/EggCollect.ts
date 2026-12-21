@@ -14,7 +14,7 @@ const EGG_LIFE = 4200;
 
 /** Home farm: hens lay eggs, tap them into the basket before they hatch into chicks. */
 export class EggCollect extends StageScene {
-  private eggsInNests: boolean[] = [];
+  private eggsInNests: boolean[] = [false, false, false, false];
   private hens: Phaser.GameObjects.Image[] = [];
   private count = 0;
   private chicks = 0;
@@ -25,9 +25,6 @@ export class EggCollect extends StageScene {
   constructor() { super('EggCollect'); }
 
   create(): void {
-    this.eggsInNests = [false, false, false, false];
-    this.hens = [];
-    this.count = 0; this.chicks = 0; this.done = false;
     this.backdrop(0xcfeaff);
     band(this, 760, 776, 0x6cd38a);
     band(this, 740, 40, 0x58bf76);

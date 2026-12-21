@@ -29,7 +29,6 @@ export class BankRobbery extends StageScene {
   constructor() { super('BankRobbery'); }
 
   create(): void {
-    this.parts = []; this.misses = 0; this.opened = 0; this.bags = 0; this.guard = 'asleep'; this.done = false; this.needle = null;
     this.backdrop(0xb89c7a);
     hudTitle(this, t('bank.title'));
     this.hint = outlined(text(this, W / 2, 340, '', 70)).setDepth(10);

@@ -14,7 +14,7 @@ updates the matching docs, and ticks its box here in the same commit as the last
 - [x] **2. HUD in its own layer.** A HUD layer (for example a scene on top) instead of each scene juggling `screenRect`,
   `safeRect`, `pin`, `onView`, `followWorld` and `designOrigin`, and picking HUD objects out of the display list
   (`HuntLookout`, `IdleMill`).
-- [ ] **3. Fresh state for each play.** Phaser reuses scene objects, so every `create()` resets fields by hand. Make a new
+- [x] **3. Fresh state for each play.** Phaser reuses scene objects, so every `create()` resets fields by hand. Make a new
   play start from fresh state by construction.
 - [ ] **4. Simpler navigation.** Replace `journey`, `sub`, `index`, `building`, `solo`, `series`, `hub` and `eras` with
   "open a game, get a result, go back where you came from".

@@ -31,7 +31,6 @@ export class SheepShear extends StageScene {
   constructor() { super('SheepShear'); }
 
   create(): void {
-    this.sheep = null; this.tufts = []; this.sheared = 0; this.ready = false; this.done = false; this.prev = null;
     this.backdrop(0xcfeaff);
     meadow(this, 760);
     this.add.image(300, 500, 'cloud').setScale(0.9).setAlpha(0.9);

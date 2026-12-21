@@ -32,7 +32,6 @@ export class FishCut extends StageScene {
   }
 
   create(): void {
-    this.pieces = []; this.lines = []; this.prev = null; this.done = false;
     this.backdrop(0xfff1c9);
     // Kitchen: tiles on the wall, worktop.
     tiledWall(this, 760, 0xfff8e1, 0xffefc2);

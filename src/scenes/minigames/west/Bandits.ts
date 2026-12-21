@@ -24,7 +24,6 @@ export class Bandits extends StageScene {
   constructor() { super('Bandits'); }
 
   create(): void {
-    this.taken = new Set(); this.caught = 0; this.misses = 0; this.done = false;
     this.backdrop(0xf0c987);
     const g = this.add.graphics();
     g.fillStyle(0xa0693a).fillRect(120, 400, W - 240, H - 400 + BLEED).lineStyle(10, INK).strokeRect(120, 400, W - 240, H - 400 + BLEED);

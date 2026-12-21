@@ -58,8 +58,8 @@ export class Jail extends StageScene {
     this.escape = newEscape(this.level); this.count = newCount(Math.random, this.level); this.entered = this.count.order.map(() => 0);
     const kind = roomOf(this.level).puzzle;
     this.puzzle = kind ? makePuzzle(kind, Math.random) : null;
-    this.colors = newColors(Math.random); this.lamps = newLamps(Math.random); this.picked = []; this.guard = 'asleep';
-    this.misses = data.misses ?? 0; this.busy = false; this.bag = []; this.panel = null; this.selected = null; this.things = [];
+    this.colors = newColors(Math.random); this.lamps = newLamps(Math.random);
+    this.misses = data.misses ?? 0;
     this.backdrop(0x8a8178);
     this.drawCell();
     if (this.has('key')) this.watch();

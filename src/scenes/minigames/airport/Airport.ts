@@ -18,7 +18,6 @@ export class Airport extends StageScene {
   constructor() { super('Airport'); }
 
   create(): void {
-    this.buying = false;
     this.backdrop(0xf3ead8);
 
     const hall: Phaser.GameObjects.GameObject[] = [];

@@ -31,7 +31,7 @@ export class Karate extends StageScene {
   private bars: Phaser.GameObjects.Rectangle[] = [];
   private buttons: { move: Move; c: Phaser.GameObjects.Container }[] = [];
   private move: Strike | null = null;
-  private done = false;
+  private done = true; // nothing moves until a fighter is picked
   private hero!: Fighter;
   private rival!: Fighter;
   private aura!: Phaser.GameObjects.Arc;
@@ -46,7 +46,6 @@ export class Karate extends StageScene {
   }
 
   create(): void {
-    this.buttons = []; this.move = null; this.done = true; // nothing moves until a fighter is picked
     this.backdrop(0xf6e7c8);
     this.choose();
   }

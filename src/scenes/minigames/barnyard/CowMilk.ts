@@ -31,7 +31,6 @@ export class CowMilk extends StageScene {
   constructor() { super('CowMilk'); }
 
   create(): void {
-    this.stalls = []; this.jugs = 0; this.done = false;
     this.backdrop(0xcfeaff);
     barnInterior(this, FLOOR_Y);
     shelf(this, W / 2, SHELF_Y + 13, 1240);

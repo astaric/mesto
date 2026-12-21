@@ -63,8 +63,6 @@ export class Baseball extends StageScene {
   init(data: { level?: number }): void { this.level = data.level ?? 1; }
 
   create(): void {
-    this.bases = [false, false, false]; this.flying = false; this.swung = false; this.done = false; this.round = 1;
-    this.fielding = false; this.fielders = []; this.names = []; this.mark = undefined; this.mine = 0; this.theirs = 0; this.up = 0;
     this.team = lineUp(baseballSave.owned);
     this.backdrop(0xbfe3ff);
     this.drawField();

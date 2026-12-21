@@ -18,7 +18,6 @@ export class FeedMonster extends StageScene {
   init(d: Data): void { this.cfg = d ?? {}; }
 
   create(): void {
-    this.open = false; this.fed = false; this.misses = 0;
     this.backdrop(0xd9f2ff);
     hudTitle(this, t(this.cfg.title ?? 'feed.nugget'));
     const monster = this.add.image(W / 2, 640, 'monster').setScale(1.1);

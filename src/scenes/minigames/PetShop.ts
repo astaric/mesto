@@ -29,7 +29,6 @@ export class PetShop extends StageScene {
   constructor() { super('PetShop'); }
 
   create(): void {
-    this.bought = false;
     this.backdrop(0xffd9e6);
     band(this, 1180, 356, 0xe8b6c8);
     hudTitle(this, t('pets.choose'));

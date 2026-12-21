@@ -48,11 +48,6 @@ export class Hockey extends StageScene {
 
   create(): void {
     this.two = versus.two;
-    this.live = false; this.done = false; this.misses = 0; this.held = 0;
-    this.me = { x: CX, y: RINK.y1 - 200, vx: 0, vy: 0, r: MALLET_R };
-    this.him = { x: CX, y: HOME_Y, vx: 0, vy: 0, r: MALLET_R };
-    this.target = { x: this.me.x, y: this.me.y };
-    this.target2 = { x: this.him.x, y: this.him.y };
     this.backdrop(0x9fb8d8);
     this.drawRink();
     this.mine = this.addPlayer(this.me, 0xe8453c);

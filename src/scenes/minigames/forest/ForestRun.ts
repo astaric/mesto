@@ -56,7 +56,6 @@ export class ForestRun extends StageScene {
   create(): void {
     this.weapon = weaponById(forestSave.weapon);
     this.s = newRun(this.startM, this.weapon);
-    this.quests = new QuestLog();
     this.bossHost = { time: this.time, run: this.s, spawn: (k, z, x) => this.spawn(k, z, x), speedUp: () => this.spd() };
 
     const start = biomeAt(this.startM);

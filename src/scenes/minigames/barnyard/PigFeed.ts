@@ -32,7 +32,6 @@ export class PigFeed extends StageScene {
   constructor() { super('PigFeed'); }
 
   create(): void {
-    this.pigs = []; this.hams = 0; this.done = false; this.apple = null;
     this.backdrop(0xcfeaff);
     meadow(this, 700, 0xb98b5a, 0x9c7346);
     for (let x = 60 - 10 * 210; x < W + BLEED; x += 210) this.add.image(x, 740, 'fence').setOrigin(0.5, 1).setScale(0.4);

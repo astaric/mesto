@@ -22,8 +22,6 @@ export class FishShop extends StageScene {
   constructor() { super('FishShop'); }
 
   create(): void {
-    this.picked = false;
-    this.tags = [];
     this.backdrop(0xcfeaff);
     for (let y = -1950; y < 900; y += 150) this.add.rectangle(-BLEED, y, W + 2 * BLEED, 75, 0xbfe0fa).setOrigin(0);
     // Ice counter.

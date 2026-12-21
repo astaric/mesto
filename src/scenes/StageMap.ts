@@ -41,7 +41,7 @@ export class StageMap extends GameScene {
       if (!this.leaving) this.fadeToScene(leaveMap());
     });
     const next = stages[progress.index];
-    if (!next) { this.scene.start(advanceFlow()); return; }
+    if (!next) { this.switchTo(advanceFlow()); return; }
     tapButton(this, W / 2, 1320, t('map.go'), () => { sfx.whoosh(); this.fadeToScene(next.scene, next.data); });
   }
 }

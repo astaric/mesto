@@ -20,7 +20,6 @@ export class CrumbCatch extends StageScene {
   constructor() { super('CrumbCatch'); }
 
   create(): void {
-    this.missed = 0; this.done = false; this.crumbs = [];
     this.backdrop();
     hudTitle(this, t('crumbs.title'), { fade: true });
     this.caught = counter(this, GOAL);

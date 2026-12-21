@@ -57,14 +57,7 @@ export class IdleMill extends StageScene {
   constructor() { super('IdleMill'); }
 
   create(): void {
-    this.overview = false;
-    this.drag = null;
-    this.pinch = null;
-    this.state = newIdle();
     applyUpgrades(this.state, idleSave); // what was bought on an earlier visit
-    this.counters = [];
-    this.speed = 1;
-    this.clockMs = 0;
 
     this.backdrop(GROUND_COLOR);
 

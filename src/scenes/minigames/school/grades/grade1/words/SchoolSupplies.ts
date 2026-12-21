@@ -26,7 +26,6 @@ export class SchoolSupplies extends StageScene {
 
   create(): void {
     this.rounds = buildSupplyRounds(grade1Supplies, Math.random);
-    this.round = 0; this.misses = 0; this.locked = false; this.shown = [];
     this.backdrop(0xfff3d6);
     this.goal = counter(this, ROUNDS);
     hudTitle(this, t('school.supplies.title'));

@@ -23,7 +23,6 @@ export class Cook extends StageScene {
   constructor() { super('Cook'); }
 
   create(): void {
-    this.added = 0;
     this.backdrop(0xfff1c9);
     tiledWall(this, 760, 0xfff8e1, 0xffefc2);
     band(this, 1000, 536, 0x7a7f87);

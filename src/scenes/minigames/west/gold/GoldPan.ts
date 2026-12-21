@@ -26,7 +26,6 @@ export class GoldPan extends GoldGame {
   constructor() { super('GoldPan'); }
 
   create(): void {
-    this.scoop = 0; this.got = 0; this.left = 0; this.shaken = 0; this.phase = 'scoop'; this.nuggets = [];
     this.backdrop(0x6ec6ff);
     const g = this.add.graphics();
     g.fillStyle(0xd9bb78).fillRect(-BLEED, 1360, W + 2 * BLEED, H - 1360 + BLEED);

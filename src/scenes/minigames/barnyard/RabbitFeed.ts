@@ -28,7 +28,6 @@ export class RabbitFeed extends StageScene {
   constructor() { super('RabbitFeed'); }
 
   create(): void {
-    this.holes = []; this.fed = 0; this.missed = 0; this.done = false;
     this.backdrop(0xcfeaff);
     meadow(this, 600);
     this.add.image(1800, 600, 'tree').setOrigin(0.5, 1).setScale(0.7);

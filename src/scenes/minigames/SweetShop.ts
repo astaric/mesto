@@ -35,13 +35,6 @@ export class SweetShop extends StageScene {
   constructor() { super('SweetShop'); }
 
   create(): void {
-    this.picked = false;
-    this.placed = 0;
-    this.finishing = false;
-    this.tags = [];
-    this.slots = [];
-    this.toppings = [];
-    this.lastDropAt = 0;
     this.backdrop(0xffd9e6);
     // Shop wall stripes + counter.
     for (let x = -BLEED; x < W + BLEED; x += 256) this.add.rectangle(x, -BLEED, 128, 1000 + BLEED, 0xffc2d9).setOrigin(0);

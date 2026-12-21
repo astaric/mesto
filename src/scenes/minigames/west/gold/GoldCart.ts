@@ -28,7 +28,6 @@ export class GoldCart extends GoldGame {
   constructor() { super('GoldCart'); }
 
   create(): void {
-    this.lane = 1; this.items = []; this.got = 0; this.misses = 0; this.done = false; this.sleepers = [];
     this.backdrop(0x5a3f2c);
     for (const y of LANE_Y) {
       for (let x = -13 * 160; x < W + 14 * 160; x += 160) this.sleepers.push(this.add.rectangle(x, y + 100, 50, 80, 0x7a4a2a));

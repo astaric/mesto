@@ -96,13 +96,6 @@ export class PizzaMaker extends StageScene {
   constructor() { super('PizzaMaker'); }
 
   create(): void {
-    this.served = 0; this.clean = 0; this.wrongOnce = false; this.order = [];
-    this.busy = true; this.baked = false; this.drag = undefined;
-    this.customer = undefined; this.ticket = undefined; this.bubble = undefined;
-    this.hold = undefined; this.menu = undefined; this.menuFinger = undefined;
-    this.rotation = loadRotation();
-    this.arrangement = loadArrangement();
-    this.tinViews = [];
     this.backdrop(0xfff1c9);
     this.buildKitchen();
     this.wallet = coinCounter(this);

@@ -63,7 +63,7 @@ export class League extends StageScene {
 
   /** ◀ ▶ at the two sides, only where there is a page to go to. */
   private arrows(which: keyof Pages, pages: number, y: number, inset: number): void {
-    const to = (page: number): void => { this.scene.restart({ ...this.pages, [which]: page }); };
+    const to = (page: number): void => { this.reopen({ ...this.pages, [which]: page }); };
     const page = this.pages[which];
     if (page > 0) circleButton(this, '◀', () => to(page - 1), { x: inset, y });
     if (page < pages - 1) circleButton(this, '▶', () => to(page + 1), { x: W - inset, y });
@@ -100,7 +100,7 @@ export class League extends StageScene {
       sfx.coin();
       this.spec.save.owned.push(f.id);
       this.spec.persist();
-      this.scene.restart(this.pages);
+      this.reopen(this.pages);
     });
   }
 }

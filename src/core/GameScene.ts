@@ -5,10 +5,16 @@ import { loadSceneArt } from './loadArt';
 import { W, H, fitScreen } from './layout';
 import { safeInsets } from './safeArea';
 import { Hud } from './hud';
+import { switchScene } from './openScene';
 
 /** Base for the scenes that fade in and out: the screen they fill, their HUD layer (`hud`), and one place for the fade
- *  colour and the fade-then-start sequence. */
+ *  colour and the fade-then-start sequence.
+ *
+ *  One object is one play: a scene is never started a second time, another play gets a new object (`openScene.ts`). So
+ *  field initialisers are the state a play starts from, and another scene is opened only with `fadeToScene`, `switchTo`
+ *  or `reopen`, never with Phaser's `scene.start` or `scene.restart`. */
 export abstract class GameScene extends Phaser.Scene {
+  private played = false;
   private exiting = false;
   /** The visible part of the screen in design coordinates: `x`/`y` are zero or negative, as the screen reaches past the
    *  design area. It is where HUD objects are, and in a scene whose camera stands still, world objects too. */
@@ -24,7 +30,12 @@ export abstract class GameScene extends Phaser.Scene {
   private unfill?: () => void;
 
   /** Load the pictures this scene draws (`sceneArt.ts`). A scene with a `preload()` of its own calls this one too. */
-  preload(): void { loadSceneArt(this); }
+  preload(): void {
+    // the fields hold what the last play left in them
+    if (this.played) throw new Error(`${this.sys.settings.key} was started again: open scenes with switchTo() or fadeToScene()`);
+    this.played = true;
+    loadSceneArt(this);
+  }
 
   /** True once an exit has been taken: check it before changing any state on the way out. */
   protected get leaving(): boolean { return this.exiting; }
@@ -36,12 +47,8 @@ export abstract class GameScene extends Phaser.Scene {
     return true;
   }
 
-  /** Phaser reuses scene objects, so every `create()` must call this (`fadeInScene` does). */
-  protected resetExit(): void { this.exiting = false; }
-
   /** Set the background, fill the screen and fade in. Call first in `create()`. */
   protected fadeInScene(background = CREAM, ms = 300): void {
-    this.resetExit();
     this.fillScreen();
     this.cameras.main.setBackgroundColor(background);
     this.hud.camera.fadeIn(ms, ...FADE_RGB); // the camera on top: it covers the world too
@@ -52,10 +59,7 @@ export abstract class GameScene extends Phaser.Scene {
    *  designed. A scene that moves the camera itself calls this again with `centre: false`, or `followWorld`. */
   fillScreen({ centre = true } = {}): void {
     this.unfill?.();
-    if (!this.hudLayer) {
-      this.hudLayer = new Hud(this);
-      this.events.once('shutdown', () => { this.hudLayer = undefined; });
-    }
+    this.hudLayer ??= new Hud(this);
     if (!centre) this.cameras.main.setScroll(0, 0);
     const apply = (): void => {
       const { width, height, safe, origin } = fitScreen(this.scale.parentSize.width, this.scale.parentSize.height, safeInsets());
@@ -73,7 +77,7 @@ export abstract class GameScene extends Phaser.Scene {
       this.events.off('shutdown', end);
       this.unfill = undefined;
     };
-    const end = (): void => { stop(); this.watchers = []; this.scale.setGameSize(W, H); };
+    const end = (): void => { stop(); this.scale.setGameSize(W, H); };
     this.unfill = stop;
     this.scale.on('resize', apply);
     this.events.once('shutdown', end);
@@ -105,11 +109,22 @@ export abstract class GameScene extends Phaser.Scene {
     watch(this.screenRect);
   }
 
-  /** Fade out, then start scene `key` (a function is called after the fade, for when the target depends on state
+  /** Go to scene `key` at once (from the next frame), with `data` for its `init` and `create`. No guard of its own: take
+   *  the exit first (`claimExit`), or use `fadeToScene`. */
+  protected switchTo(key: SceneKey, data?: object): void {
+    switchScene(this.game, this.sys.settings.key, key, data);
+  }
+
+  /** Start this scene over, with `data`: for a screen that is rebuilt after a tap. Ignored when already leaving. */
+  protected reopen(data?: object): void {
+    if (this.claimExit()) this.switchTo(this.sys.settings.key as SceneKey, data);
+  }
+
+  /** Fade out, then go to scene `key` (a function is called after the fade, for when the target depends on state
    *  that changes meanwhile). Ignored when the scene is already leaving. */
   protected fadeToScene(key: SceneKey | (() => SceneKey), data?: object, ms = 400): void {
     if (!this.claimExit()) return;
     this.hud.camera.fadeOut(ms, ...FADE_RGB);
-    this.hud.camera.once('camerafadeoutcomplete', () => this.scene.start(typeof key === 'function' ? key() : key, data));
+    this.hud.camera.once('camerafadeoutcomplete', () => this.switchTo(typeof key === 'function' ? key() : key, data));
   }
 }

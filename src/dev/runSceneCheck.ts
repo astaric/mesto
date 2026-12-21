@@ -1,7 +1,8 @@
 // The `?check` page: run the scene check in the real game and write the result over it.
 import type Phaser from 'phaser';
 import { prepareScene } from '../core/stages';
-import { checkScenes } from './checkScenes';
+import { checkScenes, type CheckedGame } from './checkScenes';
+import { freshScene } from '../core/openScene';
 import { isArt } from '../core/loadArt';
 import { matchArt, SHARED_ART } from '../core/sceneArt';
 
@@ -19,7 +20,12 @@ export async function runSceneCheck(game: Phaser.Game): Promise<void> {
     if (typeof key === 'string' && isArt(key) && !game.textures.exists(key)) console.warn(`picture not loaded: ${key}`);
     return get(key);
   };
-  const { checked, problems } = await checkScenes(game, prepareScene, (scene, done, total) => {
+  // As in the game, every scene that is opened is a new object (`core/openScene.ts`).
+  const checkedGame: CheckedGame = {
+    scene: { keys: game.scene.keys, start: (key, data) => freshScene(game.scene, key, data), stop: (key) => game.scene.stop(key) },
+    step: (time, delta) => game.step(time, delta),
+  };
+  const { checked, problems } = await checkScenes(checkedGame, prepareScene, (scene, done, total) => {
     out.textContent = `Checking ${done + 1}/${total}: ${scene}`;
   }, {
     busy: () => game.scene.getScenes(false).some((s) => s.load.isLoading()),

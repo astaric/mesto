@@ -35,7 +35,7 @@ A recipe, so a new minigame does not start with reading the other ones. Read thi
 
 Other things a game may need: a saved value (a module in the game's folder using `readSave()`/`writeSave()` from `core/save.ts`,
 with its section added to `Section` there; `resetProgress()` erases it with the rest), a shop first (`enterStage()` in `stages.ts` redirects, as for the lookout and the forest gate),
-`data` for reusing one scene with different settings (`Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do; `create()` then resets the rest).
+`data` for reusing one scene with different settings (`Stage.data`, read in `init(d)` and kept in a field, as `FarmShoot` and `FeedMonster` do; a scene gets only the data it was opened with).
 
 ## A sport in the stadium (a series with its own lobby)
 
@@ -63,8 +63,7 @@ export class Name extends StageScene {
   constructor() { super('Name'); }
 
   create(): void {
-    // Every bit of state is reset here: the same scene object is reused when the player plays again.
-    this.done = false; this.misses = 0;
+    // nothing to reset: every play is a new object, so the field initialisers above are where it starts
     this.backdrop(0xcfeaff);                          // background colour + fade in + the ◀ button (depth 9000)
     this.goal = counter(this, GOAL);                  // "0 / 5" under the title
     hudTitle(this, t('name.title'));                  // call t() here or later, never at module top level
@@ -122,10 +121,12 @@ Depth is set by hand. The HUD is drawn over the whole world; within it the ◀ b
 
 ## Pitfalls that cost time before
 
-- All per-play state belongs in `create()` (or a fresh `newRun()`-style object), not in field initialisers only: "Play again" reuses the scene.
+- Every play is a new scene object (`core/openScene.ts`): give per-play state its initial value in the field initialiser and do not reset it
+  in `create()`. So nothing survives in a field: what must outlive a play goes in a save or a module-level object. Open scenes with
+  `fadeToScene`, `switchTo` or `reopen`, never with `scene.start` / `scene.restart` (a test and the scene itself refuse it).
 - `t()` inside `create()`/methods only; the language is read at startup and can change.
 - All code in English (identifiers, comments, file names, texture keys, ids). Slovene appears only as values in `sl.ts`.
 - A scene that reacts to taps and also has a `Joystick` must ask `joy.owns(p)` first.
-- Do not advance `progress.index` or call `scene.start` yourself to leave: use `win()` / `finish()` / the ◀ button, which route through
+- Do not advance `progress.index` or switch scenes yourself to leave: use `win()` / `finish()` / the ◀ button, which route through
   `advanceFlow()` so hubs, series and the game list all work.
 - A new saved value is a new `Section` in `core/save.ts`, not a new localStorage key.

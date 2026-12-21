@@ -24,6 +24,7 @@ export const en = {
   'school.bin.short': 'SHORT',
   'school.sameStart.title': 'Find two that start the same',
   'school.sameEnd.title': 'Find two that end the same',
+  'school.chain.first': 'Pick the first word',
   'school.chain.title': 'Pick the next word',
   'school.supplies.title': 'Find this one!',
   'school.formal.title': 'VIKAŠ or TIKAŠ?',

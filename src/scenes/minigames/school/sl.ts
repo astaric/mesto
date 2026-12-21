@@ -26,6 +26,7 @@ export const sl: Record<keyof typeof en, string> = {
   'school.bin.short': 'KRATKA',
   'school.sameStart.title': 'Najdi dve, ki se začneta na isti zlog',
   'school.sameEnd.title': 'Najdi dve, ki se končata na isti zlog',
+  'school.chain.first': 'Izberi prvo besedo',
   'school.chain.title': 'Izberi naslednjo besedo',
   'school.supplies.title': 'Poišči to!',
   'school.formal.title': 'Koga vikaš, koga tikaš?',

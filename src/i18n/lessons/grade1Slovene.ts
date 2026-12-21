@@ -59,7 +59,7 @@ w('🥝', 'ki-vi'), w('🥥', 'ko-kos'), w('🍊', 'po-ma-ran-ča'), w('🫐', '
   w('🦄', 'sa-mo-rog'), w('🪡', 'i-gla'), w('1️⃣', 'e-na'),
   w('🔪', 'nož'), w('🧀', 'sir'), w('🧂', 'sol'), w('🪑', 'stol'), w('🍚', 'riž'), w('☂️', 'dež-nik'),
   w('👅', 'je-zik'), w('🔑', 'ključ'), w('⚓', 'si-dro'),
-  w('🛣️', 'ce-sta'), w('🧙', 'ča-rov-nik'), w('👨‍🚒', 'ga-si-lec'), w('🍭', 'li-zi-ka'),
+  w('🧙', 'ča-rov-nik'), w('👨‍🚒', 'ga-si-lec'), w('🍭', 'li-zi-ka'),
 ];
 
 /** School things (the school supplies exercise): the word as the child should say it. */

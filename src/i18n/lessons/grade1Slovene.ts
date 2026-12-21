@@ -53,6 +53,13 @@ w('🥝', 'ki-vi'), w('🥥', 'ko-kos'), w('🍊', 'po-ma-ran-ča'), w('🫐', '
   w('🥬', 'so-la-ta'), w('🎃', 'bu-ča'),
   w('⭐', 'zvez-da'), w('🐰', 'za-jec'), w('🦓', 'ze-bra'), w('🐉', 'zmaj'),
   w('🐸', 'ža-ba'), w('🦒', 'ži-ra-fa'), w('⚽', 'žo-ga'), w('🥄', 'žli-ca'),
+  // more words to link in the chains, many for the letters few words start with (a, o, e, i)
+  w('🚌', 'av-to-bus'), w('🥑', 'a-vo-ka-do'), w('🧑‍🚀', 'as-tro-navt'), w('👼', 'an-gel'),
+  w('🦅', 'o-rel'), w('🪟', 'ok-no'), w('🔥', 'o-genj'), w('👓', 'o-ča-la'),
+  w('🦄', 'sa-mo-rog'), w('🪡', 'i-gla'),
+  w('🔪', 'nož'), w('🧀', 'sir'), w('🧂', 'sol'), w('🪑', 'stol'), w('🍚', 'riž'), w('☂️', 'dež-nik'),
+  w('👅', 'je-zik'), w('🔑', 'ključ'), w('⚓', 'si-dro'),
+  w('🛣️', 'ce-sta'), w('🧙', 'ča-rov-nik'), w('👨‍🚒', 'ga-si-lec'), w('🍭', 'li-zi-ka'),
 ];
 
 /** School things (the school supplies exercise): the word as the child should say it. */

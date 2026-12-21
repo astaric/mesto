@@ -4,19 +4,22 @@ import { CREAM, FADE_RGB } from './theme';
 import { loadSceneArt } from './loadArt';
 import { W, H, fitScreen } from './layout';
 import { safeInsets } from './safeArea';
+import { Hud } from './hud';
 
-/** Base for the scenes that fade in and out: one place for the fade colour and the fade-then-start sequence. */
+/** Base for the scenes that fade in and out: the screen they fill, their HUD layer (`hud`), and one place for the fade
+ *  colour and the fade-then-start sequence. */
 export abstract class GameScene extends Phaser.Scene {
   private exiting = false;
-  /** The visible part of the screen, in the coordinates HUD objects are placed in (see `fillScreen`). */
+  /** The visible part of the screen in design coordinates: `x`/`y` are zero or negative, as the screen reaches past the
+   *  design area. It is where HUD objects are, and in a scene whose camera stands still, world objects too. */
   get screenRect(): Phaser.Geom.Rectangle { return this.rect ??= new Phaser.Geom.Rectangle(0, 0, W, H); }
   private rect?: Phaser.Geom.Rectangle;
   /** The part of `screenRect` the status bar and the like do not cover: HUD goes inside it. */
   get safeRect(): Phaser.Geom.Rectangle { return this.safeBox ??= new Phaser.Geom.Rectangle(0, 0, W, H); }
   private safeBox?: Phaser.Geom.Rectangle;
-  /** Where the design area sits on the canvas when it is in the middle: for scenes that place the camera themselves. */
-  get designOrigin(): { x: number; y: number } { return this.origin ??= { x: 0, y: 0 }; }
-  private origin?: { x: number; y: number };
+  /** The layer for everything that stays on the screen. There from `fillScreen` on (so after `fadeInScene`). */
+  get hud(): Hud { return this.hudLayer!; }
+  private hudLayer?: Hud;
   private watchers: ((view: Phaser.Geom.Rectangle) => void)[] = [];
   private unfill?: () => void;
 
@@ -41,25 +44,27 @@ export abstract class GameScene extends Phaser.Scene {
     this.resetExit();
     this.fillScreen();
     this.cameras.main.setBackgroundColor(background);
-    this.cameras.main.fadeIn(ms, ...FADE_RGB);
+    this.hud.camera.fadeIn(ms, ...FADE_RGB); // the camera on top: it covers the world too
   }
 
-  /** Use the whole screen instead of letterboxing the W x H design area (`fadeInScene` does this). By default the
-   *  camera keeps the design area in the middle of the safe part of the screen, so coordinates stay as designed and
-   *  `screenRect` reaches past it (its `x`/`y` are zero or negative). A scene that moves the camera itself calls this
-   *  again with `centre: false`, and `screenRect` and `safeRect` are then in canvas coordinates, those of its
-   *  `setScrollFactor(0)` objects. The next scene starts over. */
+  /** Use the whole screen instead of letterboxing the W x H design area, and set up the HUD (`fadeInScene` does this). By
+   *  default the camera keeps the design area in the middle of the safe part of the screen, so coordinates stay as
+   *  designed. A scene that moves the camera itself calls this again with `centre: false`, or `followWorld`. */
   fillScreen({ centre = true } = {}): void {
     this.unfill?.();
+    if (!this.hudLayer) {
+      this.hudLayer = new Hud(this);
+      this.events.once('shutdown', () => { this.hudLayer = undefined; });
+    }
     if (!centre) this.cameras.main.setScroll(0, 0);
     const apply = (): void => {
       const { width, height, safe, origin } = fitScreen(this.scale.parentSize.width, this.scale.parentSize.height, safeInsets());
       // setGameSize comes back here through 'resize'
       if (width !== this.scale.width || height !== this.scale.height) { this.scale.setGameSize(width, height); return; }
-      this.origin = origin;
-      const dx = centre ? -origin.x : 0, dy = centre ? -origin.y : 0;
+      const dx = -origin.x, dy = -origin.y;
       this.screenRect.setTo(dx, dy, width, height);
       this.safeRect.setTo(dx + safe.x, dy + safe.y, safe.width, safe.height);
+      this.hud.camera.setSize(width, height).setScroll(dx, dy);
       if (centre) this.cameras.main.setScroll(dx, dy);
       this.watchers.forEach((watch) => watch(this.screenRect));
     };
@@ -76,13 +81,22 @@ export abstract class GameScene extends Phaser.Scene {
   }
 
   /** For a camera that follows something through a world at (x, y, width, height): call instead of `centre: false`
-   *  and `setBounds`. A screen bigger than the world in a direction shows the world in its middle. */
+   *  and `setBounds`. */
   protected followWorld(x: number, y: number, width: number, height: number): void {
     this.fillScreen({ centre: false });
-    this.onView((v) => {
-      const w = Math.max(width, v.width), h = Math.max(height, v.height);
-      this.cameras.main.setBounds(x - (w - width) / 2, y - (h - height) / 2, w, h);
-    });
+    this.onView(() => this.boundWorld(x, y, width, height));
+  }
+
+  /** Keep the camera inside a world at (x, y, width, height). A screen bigger than the world in a direction shows the
+   *  world in its middle. */
+  protected boundWorld(x: number, y: number, width: number, height: number): void {
+    const w = Math.max(width, this.screenRect.width), h = Math.max(height, this.screenRect.height);
+    this.cameras.main.setBounds(x - (w - width) / 2, y - (h - height) / 2, w, h);
+  }
+
+  /** Stand the camera over the design area, `dx` to the side of it: for a camera that is not centred by `fillScreen`. */
+  protected centreCamera(dx = 0): void {
+    this.cameras.main.setScroll(this.screenRect.x + dx, this.screenRect.y);
   }
 
   /** Run `watch` now and whenever the screen changes shape: for what depends on `screenRect` or `safeRect`. */
@@ -91,22 +105,11 @@ export abstract class GameScene extends Phaser.Scene {
     watch(this.screenRect);
   }
 
-  /** Place a HUD object at design position (x, y), keeping its distance from the nearest edge (or the middle) of `safeRect`. */
-  pin<T extends { setPosition(x: number, y: number): unknown }>(o: T, x: number, y: number): T {
-    this.onView(() => {
-      const v = this.safeRect;
-      const at = (p: number, size: number, start: number, length: number): number =>
-        p < size * 0.3 ? start + p : p > size * 0.7 ? start + length - (size - p) : start + length / 2 + (p - size / 2);
-      o.setPosition(at(x, W, v.x, v.width), at(y, H, v.y, v.height));
-    });
-    return o;
-  }
-
   /** Fade out, then start scene `key` (a function is called after the fade, for when the target depends on state
    *  that changes meanwhile). Ignored when the scene is already leaving. */
   protected fadeToScene(key: SceneKey | (() => SceneKey), data?: object, ms = 400): void {
     if (!this.claimExit()) return;
-    this.cameras.main.fadeOut(ms, ...FADE_RGB);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(typeof key === 'function' ? key() : key, data));
+    this.hud.camera.fadeOut(ms, ...FADE_RGB);
+    this.hud.camera.once('camerafadeoutcomplete', () => this.scene.start(typeof key === 'function' ? key() : key, data));
   }
 }

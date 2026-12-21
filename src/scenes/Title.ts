@@ -20,7 +20,7 @@ export class Title extends GameScene {
     this.languageToggle();
     // Build version (latest commit), small and unobtrusive at the bottom.
     const version = __BUILD_COMMIT__ ? text(this, W / 2, H - 60, __BUILD_COMMIT__, 30).setAlpha(0.45).setWordWrapWidth(W - 100) : undefined;
-    if (version) this.onView(() => version.setY(this.safeRect.bottom - 60));
+    if (version) this.hud.pin(version, W / 2, H - 60);
     // Play goes straight into the city and is the one big button; the other journeys sit under a small "Minigames" pill.
     // Either tap unlocks iOS audio.
     const play = tapButton(this, W / 2, 1090, t('title.play'), () => {

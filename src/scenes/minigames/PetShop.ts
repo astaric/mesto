@@ -4,7 +4,7 @@ import type { Pet } from '../../core/stages';
 import { hasColors, hasPet, isCurrentPet, PET_COLORS, petTexture, profile, spend, takePet, type PetColor } from '../../core/profile';
 import { sfx } from '../../core/sfx';
 import { text } from '../../core/touch';
-import { coinCounter, hudTitle, HUD, priceTag, type CoinCounter, band } from '../../core/ui';
+import { coinCounter, hudTitle, priceTag, type CoinCounter, band } from '../../core/ui';
 import { INK } from '../../core/theme';
 import { t } from '../../i18n';
 
@@ -93,7 +93,7 @@ export class PetShop extends StageScene {
       this.wallet.refresh();
       sfx.coin();
       for (let i = 0; i < Math.min(o.price, 12); i++) {
-        const c = this.add.image(this.wallet.icon.x, HUD.coinY, 'coin').setScale(0.7).setDepth(6);
+        const c = this.add.image(this.wallet.icon.x, this.wallet.icon.y, 'coin').setScale(0.7).setDepth(6);
         this.tweens.add({ targets: c, x: cage.x, y: cage.y - 300, alpha: 0, duration: 600, delay: i * 70, ease: 'Cubic.out', onComplete: () => c.destroy() });
       }
     }

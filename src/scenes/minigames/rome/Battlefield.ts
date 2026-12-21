@@ -40,7 +40,7 @@ export class Battlefield extends StageScene {
 
   create(): void {
     this.followers = []; this.troops = []; this.people = []; this.fighting = false; this.pushedAt = -PUSH_PAUSE_MS;
-    this.backdrop(0x9ccc65).setScrollFactor(0).setDepth(FIELD.h + 3);
+    this.backdrop(0x9ccc65);
     this.followWorld(0, 0, FIELD.w, FIELD.h);
     this.drawField();
 
@@ -56,15 +56,11 @@ export class Battlefield extends StageScene {
     this.cameras.main.centerOn(START.x, START.y);
 
     this.wallet = coinCounter(this);
-    this.wallet.icon.setScrollFactor(0).setDepth(FIELD.h + 2);
-    this.wallet.label.setScrollFactor(0).setDepth(FIELD.h + 2);
-    this.score = outlined(text(this, W / 2, 100, '', 70)).setScrollFactor(0).setDepth(FIELD.h + 2);
-    this.warn = outlined(text(this, W / 2, H * 0.22, t('battle.title'), 70)).setScrollFactor(0).setDepth(FIELD.h + 2);
+    this.score = this.hud.pin(outlined(text(this, W / 2, 100, '', 70)), W / 2, 100);
+    this.warn = this.hud.pin(outlined(text(this, W / 2, H * 0.22, t('battle.title'), 70)), W / 2, H * 0.22);
     this.warn.setWordWrapWidth(W - 400);
-    this.pin(this.score, W / 2, 100);
-    this.pin(this.warn, W / 2, H * 0.22);
     this.fadeWarn();
-    this.joy = new Joystick(this, { x: 260, y: H - 260, r: 140, zone: { maxX: 640, minY: 900 }, depth: FIELD.h + 2 });
+    this.joy = new Joystick(this, { x: 260, y: H - 260, r: 140, zone: { maxX: 640, minY: 900 } });
     this.refresh();
   }
 

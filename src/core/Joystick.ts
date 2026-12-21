@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { H } from './layout';
-import { GameScene } from './GameScene';
+import type { GameScene } from './GameScene';
 
 export interface JoystickOptions {
   /** Radius in px; the knob can travel this far from the centre. */
   r: number;
-  /** A touch starts the stick only when it lands left of `maxX` and below `minY` (screen coordinates). */
+  /** A touch starts the stick only when it lands left of `maxX` and below `minY`. Design coordinates, like `x`/`y`, which
+   *  keep their distance from the left and bottom edges of the safe part of the screen. */
   zone: { maxX: number; minY: number };
   /** Centre of a fixed stick, drawn all the time. Without it the stick floats: it appears under the finger. */
   x?: number;
@@ -37,25 +38,24 @@ export class Joystick {
   private readonly keys?: Phaser.Types.Input.Keyboard.CursorKeys;
   private readonly wasd?: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
-  constructor(scene: Phaser.Scene, opts: JoystickOptions) {
+  constructor(private readonly scene: GameScene, opts: JoystickOptions) {
     this.o = { axis: 'xy', deadZone: 0.15, ...opts };
     this.fixed = opts.x !== undefined && opts.y !== undefined;
     const depth = opts.depth ?? 1000;
     const { r } = this.o;
-    this.base = scene.add.circle(opts.x ?? 0, opts.y ?? 0, r + 20, 0xffffff, 0.2).setStrokeStyle(8, 0xffffff, 0.55)
-      .setScrollFactor(0).setDepth(depth).setVisible(this.fixed);
-    this.knob = scene.add.circle(opts.x ?? 0, opts.y ?? 0, 64, 0xffffff, 0.6)
-      .setScrollFactor(0).setDepth(depth + 1).setVisible(this.fixed);
+    this.base = scene.hud.add(scene.add.circle(opts.x ?? 0, opts.y ?? 0, r + 20, 0xffffff, 0.2).setStrokeStyle(8, 0xffffff, 0.55)
+      .setDepth(depth).setVisible(this.fixed));
+    this.knob = scene.hud.add(scene.add.circle(opts.x ?? 0, opts.y ?? 0, 64, 0xffffff, 0.6)
+      .setDepth(depth + 1).setVisible(this.fixed));
     this.origin.set(opts.x ?? 0, opts.y ?? 0);
 
     const kb = scene.input.keyboard;
     if (kb) { this.keys = kb.createCursorKeys(); this.wasd = kb.addKeys('W,A,S,D') as typeof this.wasd; }
 
     // the stick and its zone keep their distance from the left and bottom of the safe part of the screen
-    if (scene instanceof GameScene) scene.onView(() => {
-      // canvas coordinates, whether or not the camera is centred on the design area
-      this.shift = scene.safeRect.x - scene.screenRect.x;
-      this.lift = scene.safeRect.bottom - scene.screenRect.y - H;
+    scene.onView(() => {
+      this.shift = scene.safeRect.x;
+      this.lift = scene.safeRect.bottom - H;
       if (this.fixed) { this.origin.set(opts.x! + this.shift, opts.y! + this.lift); this.base.setPosition(this.origin.x, this.origin.y); }
       this.reset();
     });
@@ -104,15 +104,19 @@ export class Joystick {
     if (!this.fixed) { this.base.setVisible(false); this.knob.setVisible(false); }
   }
 
-  private inZone(p: Phaser.Input.Pointer): boolean { return p.x < this.o.zone.maxX + this.shift && p.y > this.o.zone.minY + this.lift; }
+  private inZone(p: Phaser.Input.Pointer): boolean {
+    const at = this.scene.hud.point(p);
+    return at.x < this.o.zone.maxX + this.shift && at.y > this.o.zone.minY + this.lift;
+  }
 
   private onDown(p: Phaser.Input.Pointer): void {
     if (!this.enabled || this.id !== null || !this.inZone(p)) return;
     this.id = p.id;
     if (!this.fixed) {
-      this.origin.set(p.x, p.y);
-      this.base.setPosition(p.x, p.y).setVisible(true);
-      this.knob.setPosition(p.x, p.y).setVisible(true);
+      const at = this.scene.hud.point(p);
+      this.origin.set(at.x, at.y);
+      this.base.setPosition(at.x, at.y).setVisible(true);
+      this.knob.setPosition(at.x, at.y).setVisible(true);
     }
     this.onMove(p);
   }
@@ -120,7 +124,8 @@ export class Joystick {
   private onMove(p: Phaser.Input.Pointer): void {
     if (p.id !== this.id) return;
     const { r, axis, deadZone } = this.o;
-    const d = new Phaser.Math.Vector2(p.x - this.origin.x, axis === 'x' ? 0 : p.y - this.origin.y);
+    const at = this.scene.hud.point(p);
+    const d = new Phaser.Math.Vector2(at.x - this.origin.x, axis === 'x' ? 0 : at.y - this.origin.y);
     if (d.length() > r) d.setLength(r);
     this.knob.setPosition(this.origin.x + d.x, this.origin.y + d.y);
     this.stick.set(d.x / r, d.y / r);

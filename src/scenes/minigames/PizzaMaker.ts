@@ -413,7 +413,8 @@ export class PizzaMaker extends StageScene {
     const edge = this.add.rectangle(MENU_BAR.x, MENU_BAR.h, MENU_BAR.w + 2 * BLEED, 8, INK);
     const title = text(this, MENU_BAR.x, MENU_BAR.y, t('pizza.menu'), 72);
     const back = circleButton(this, '◀', () => this.closeMenu(), MENU_BACK);
-    this.menu = this.add.container(0, 0, [shade, this.menuList, bar, edge, title, back]).setDepth(9500);
+    // on the HUD: it covers the wallet and ◀
+    this.menu = this.hud.add(this.add.container(0, 0, [shade, this.menuList, bar, edge, title, back]).setDepth(9500));
     this.showTicks();
   }
 

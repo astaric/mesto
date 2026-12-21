@@ -38,17 +38,31 @@ A series whose journey has its own `hub` (`stadium`) opens that lobby instead: s
 
 ## Screen size
 
-Scenes are laid out in the 2048×1536 design area, and every scene fills the screen: the canvas takes the screen's shape (`fitScreen` in `core/layout.ts`), wider than the design area on wide screens, taller on tall ones. `fadeInScene` (so also `StageScene.backdrop`) does this through `GameScene.fillScreen`; nothing is letterboxed and a new scene has nothing to call. The camera keeps the design area in the middle, so play areas and coordinates do not change. `screenRect` is what is visible, in design coordinates (`x`/`y` zero or negative).
+Scenes are laid out in the 2048×1536 design area, and every scene fills the screen: the canvas takes the screen's shape (`fitScreen` in `core/layout.ts`), wider than the design area on wide screens, taller on tall ones. `fadeInScene` (so also `StageScene.backdrop`) does this through `GameScene.fillScreen`; nothing is letterboxed and a new scene has nothing to call. The camera keeps the design area in the middle, so play areas and coordinates do not change. `screenRect` is what is visible, in design coordinates (`x`/`y` zero or negative). These are the HUD's coordinates in every scene, whether or not its world camera moves.
 
 Backgrounds go under the status bar, Dynamic Island and home indicator; nothing else does. `safeRect` is the part of the screen they leave free (`core/safeArea.ts` reads the insets): the design area is fitted and centred inside it, and HUD anchored to a screen edge is anchored to its edges. Test this in the iOS simulator with the game added to the home screen: in Safari and desktop browsers the insets are zero.
 
 What a scene has to do:
 
 - **Backgrounds** are drawn past the design area by `BLEED` (`core/layout.ts`); `band(scene, y, h, color)` (`core/ui.ts`) is a full-width strip that does. Static overdraw needs no redraw on rotation. A flat `backdrop(color)` needs nothing.
-- **Corner HUD** follows the screen edges: `circleButton` in a top corner and `coinCounter` do it themselves, `Joystick` keeps to the bottom, and anything else uses `this.pin(obj, x, y)` (design position, anchored by thirds) or `this.onView(() => ...)`, which also runs on rotation; both measure from `safeRect`, never from the screen's edge. A camera placed by hand puts the design area at `designOrigin`.
-- **Pointer input** uses `p.worldX`/`worldY`, not `p.x`/`y` (those are canvas pixels, offset from design coordinates).
+- **HUD** (what stays put on the screen) goes on the scene's HUD layer, `this.hud` (next section). Do not use `setScrollFactor(0)` to hold something on the screen, and do not add cameras for it.
+- **Pointer input** uses `p.worldX`/`worldY`, not `p.x`/`y` (those are canvas pixels, offset from design coordinates). In a scene with a moving camera these are world coordinates; where the finger is on the HUD is `this.hud.point(p)`.
 - **Things entering or leaving the screen** start and end outside `screenRect`, not outside `W`×`H` (see `CrumbCatch`).
-- **A scene with a moving camera** calls `this.followWorld(x, y, w, h)` (a walkable world: more of it shows) or `this.fillScreen({ centre: false })` and places the camera itself (`CityHub`, `HuntLookout`). Then `screenRect` is the canvas, and `setScrollFactor(0)` objects are placed in canvas coordinates. In a centred scene do not use `setScrollFactor(0)`.
+- **A scene with a moving camera** calls `this.followWorld(x, y, w, h)` (a walkable world: more of it shows; `CityHub`) or `this.fillScreen({ centre: false })` and places the camera itself (`boundWorld`, `centreCamera(dx)`; `Sawmill`, `HuntLookout`). What it sees of the world is then the camera's business; `screenRect` and `safeRect` still describe the screen in HUD coordinates.
+
+## HUD layer
+
+`this.hud` (`core/hud.ts`, there from `fillScreen`, so after `fadeInScene`/`backdrop`) is a layer of the scene with a camera of its own on top. It never scrolls, zooms or shakes, and is drawn over the whole world whatever the depths; depth only sorts objects within it.
+
+- `this.hud.add(obj)` puts an object on it where it is, in design coordinates; it then moves only if the scene moves it. For what belongs to the middle of the screen (banners, dialogs, the title of a centred scene) and for HUD that places itself with `this.onView`.
+- `this.hud.pin(obj, x, y)` also keeps it by its edge: `x`, `y` are a design position, anchored by thirds to `safeRect`, again after a rotation.
+- `this.onView(() => ...)` runs now and on rotation, for anything else that depends on `screenRect` or `safeRect` (measure from `safeRect`, never from the screen's edge).
+- The shared parts put themselves on it: the ◀ button and other `circleButton`s (in a top corner also pinned there), `hudTitle`, `counter`, `coinCounter`, `Joystick` and the win banner. `hudTitle` and `counter` are not pinned: a scene with a moving camera pins them (`this.hud.pin(hudTitle(this, s), W / 2, HUD.titleY)`) so they stay at the top of a tall screen.
+- Input and fades: a tap on an interactive HUD object does not reach the world under it (a HUD object that is not interactive lets it through). `fadeInScene`/`fadeToScene` fade the HUD camera, so the fade covers everything. `cameras.main.shake`/`flash` affect only the world.
+- `this.hud.fromWorld(x, y)` is where a world point is seen on the HUD, for something that flies from the world to a counter.
+- Put an object on the HUD itself, or in a container that is on it. Everything else on the display list is world, which only the main camera draws.
+
+It is a layer and not a scene on top because Phaser gives a pointer to one scene at a time: a finger that moved or lifted over a HUD button would not reach the world scene, and the joystick would stick.
 
 ## Shared HUD, rules and touch helpers
 

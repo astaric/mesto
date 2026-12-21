@@ -11,7 +11,7 @@ updates the matching docs, and ticks its box here in the same commit as the last
 - [x] **1. Keep progress.** Stars live only in memory, yet hunting rifles unlock by total stars, so closing the app loses
   them. Save the stars, and bring the separate saved keys under one versioned save that takes over existing saves. The
   hold-to-reload button still erases everything but the language.
-- [ ] **2. HUD in its own layer.** A HUD layer (for example a scene on top) instead of each scene juggling `screenRect`,
+- [x] **2. HUD in its own layer.** A HUD layer (for example a scene on top) instead of each scene juggling `screenRect`,
   `safeRect`, `pin`, `onView`, `followWorld` and `designOrigin`, and picking HUD objects out of the display list
   (`HuntLookout`, `IdleMill`).
 - [ ] **3. Fresh state for each play.** Phaser reuses scene objects, so every `create()` resets fields by hand. Make a new

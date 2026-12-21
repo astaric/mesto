@@ -41,7 +41,7 @@ export class ForestRun extends StageScene {
 
   private joy!: Joystick;
   private scenery!: ForestBackdrop;
-  private hud!: ForestHud;
+  private runHud!: ForestHud;
   private gun!: Phaser.GameObjects.Image;
   private gunBaseY = 0;
 
@@ -63,10 +63,10 @@ export class ForestRun extends StageScene {
     this.backdrop(BIOMES[start].bg);
     this.scenery = new ForestBackdrop(this, start);
     this.buildGun();
-    this.hud = new ForestHud(this, this.hudInset, forestSave.runs < 3);
+    this.runHud = new ForestHud(this, this.hudInset, forestSave.runs < 3);
     forestSave.runs++;
     this.joy = new Joystick(this, { ...JOY, zone: { maxX: 640, minY: 960 }, axis: 'x' });
-    this.pin(this.hud.label(JOY.x, JOY.y, '◀   ▶', 70).setOrigin(0.5).setAlpha(0.6), JOY.x, JOY.y);
+    this.hud.pin(this.runHud.label(JOY.x, JOY.y, '◀   ▶', 70).setOrigin(0.5).setAlpha(0.6), JOY.x, JOY.y);
 
     this.input.on('pointerdown', this.onDown, this);
     this.input.on('pointermove', this.onMove, this);
@@ -83,7 +83,7 @@ export class ForestRun extends StageScene {
 
     this.quests.add(this.scenery.biome);
     this.quests.add(this.scenery.biome);
-    this.hud.setTasks(this.quests.tasks);
+    this.runHud.setTasks(this.quests.tasks);
   }
 
   private buildGun(): void {
@@ -98,9 +98,9 @@ export class ForestRun extends StageScene {
   private enterBiome(i: number): void {
     this.scenery.setBiome(i, false);
     const b = this.scenery.biome;
-    this.hud.toast(t(`biome.${b.id}`));
+    this.runHud.toast(t(`biome.${b.id}`));
     this.quests.adaptTo(b);   // quests about monsters that live in another world could never be finished
-    this.hud.setTasks(this.quests.tasks);
+    this.runHud.setTasks(this.quests.tasks);
   }
 
   private onMetric(metric: Metric, n = 1): void {
@@ -110,7 +110,7 @@ export class ForestRun extends StageScene {
   /** Reward the quests that were just completed and show the quest list. */
   private payQuests(completed: Task[]): void {
     for (const task of completed) this.completeTask(task);
-    this.hud.setTasks(this.quests.tasks);
+    this.runHud.setTasks(this.quests.tasks);
   }
 
   private earn(n: number): void { addCoins(n); }
@@ -126,11 +126,11 @@ export class ForestRun extends StageScene {
     } else {
       s.score += 100; msg += '  +100';
     }
-    this.hud.toast(msg);
+    this.runHud.toast(msg);
     this.time.delayedCall(700, () => {
       if (this.s.over || this.s.bossSpawned) return;
       this.quests.add(this.scenery.biome);
-      this.hud.setTasks(this.quests.tasks);
+      this.runHud.setTasks(this.quests.tasks);
     });
   }
 
@@ -246,21 +246,21 @@ export class ForestRun extends StageScene {
     switch (e.kind) {
       case 'coin':
         sfx.coin(); this.earn(1); s.score += def.pts;
-        this.puff(q.x, q.y, def.puff, 5, 0.6); this.hud.float(q.x, q.y, '+1 🪙');
+        this.puff(q.x, q.y, def.puff, 5, 0.6); this.runHud.float(q.x, q.y, '+1 🪙');
         this.onMetric('coin');
         return;
       case 'honey':
         sfx.chest();
-        if (s.hearts < MAX_HEARTS) { s.hearts++; this.hud.float(q.x, q.y, '+❤️'); } else { s.score += 25; this.hud.float(q.x, q.y, '+25'); }
+        if (s.hearts < MAX_HEARTS) { s.hearts++; this.runHud.float(q.x, q.y, '+❤️'); } else { s.score += 25; this.runHud.float(q.x, q.y, '+25'); }
         this.puff(q.x, q.y, def.puff, 7, 0.8);
         this.onMetric('honey');
         return;
       case 'bunny':
-        if (shot) { sfx.hurt(); s.score = Math.max(0, s.score - 50); this.puff(q.x, q.y, def.puff); this.hud.float(q.x, q.y, t('forest.noBunny')); }
+        if (shot) { sfx.hurt(); s.score = Math.max(0, s.score - 50); this.puff(q.x, q.y, def.puff); this.runHud.float(q.x, q.y, t('forest.noBunny')); }
         return;
       case 'chest':
         sfx.chest(); s.score += def.pts;
-        this.puff(q.x, q.y, def.puff, 12, 1.2); this.hud.float(q.x, q.y, '+50 🎯');
+        this.puff(q.x, q.y, def.puff, 12, 1.2); this.runHud.float(q.x, q.y, '+50 🎯');
         for (let i = 0; i < 5; i++) {
           this.time.delayedCall(i * 70, () => { sfx.coin(); this.earn(1); });
         }
@@ -281,7 +281,7 @@ export class ForestRun extends StageScene {
     sfx.poof();
     s.score += def.pts;
     this.puff(q.x, q.y, def.puff, def.boss ? 26 : 10, def.boss ? 2.2 : e.kind === 'bear' || e.kind === 'golem' || e.kind === 'polar' ? 1.4 : 1);
-    this.hud.float(q.x, q.y, `+${def.pts}`);
+    this.runHud.float(q.x, q.y, `+${def.pts}`);
     if (e.kind === 'rock' || e.kind === 'fireball') return;
     if (e.kind === 'troll') { this.cameras.main.shake(300, 0.012); this.earn(10); }
     this.onMetric(e.kind as Metric);
@@ -331,9 +331,9 @@ export class ForestRun extends StageScene {
       s.bossSpawned = true;
       this.spawn('demon', ZFAR, 0);
       this.quests.startBossQuest();
-      this.hud.setTasks(this.quests.tasks);
+      this.runHud.setTasks(this.quests.tasks);
       sfx.roar();
-      this.hud.toast(t('forest.boss'));
+      this.runHud.toast(t('forest.boss'));
       return;
     }
     if (pick.type === 'troll') { sfx.growl(); this.spawn('troll', ZFAR, 0); return; }
@@ -393,7 +393,7 @@ export class ForestRun extends StageScene {
 
     this.scenery.scroll(run * dt);
     this.render();
-    this.hud.update({ hearts: s.hearts, distU: s.distU, score: s.score, coins: profile.coins, weapon: this.weapon, ammo: s.ammo, reloadT: s.reloadT });
+    this.runHud.update({ hearts: s.hearts, distU: s.distU, score: s.score, coins: profile.coins, weapon: this.weapon, ammo: s.ammo, reloadT: s.reloadT });
   }
 
   private updateEnt(e: Ent, dt: number, run: number): void {
@@ -430,7 +430,7 @@ export class ForestRun extends StageScene {
       if (e.z < 90 && near < 250) { this.kill(e, false); return; }
       if (e.z < -300) { this.remove(e); return; }
     } else if (e.kind === 'bunny') {
-      if (e.z < 100 && !e.counted) { e.counted = true; sfx.pop(); this.hud.float(proj(s, e.x, e.z).sx, 900, t('forest.saved')); this.onMetric('bunny'); }
+      if (e.z < 100 && !e.counted) { e.counted = true; sfx.pop(); this.runHud.float(proj(s, e.x, e.z).sx, 900, t('forest.saved')); this.onMetric('bunny'); }
       if (e.z < -300) { this.remove(e); return; }
     } else if (e.z < -300) { this.remove(e); }
   }
@@ -460,7 +460,7 @@ export class ForestRun extends StageScene {
       if (def.boss) boss = e;
     }
     const b = boss as Ent | null;
-    this.hud.drawBossBar(b ? b.hp / DEFS[b.kind].hp : null);
+    this.runHud.drawBossBar(b ? b.hp / DEFS[b.kind].hp : null);
 
     // gun: bob while running, kick on recoil
     s.recoil = Math.max(0, s.recoil - 0.1);
@@ -489,7 +489,7 @@ export class ForestRun extends StageScene {
     const s = this.s;
     s.over = true;
     this.joy.reset(); s.holdId = null;
-    this.hud.update({ hearts: s.hearts, distU: s.distU, score: s.score, coins: profile.coins, weapon: this.weapon, ammo: s.ammo, reloadT: s.reloadT });
+    this.runHud.update({ hearts: s.hearts, distU: s.distU, score: s.score, coins: profile.coins, weapon: this.weapon, ammo: s.ammo, reloadT: s.reloadT });
     if (!win) sfx.poof(); else sfx.yay();
     const meters = Math.floor(s.distU / 100);
     const record = this.recordBest();

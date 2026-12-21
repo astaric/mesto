@@ -16,6 +16,7 @@ const OFFERS: { kind: Catch; x: number; scale: number; label: Key; price: number
 export class FishShop extends StageScene {
   private picked = false;
   private wallet!: CoinCounter;
+  private title!: Phaser.GameObjects.Text;
   private tags: Phaser.GameObjects.Container[] = [];
 
   constructor() { super('FishShop'); }
@@ -29,7 +30,7 @@ export class FishShop extends StageScene {
     band(this, 1020, 516, 0xe8f6ff);
     band(this, 1000, 40, 0x8fb8d6);
     for (let i = 0; i < 12; i++) this.add.rectangle(100 + i * 170, 1150 + (i % 3) * 90, 90, 60, 0xffffff, 0.9).setAngle(i * 17);
-    hudTitle(this, t('fishShop.choose'));
+    this.title = hudTitle(this, t('fishShop.choose'));
     this.wallet = coinCounter(this);
 
     OFFERS.forEach((o, i) => {
@@ -48,10 +49,8 @@ export class FishShop extends StageScene {
     this.picked = true;
     progress.fish = o.kind;
     sfx.pop();
-    this.tweens.add({ targets: this.tags, alpha: 0, duration: 300 });
-    const wallet: Phaser.GameObjects.GameObject[] = [this.wallet.icon, this.wallet.label];
+    this.tweens.add({ targets: [...this.tags, this.title], alpha: 0, duration: 300 });
     this.children.list.forEach(c => {
-      if (wallet.includes(c)) return;
       if (c instanceof Phaser.GameObjects.Rectangle && c.input) c.disableInteractive();
       else if (c instanceof Phaser.GameObjects.Image && c !== img) this.tweens.add({ targets: c, alpha: 0, duration: 300 });
       else if (c instanceof Phaser.GameObjects.Text) this.tweens.add({ targets: c, alpha: 0, duration: 300 });

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { W, H, BLEED } from './layout';
-import { GameScene } from './GameScene';
+import type { GameScene } from './GameScene';
 import { INK, INK_CSS, FONT } from './theme';
 import { sfx } from './sfx';
 import { text } from './touch';
@@ -24,7 +24,7 @@ export function guardedTap(scene: Phaser.Scene, onTap: () => void): () => void {
 
 /** The round white button used for back / home: a glyph on a disc, 160 px hit area, `(x, y)` is its centre. */
 export function circleButton(
-  scene: Phaser.Scene, glyph: string, onTap: () => void,
+  scene: GameScene, glyph: string, onTap: () => void,
   opts: { x?: number; y?: number; fontSize?: number; dy?: number } = {},
 ): Phaser.GameObjects.Container {
   const { x = 100, y = 100, fontSize = 60, dy = 0 } = opts;
@@ -33,8 +33,8 @@ export function circleButton(
   const c = scene.add.container(x, y, [bg, label]).setSize(160, 160).setInteractive();
   c.on('pointerdown', guardedTap(scene, onTap));
   // one in a top corner of the design area belongs in the corner of the screen
-  if (scene instanceof GameScene && y >= 0 && y <= 250 && (x <= 250 || x >= W - 250)) scene.pin(c, x, y);
-  return c;
+  const inCorner = y >= 0 && y <= 250 && (x <= 250 || x >= W - 250);
+  return inCorner ? scene.hud.pin(c, x, y) : scene.hud.add(c);
 }
 
 /** White (or `color`) text with the ink outline, for HUD text that must read over any background. */
@@ -43,6 +43,8 @@ export function outlined(t: Phaser.GameObjects.Text, color = '#ffffff', thicknes
 }
 
 // ---------- the HUD every minigame shares ----------
+// All of these (and `circleButton`) go on the scene's HUD layer (`hud.ts`). The title and the counter stay at their
+// place in the design area; a scene that wants them against the screen's edge pins them (`hud.pin`).
 
 /** Where the HUD sits: the title across the top, the counter under it, the coin wallet in the top-right corner. */
 export const HUD = { titleY: 120, counterY: 240, coinY: 90 } as const;
@@ -50,8 +52,8 @@ export const HUD = { titleY: 120, counterY: 240, coinY: 90 } as const;
 export const TITLE_FADE_MS = 3000;
 
 /** What to do, at the top of the screen. `fade`: dim it after a moment (for games with things moving about). */
-export function hudTitle(scene: Phaser.Scene, s: string, opts: { fade?: boolean } = {}): Phaser.GameObjects.Text {
-  const title = text(scene, W / 2, HUD.titleY, s, 90).setWordWrapWidth(W - 400);
+export function hudTitle(scene: GameScene, s: string, opts: { fade?: boolean } = {}): Phaser.GameObjects.Text {
+  const title = scene.hud.add(text(scene, W / 2, HUD.titleY, s, 90).setWordWrapWidth(W - 400));
   if (opts.fade) scene.tweens.add({ targets: title, alpha: 0.45, delay: TITLE_FADE_MS, duration: 600 });
   return title;
 }
@@ -59,8 +61,8 @@ export function hudTitle(scene: Phaser.Scene, s: string, opts: { fade?: boolean 
 export interface Counter { readonly value: number; readonly goal: number; readonly reached: boolean; set(n: number): void; add(n?: number): number; label: Phaser.GameObjects.Text }
 
 /** "n / goal" under the title, with a little pulse whenever it changes. */
-export function counter(scene: Phaser.Scene, goal: number): Counter {
-  const label = outlined(text(scene, W / 2, HUD.counterY, `0 / ${goal}`, 80));
+export function counter(scene: GameScene, goal: number): Counter {
+  const label = scene.hud.add(outlined(text(scene, W / 2, HUD.counterY, `0 / ${goal}`, 80)));
   let n = 0;
   const c: Counter = {
     get value() { return n; },
@@ -80,10 +82,10 @@ export function counter(scene: Phaser.Scene, goal: number): Counter {
 export interface CoinCounter { icon: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text; refresh(): void }
 
 /** The wallet in the top-right corner: the same coin, place and style in every shop and game. */
-export function coinCounter(scene: Phaser.Scene): CoinCounter {
-  const icon = scene.add.image(W - 330, HUD.coinY, 'coin').setScale(0.7).setDepth(1000);
-  const label = outlined(text(scene, W - 200, HUD.coinY, formatNumber(profile.coins), 80)).setDepth(1000);
-  if (scene instanceof GameScene) scene.onView(() => {
+export function coinCounter(scene: GameScene): CoinCounter {
+  const icon = scene.hud.add(scene.add.image(W - 330, HUD.coinY, 'coin').setScale(0.7).setDepth(1000));
+  const label = scene.hud.add(outlined(text(scene, W - 200, HUD.coinY, formatNumber(profile.coins), 80)).setDepth(1000));
+  scene.onView(() => {
     const safe = scene.safeRect;
     // stay left of the page's reload button (index.html), which is 62 CSS px wide whatever the canvas scale is
     const inset = Math.max(200, 62 * scene.scale.displayScale.x + 100);

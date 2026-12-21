@@ -28,13 +28,12 @@ export abstract class StageScene extends GameScene {
   protected win(stars: number, opts: { message?: Key; ms?: number; pay?: boolean | number; noStars?: boolean } = {}): void {
     const { message = 'common.bravo', ms = WIN_MS, pay = false, noStars = false } = opts;
     sfx.yay();
-    // screen coordinates (nothing here scrolls): the middle of the canvas, which `fillScreen` may have made bigger
-    const cx = this.designOrigin.x + W / 2, cy = this.designOrigin.y + H * 0.3;
-    const banner = outlined(text(this, cx, cy, t(message), 130).setDepth(8000), '#ffffff', 16).setScale(0).setScrollFactor(0);
+    const cx = W / 2, cy = H * 0.3;
+    const banner = this.hud.add(outlined(text(this, cx, cy, t(message), 130).setDepth(8000), '#ffffff', 16).setScale(0));
     this.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.out' });
     // `noStars`: a game with no result to bank (two children playing each other) shows only the banner
     if (!noStars) starRow(this, cx, cy + 230, stars).forEach((s, i) => {
-      s.setDepth(8000).setScale(0).setScrollFactor(0);
+      this.hud.add(s).setDepth(8000).setScale(0);
       this.tweens.add({ targets: s, scale: 0.9, duration: 300, delay: 250 + i * 150, ease: 'Back.out', onStart: () => { if (i < stars) sfx.coin(); } });
     });
     // `pay`: the stage pays coins for its stars (`true`: 2/4/6, a number: exactly that many), shown under them.
@@ -42,8 +41,8 @@ export abstract class StageScene extends GameScene {
     if (coins > 0) {
       earn(coins);
       const y = cy + 230 + 190;
-      const label = outlined(text(this, cx + 70, y, `+${coins}`, 110).setDepth(8000)).setScale(0).setScrollFactor(0);
-      const icon = this.add.image(cx - 110, y, 'coin').setDepth(8000).setScale(0).setScrollFactor(0);
+      const label = this.hud.add(outlined(text(this, cx + 70, y, `+${coins}`, 110).setDepth(8000)).setScale(0));
+      const icon = this.hud.add(this.add.image(cx - 110, y, 'coin').setDepth(8000).setScale(0));
       this.tweens.add({ targets: label, scale: 1, duration: 300, delay: 900, ease: 'Back.out' });
       this.tweens.add({ targets: icon, scale: 0.8, duration: 300, delay: 900, ease: 'Back.out', onStart: () => sfx.coin() });
     }

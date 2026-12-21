@@ -150,18 +150,16 @@ export class HuntLookout extends StageScene {
     this.hold = null; this.actionLabel = null; this.carryLocked = false;
     this.joyZone.maxX = 0;
 
-    const before = this.children.length;
     this.backdrop(0x9fd4f5);
-    for (const o of this.children.list.slice(before)) (o as Phaser.GameObjects.Image).setScrollFactor(0);   // the back button stays put
     this.fillScreen({ centre: false });   // this camera follows you: see `look`
     this.lookX = 0;
     this.onView(() => this.look(this.lookX));
     this.buildWorld();
 
     // your own rifle at the bottom of the screen, and the deer on your shoulder when you carry one
-    this.gun = this.add.image(W / 2 + this.designOrigin.x, GUN_Y + this.drop, this.weapon.tex).setOrigin(0.5, 1).setDepth(2000).setScrollFactor(0);
+    this.gun = this.hud.add(this.add.image(W / 2, GUN_Y + this.drop, this.weapon.tex).setOrigin(0.5, 1).setDepth(2000));
     this.gun.setScale(640 / this.gun.height);
-    this.carryImg = this.add.image(this.screenRect.width - 430, this.screenRect.height - 190, 'deer-dead').setScale(0.9).setAngle(-12).setDepth(2100).setScrollFactor(0).setVisible(false);
+    this.carryImg = this.hud.add(this.add.image(this.screenRect.right - 430, this.screenRect.bottom - 190, 'deer-dead').setScale(0.9).setAngle(-12).setDepth(2100).setVisible(false));
 
     this.dog = null;
     // dev only: `?hound` gives you the hunting dog without buying it
@@ -197,11 +195,11 @@ export class HuntLookout extends StageScene {
   /** Point the camera `dx` to the side of the design area, which stays in the middle of the screen. */
   private look(dx: number): void {
     this.lookX = dx;
-    this.cameras.main.setScroll(dx - this.designOrigin.x, -this.designOrigin.y);
+    this.centreCamera(dx);
   }
 
   /** How far below `y` the design area's bottom edge the bottom of the screen is. */
-  private get drop(): number { return this.screenRect.height - H; }
+  private get drop(): number { return this.screenRect.bottom - H; }
 
   // ---------- world and HUD ----------
 
@@ -235,29 +233,23 @@ export class HuntLookout extends StageScene {
   }
 
   private buildHud(): void {
-    this.pin(hudTitle(this, t('hunt.title'), { fade: true }).setDepth(1000).setScrollFactor(0), W / 2, HUD.titleY);
+    this.hud.pin(hudTitle(this, t('hunt.title'), { fade: true }).setDepth(1000), W / 2, HUD.titleY);
     this.shotC = counter(this, SHOOT_GOAL);
     this.carriedC = counter(this, CARRY_GOAL);
-    this.pin(this.shotC.label, W / 2 - 330, 240).setDepth(1000).setScrollFactor(0);
-    this.pin(this.carriedC.label, W / 2 + 330, 240).setDepth(1000).setScrollFactor(0);
-    this.pin(outlined(text(this, W / 2 - 330, 315, t('hunt.shot'), 44), '#ffffff', 8).setDepth(1000).setScrollFactor(0), W / 2 - 330, 315);
-    this.pin(outlined(text(this, W / 2 + 330, 315, t('hunt.carried'), 44), '#ffffff', 8).setDepth(1000).setScrollFactor(0), W / 2 + 330, 315);
-    this.prompt = outlined(text(this, W / 2, 420, '', 56), '#ffffff', 10).setDepth(1000).setScrollFactor(0);
-    const hint = outlined(text(this, W / 2, 560, t('hunt.hint'), 50), '#ffffff', 8).setDepth(1000).setScrollFactor(0);
-    this.pin(this.prompt, W / 2, 420);
-    this.pin(hint, W / 2, 560);
+    this.hud.pin(this.shotC.label.setDepth(1000), W / 2 - 330, 240);
+    this.hud.pin(this.carriedC.label.setDepth(1000), W / 2 + 330, 240);
+    this.hud.pin(outlined(text(this, W / 2 - 330, 315, t('hunt.shot'), 44), '#ffffff', 8).setDepth(1000), W / 2 - 330, 315);
+    this.hud.pin(outlined(text(this, W / 2 + 330, 315, t('hunt.carried'), 44), '#ffffff', 8).setDepth(1000), W / 2 + 330, 315);
+    this.prompt = this.hud.pin(outlined(text(this, W / 2, 420, '', 56), '#ffffff', 10).setDepth(1000), W / 2, 420);
+    const hint = this.hud.pin(outlined(text(this, W / 2, 560, t('hunt.hint'), 50), '#ffffff', 8).setDepth(1000), W / 2, 560);
     this.tweens.add({ targets: hint, alpha: 0, delay: 5000, duration: 800 });
-    this.ammoGfx = this.add.graphics().setDepth(5000).setScrollFactor(0);
-    this.actionBtn = tapButton(this, W - 380, 1400, '', () => this.onAction()).setDepth(5000).setScrollFactor(0);
-    this.pin(this.actionBtn, W - 380, 1400);
-    this.onView(() => this.ammoGfx.setPosition(0, this.safeRect.bottom - H));
+    this.ammoGfx = this.hud.add(this.add.graphics().setDepth(5000));
+    this.actionBtn = this.hud.pin(tapButton(this, W - 380, 1400, '', () => this.onAction()).setDepth(5000), W - 380, 1400);
+    this.onView(() => this.ammoGfx.setPosition(this.safeRect.x, this.safeRect.bottom - H));
     // on the ground: arrows to the deer (or the ladder) that are out of sight
-    this.arrowL = outlined(text(this, 90, 900, '◀', 130), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
-    this.arrowR = outlined(text(this, W - 90, 900, '▶', 130), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
-    this.arrowB = outlined(text(this, W / 2 - 420, H - 170, '↓', 150), '#ffd23f', 12).setScrollFactor(0).setDepth(1000).setAlpha(0);
-    this.pin(this.arrowL, 90, 900);
-    this.pin(this.arrowR, W - 90, 900);
-    this.pin(this.arrowB, W / 2 - 420, H - 170);
+    this.arrowL = this.hud.pin(outlined(text(this, 90, 900, '◀', 130), '#ffd23f', 12).setDepth(1000).setAlpha(0), 90, 900);
+    this.arrowR = this.hud.pin(outlined(text(this, W - 90, 900, '▶', 130), '#ffd23f', 12).setDepth(1000).setAlpha(0), W - 90, 900);
+    this.arrowB = this.hud.pin(outlined(text(this, W / 2 - 420, H - 170, '↓', 150), '#ffd23f', 12).setDepth(1000).setAlpha(0), W / 2 - 420, H - 170);
     for (const a of [this.arrowL, this.arrowR, this.arrowB]) this.tweens.add({ targets: a, scale: 1.2, duration: 450, yoyo: true, repeat: -1 });
   }
 
@@ -376,12 +368,13 @@ export class HuntLookout extends StageScene {
     if (this.mag.reloading) this.time.delayedCall(250, () => sfx.reload());
 
     const m = { x: W / 2 + Math.sin(rot) * 600, y: GUN_Y - Math.cos(rot) * 600 }; // the rifle's muzzle
-    const flash = this.add.circle(m.x, m.y, 45, 0xfff3a0).setDepth(3000);
+    // on the HUD, so the flash and the tracer are drawn over the rifle (up in the lookout the two cameras line up)
+    const flash = this.hud.add(this.add.circle(m.x, m.y, 45, 0xfff3a0).setDepth(3000));
     this.tweens.add({ targets: flash, alpha: 0, scale: 1.8, duration: 130, onComplete: () => flash.destroy() });
-    const tracer = this.add.graphics().setDepth(2999);
+    const tracer = this.hud.add(this.add.graphics().setDepth(2999));
     tracer.lineStyle(6, 0xfff3a0, 0.9).lineBetween(m.x, m.y, wx, wy);
     this.tweens.add({ targets: tracer, alpha: 0, duration: 140, onComplete: () => tracer.destroy() });
-    const ch = this.add.image(wx, wy, 'crosshair').setScale(0.5).setDepth(3000);
+    const ch = this.hud.add(this.add.image(wx, wy, 'crosshair').setScale(0.5).setDepth(3000));
     this.tweens.add({ targets: ch, alpha: 0, scale: 0.8, duration: 350, onComplete: () => ch.destroy() });
 
     const targets = this.deer.map((d) => ({ x: d.x, y: d.img.y - d.img.displayHeight * 0.45, scale: sc(this.sy(d.y)) }));
@@ -406,7 +399,7 @@ export class HuntLookout extends StageScene {
       ty = Phaser.Math.Between(FIELD.y0 + 20, FIELD.y1);
       const side = Math.random();
       if (side < 0.4) { fromTrees = true; x = tx + Phaser.Math.Between(-250, 250); y = HORIZON + 25; }
-      else { x = side < 0.7 ? FIELD.x0 - 150 - this.designOrigin.x : FIELD.x1 + 300 + this.designOrigin.x; y = ty; }
+      else { x = side < 0.7 ? FIELD.x0 - 150 + this.screenRect.x : FIELD.x1 + 300 - this.screenRect.x; y = ty; }
     }
     const shadow = this.add.ellipse(x, this.sy(y), 200, 44, 0x000000, 0.28);
     const img = this.add.image(x, this.sy(y), 'deer-1').setOrigin(0.5, FEET);
@@ -536,7 +529,7 @@ export class HuntLookout extends StageScene {
     }
     if (d.leaving) {                                  // no fence: they run out of the meadow and are gone
       d.x += vx * dt; d.y += vy * dt;
-      if (hasLeft(d.x, d.y, { ...FIELD, x0: FIELD.x0 - this.designOrigin.x, x1: FIELD.x1 + this.designOrigin.x })) { this.removeDeer(d); return; }
+      if (hasLeft(d.x, d.y, { ...FIELD, x0: FIELD.x0 + this.screenRect.x, x1: FIELD.x1 - this.screenRect.x })) { this.removeDeer(d); return; }
     } else if (d.entering) {
       d.x += vx * dt; d.y += vy * dt;
     } else {
@@ -646,7 +639,7 @@ export class HuntLookout extends StageScene {
     });
     this.carryLocked = true;
     this.time.delayedCall(520, () => { this.carryLocked = false; });
-    const coin = this.add.image(this.screenRect.width / 2, this.screenRect.height * 0.6, 'coin').setScale(0.6).setDepth(3000).setScrollFactor(0);
+    const coin = this.hud.add(this.add.image(this.screenRect.centerX, this.screenRect.y + this.screenRect.height * 0.6, 'coin').setScale(0.6).setDepth(3000));
     this.tweens.add({ targets: coin, y: coin.y - 200, alpha: 0, duration: 900, onComplete: () => coin.destroy() });
     this.updatePrompt();
     this.checkWin();
@@ -668,7 +661,7 @@ export class HuntLookout extends StageScene {
 
     if (this.mode === 'tower') {
       // first person: the rifle kicks back and settles
-      this.gun.setPosition(W / 2 + this.designOrigin.x, GUN_Y + this.drop + this.recoil * 40).setRotation(this.gun.rotation * 0.9)
+      this.gun.setPosition(W / 2, GUN_Y + this.drop + this.recoil * 40).setRotation(this.gun.rotation * 0.9)
         .setScale((640 / this.gun.height) * (1 + this.recoil * 0.05));
       return;
     }
@@ -684,9 +677,9 @@ export class HuntLookout extends StageScene {
     }
     if (!this.done) this.look(this.hx - W / 2);   // the view follows you
     // the rifle hangs low on the ground and sways as you walk
-    this.gun.setPosition(W / 2 + this.designOrigin.x, GUN_Y + this.drop + 170 + (moving ? Math.sin(this.walkPhase * Math.PI) * 14 : 0)).setRotation(0.12)
+    this.gun.setPosition(W / 2, GUN_Y + this.drop + 170 + (moving ? Math.sin(this.walkPhase * Math.PI) * 14 : 0)).setRotation(0.12)
       .setScale(640 / this.gun.height);
-    if (this.state.carrying && !this.carryLocked) this.carryImg.setVisible(true).setAlpha(1).setPosition(this.screenRect.width - 430, this.screenRect.height - 190).setScale(0.9);
+    if (this.state.carrying && !this.carryLocked) this.carryImg.setVisible(true).setAlpha(1).setPosition(this.screenRect.right - 430, this.screenRect.bottom - 190).setScale(0.9);
     this.tryPickUp();
     this.tryDeliver();
     this.updateArrows();

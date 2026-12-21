@@ -16,7 +16,7 @@ import { IdleView } from './idleView';
 
 // The idle sawmill: the isometric world drawn with placeholder blocks, a camera you drag around, an overview button, and the HUD. The line
 // runs (idleLogic.ts) from a tapped lumberjack to a sold square log; idleView.ts draws what moves. Two cameras: the main one shows the
-// world (it scrolls and zooms), a second one, added on top, shows only the HUD, so the HUD neither scrolls nor scales.
+// world (it scrolls and zooms); the HUD, the upgrade dialogs included, is on the scene's HUD layer, which does neither.
 
 const GROUND_COLOR = 0xcfe6ab;
 const TOP_BAND = 190;
@@ -66,12 +66,7 @@ export class IdleMill extends StageScene {
     this.speed = 1;
     this.clockMs = 0;
 
-    const hud: Phaser.GameObjects.GameObject[] = [];
-    const collect = (build: () => void): void => {
-      const before = this.children.list.length;
-      build();
-      hud.push(...this.children.list.slice(before));
-    };
+    this.backdrop(GROUND_COLOR);
 
     // ---- the world ----
     const world = this.add.layer();
@@ -84,49 +79,42 @@ export class IdleMill extends StageScene {
     this.view.setRowLabels(LABELS.filter((l) => ROW_LABEL_KEYS.includes(l.key)).map((l) => ({ row: ROW_LABEL_KEYS.indexOf(l.key) + 1 as RowId, ...toWorld(l.gx, l.gy, l.z) })));
 
     // ---- the HUD ----
-    collect(() => {
-      this.backdrop(GROUND_COLOR);
-      const top = this.add.rectangle(W / 2, 0, W, TOP_BAND, 0xffffff, 0.3);
-      const bottom = this.add.rectangle(W / 2, 0, W, H - BOTTOM_BAND, 0xffffff, 0.35);
-      this.onView((v) => {
-        const high = this.safeRect.y + TOP_BAND - v.y, deep = v.bottom - this.safeRect.bottom + H - BOTTOM_BAND;
-        top.setPosition(W / 2, v.y + high / 2).setSize(v.width, high);
-        bottom.setPosition(W / 2, v.bottom - deep / 2).setSize(v.width, deep);
-      });
-      this.pin(hudTitle(this, t('idle.title')), W / 2, HUD.titleY);
-      this.coins = coinCounter(this);
-      STOCKS.forEach((key, i) => {
-        const x = (W - 260) / 2 + (i - 2.5) * 290, y = 1395;
-        const card = this.add.rectangle(x, y, 272, 190, 0xffffff, 0.8).setStrokeStyle(6, INK);
-        const name = text(this, x, y - 55, t(key), 40).setWordWrapWidth(250);
-        const count = text(this, x, y + 30, '0', 90);
-        this.counters.push(count);
-        this.onView(() => { // the row of cards stays together, at the bottom of the screen
-          const low = this.safeRect.bottom - H;
-          card.setY(y + low); name.setY(y - 55 + low); count.setY(y + 30 + low);
-        });
-      });
-      this.pin(circleButton(this, '🗺', () => this.toggleOverview(), { x: W - 120, y: 1395 }).setDepth(9000), W - 120, 1395);
+    const top = this.hud.add(this.add.rectangle(W / 2, 0, W, TOP_BAND, 0xffffff, 0.3));
+    const bottom = this.hud.add(this.add.rectangle(W / 2, 0, W, H - BOTTOM_BAND, 0xffffff, 0.35));
+    this.onView((v) => {
+      const high = this.safeRect.y + TOP_BAND - v.y, deep = v.bottom - this.safeRect.bottom + H - BOTTOM_BAND;
+      top.setPosition(W / 2, v.y + high / 2).setSize(v.width, high);
+      bottom.setPosition(W / 2, v.bottom - deep / 2).setSize(v.width, deep);
     });
+    this.hud.pin(hudTitle(this, t('idle.title')), W / 2, HUD.titleY);
+    this.coins = coinCounter(this);
+    STOCKS.forEach((key, i) => {
+      const x = (W - 260) / 2 + (i - 2.5) * 290, y = 1395;
+      const card = this.hud.add(this.add.rectangle(x, y, 272, 190, 0xffffff, 0.8).setStrokeStyle(6, INK));
+      const name = this.hud.add(text(this, x, y - 55, t(key), 40).setWordWrapWidth(250));
+      const count = this.hud.add(text(this, x, y + 30, '0', 90));
+      this.counters.push(count);
+      this.onView(() => { // the row of cards stays together, at the bottom of the screen
+        const low = this.safeRect.bottom - H;
+        card.setY(y + low); name.setY(y - 55 + low); count.setY(y + 30 + low);
+      });
+    });
+    this.hud.pin(circleButton(this, '🗺', () => this.toggleOverview(), { x: W - 120, y: 1395 }).setDepth(9000), W - 120, 1395);
+    // the upgrade dialogs: the forest crew on the landing, the factory on a machine
+    this.crew = new UpgradeDialog(this, 'idle.crew.title', ['cutter', 'planter'], () => this.state, (item) => this.buyUpgrade(item));
+    this.factory = new UpgradeDialog(this, 'idle.factory.title', ['forklift', 'truck', 'deliveryTruck', 'debarker'], () => this.state, (item) => this.buyUpgrade(item));
+    this.machineDialogs = ROW_IDS.map((row) => new UpgradeDialog(this, `idle.zone.row${row}`, [machineItem(row)], () => this.state, (item) => this.buyUpgrade(item)));
 
-    // ---- the cameras ----
+    // ---- the camera ----
     const cam = this.cameras.main;
-    const ui = this.cameras.add(0, 0, this.scale.width, this.scale.height); // as big as the canvas, so it is resized with it
-    ui.ignore(world);
-    cam.ignore(hud);
-    // the two upgrade dialogs (the forest crew on the landing, the factory on a machine) are drawn by the HUD camera only
-    this.crew = new UpgradeDialog(this, cam, 'idle.crew.title', ['cutter', 'planter'], () => this.state, (item) => this.buyUpgrade(item));
-    this.factory = new UpgradeDialog(this, cam, 'idle.factory.title', ['forklift', 'truck', 'deliveryTruck', 'debarker'], () => this.state, (item) => this.buyUpgrade(item));
-    this.machineDialogs = ROW_IDS.map((row) => new UpgradeDialog(this, cam, `idle.zone.row${row}`, [machineItem(row)], () => this.state, (item) => this.buyUpgrade(item)));
     cam.setBounds(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h);
     cam.setZoom(1);
     // the part between the two bands is a little above the middle of the screen
     cam.centerOn(START_VIEW.x, START_VIEW.y + H / 2 - (TOP_BAND + BOTTOM_BAND) / 2);
 
-    // the HUD camera keeps the design area in the middle; the world camera keeps looking at the same spot
+    // when the screen changes shape the world camera keeps looking at the same spot
     let shown = false;
-    this.onView((v) => {
-      ui.setScroll(v.x, v.y);
+    this.onView(() => {
       if (shown) cam.centerOn(cam.midPoint.x, cam.midPoint.y);
       shown = true;
     });
@@ -134,7 +122,7 @@ export class IdleMill extends StageScene {
     // ---- dragging the world around; a drag starts only after a small movement, so a tap is still a tap ----
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const dialog = [this.crew, this.factory, ...this.machineDialogs].find((d) => d.isOpen);
-      if (dialog) { const at = ui.getWorldPoint(p.x, p.y); dialog.tap(at.x, at.y); return; } // the dialog takes the tap, the world does nothing
+      if (dialog) { const at = this.hud.point(p); dialog.tap(at.x, at.y); return; } // the dialog takes the tap, the world does nothing
       if (!this.drag) this.drag = { id: p.id, x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY, moved: false };
       const [a, b] = [this.input.pointer1, this.input.pointer2];
       if (this.drag && a.isDown && b.isDown) { // a second finger: pinch to zoom (and the first one's drag is no longer a tap)
@@ -173,7 +161,7 @@ export class IdleMill extends StageScene {
       const d = this.drag;
       if (d?.id !== p.id) return;
       this.drag = null;
-      const onHud = ui.getWorldPoint(p.x, p.y).y;
+      const onHud = this.hud.point(p).y;
       if (d.moved || onHud < this.safeRect.y + TOP_BAND || onHud > this.safeRect.bottom - (H - BOTTOM_BAND)) return;
       const w = cam.getWorldPoint(p.x, p.y);
       const hit = this.view.hit(w.x, w.y);

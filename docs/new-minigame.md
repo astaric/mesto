@@ -104,7 +104,8 @@ Override `onBack()` to bank something before the ◀ button leaves.
 | Saved values | `readSave`/`writeSave` (a section of the one save), never `localStorage` | `core/save.ts` |
 
 Input: up to 3 simultaneous pointers. Audio starts from a tap (`unlockAudio()` is already called by the first button).
-Depth is set by hand; the ◀ button is at 9000 and the win banner at 8000, HUD at <= 1000.
+What stays put on the screen goes on the HUD layer, `this.hud.add(obj)` or `this.hud.pin(obj, x, y)` (`docs/architecture.md`, HUD layer); the shared parts above put themselves there.
+Depth is set by hand. The HUD is drawn over the whole world; within it the ◀ button is at 9000 and the win banner at 8000, so keep other HUD at <= 1000.
 
 ## Variants (open only the one you need)
 

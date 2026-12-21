@@ -6,10 +6,10 @@ Screen, cameras, isometric grid, zones, map and moving things. Overview: [idle.m
 
 Design size 2048 x 1536 (`W`, `H` in `core/layout.ts`), scaled with `Phaser.Scale.FIT`. Two layers, two cameras:
 
-- **HUD** (its own camera, so it neither scrolls nor scales): top band y 0 - 190 with ◀ (`backdrop()`, the usual 100,100), the title (`hudTitle`) and the
+- **HUD** (the scene's HUD layer, `this.hud`, so it neither scrolls nor scales): top band y 0 - 190 with ◀ (`backdrop()`, the usual 100,100), the title (`hudTitle`) and the
   coin counter (`coinCounter`); bottom band y 1260 - 1536 with six stock counters in flow order (cut trunks, pile, peeled, square logs, rough planks, planed planks) and
   the overview button. The world is visible between the bands and shows through them.
-- **World** (the main camera, scrolls and zooms): the isometric map below, in a Phaser `Layer` that the HUD camera ignores.
+- **World** (the main camera, scrolls and zooms): the isometric map below, in a Phaser `Layer`.
 
 ### Isometric grid
 

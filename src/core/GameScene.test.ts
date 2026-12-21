@@ -12,8 +12,9 @@ class Probe extends GameScene {
     super();
     Object.assign(this, {
       scene: { start: this.start },
-      cameras: { main: {
-        setBackgroundColor: () => {}, fadeIn: () => {}, fadeOut: () => {},
+      cameras: { main: { setBackgroundColor: () => {} } },
+      hudLayer: { camera: {
+        fadeIn: () => {}, fadeOut: () => {},
         once: (_event: string, done: () => void) => this.faded.push(done),
       } },
     });

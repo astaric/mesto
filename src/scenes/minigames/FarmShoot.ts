@@ -82,18 +82,15 @@ export class FarmShoot extends StageScene {
     this.followWorld(0, 0, this.worldW, H);
     cam.startFollow(this.hunter, true, 0.12, 1);
 
-    // HUD (screen-fixed)
-    this.pin(hudTitle(this, t('farm.shoot'), { fade: true }).setScrollFactor(0).setDepth(1000), W / 2, HUD.titleY);
+    this.hud.pin(hudTitle(this, t('farm.shoot'), { fade: true }).setDepth(1000), W / 2, HUD.titleY);
     this.score = counter(this, this.cfg.goal);
-    this.pin(this.score.label.setScrollFactor(0).setDepth(1000), W / 2, HUD.counterY);
-    this.arrowL = text(this, 90, 760, '◀', 130).setScrollFactor(0).setDepth(1000).setAlpha(0);
-    this.arrowR = text(this, W - 90, 760, '▶', 130).setScrollFactor(0).setDepth(1000).setAlpha(0);
-    this.pin(this.arrowL, 90, 760);
-    this.pin(this.arrowR, W - 90, 760);
+    this.hud.pin(this.score.label.setDepth(1000), W / 2, HUD.counterY);
+    this.arrowL = this.hud.pin(text(this, 90, 760, '◀', 130).setDepth(1000).setAlpha(0), 90, 760);
+    this.arrowR = this.hud.pin(text(this, W - 90, 760, '▶', 130).setDepth(1000).setAlpha(0), W - 90, 760);
     for (const a of [this.arrowL, this.arrowR]) {
       this.tweens.add({ targets: a, scale: 1.2, duration: 450, yoyo: true, repeat: -1 });
     }
-    const hint = this.pin(text(this, 330, H - 130, t('farm.hint'), 50).setScrollFactor(0).setDepth(1000).setAlpha(0.7), 330, H - 130);
+    const hint = this.hud.pin(text(this, 330, H - 130, t('farm.hint'), 50).setDepth(1000).setAlpha(0.7), 330, H - 130);
     this.tweens.add({ targets: hint, alpha: 0, delay: 5000, duration: 800 });
 
     // a floating stick: it appears under the finger that touches the lower left

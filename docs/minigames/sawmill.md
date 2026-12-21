@@ -12,7 +12,7 @@ again when leaving (`onBack()` → `leave()`).
 **The mini town.** `Sawmill` is a small street seen from the front (`millWorld.ts`, Phaser-free: `BUILDINGS`, `treeSpots()`, `isBlocked()`,
 `doorAt()`, `exitPoint()`): the forest on the left (20 trees, the same every time), then the sawing house, the workshop, the market stall and, at
 the right end, the shop. The camera follows you sideways over a world 3800 wide; the stock bar (logs, planks), the wallet and the title are HUD
-(`scrollFactor 0`, depth 5000). You walk with the `Joystick` (switched off and hidden with `setEnabled(false)` while you are inside).
+(on the scene's HUD layer). You walk with the `Joystick` (switched off and hidden with `setEnabled(false)` while you are inside).
 **An axe spins around you** (`spin()`: `axeStats(tier)` gives spin speed, picture size and reach; `bladePoints`/`touches` say which trees
 the blade touches). Every touched tree takes a hit (`chopHit`, at most one per `HIT_COOLDOWN` per tree), shows a red bar while damaged, falls when
 its HP is gone (a log flies to the stock bar) and grows back after `REGROW` seconds. A better axe is bigger, faster and does more damage per hit.

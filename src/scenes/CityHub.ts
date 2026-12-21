@@ -27,7 +27,6 @@ export class CityHub extends GameScene {
   private marker!: Phaser.GameObjects.Ellipse;
   private rightHud: { o: Phaser.GameObjects.GameObject & { x: number; y: number }; fromRight: number }[] = [];
   private hint!: Phaser.GameObjects.Text;
-  private home!: Phaser.GameObjects.Container;
 
   constructor() { super('CityHub'); }
 
@@ -55,12 +54,11 @@ export class CityHub extends GameScene {
 
     this.fillScreen({ centre: false });
     this.setupInput();
-    this.pin(this.home, 100, 100);
     this.onView(() => this.placeHud(this.safeRect));
     this.cameras.main.centerOn(start.x, start.y);
   }
 
-  /** The camera follows the player, so the HUD is in screen coordinates: keep it against the screen's edges. */
+  /** Keep the counters and the hint against the edges of the screen. */
   private placeHud(safe: Phaser.Geom.Rectangle): void {
     this.rightHud.forEach(r => { r.o.x = safe.right - r.fromRight; r.o.y = safe.y + 90; });
     this.hint.setPosition(safe.centerX, safe.y + 140);
@@ -69,7 +67,7 @@ export class CityHub extends GameScene {
   // ---------- HUD + input ----------
 
   private buildHud(): void {
-    const fixed = <T extends Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(o: T): T => o.setScrollFactor(0).setDepth(5000);
+    const fixed = <T extends Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Depth>(o: T): T => this.hud.add(o).setDepth(5000);
     // right-hand counters keep their distance from the right edge (see placeHud)
     this.rightHud = [
       { o: fixed(this.add.image(0, 90, 'coin').setScale(0.7)), fromRight: 590 },
@@ -81,7 +79,7 @@ export class CityHub extends GameScene {
     this.tweens.add({ targets: this.hint, alpha: 0, delay: 4500, duration: 600 });
 
     // leave the town
-    this.home = fixed(circleButton(this, '⌂', () => this.leaveTown(), { fontSize: 80, dy: 4 }));
+    circleButton(this, '⌂', () => this.leaveTown(), { fontSize: 80, dy: 4 }).setDepth(5000);
   }
 
   private setupInput(): void {
